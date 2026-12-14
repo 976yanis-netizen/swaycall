@@ -156,3 +156,24 @@ export async function deleteAccount(confirmation: string): Promise<ActionResult>
   await supabase.auth.signOut({ scope: "local" });
   redirect("/connexion");
 }
+
+/**
+ * Outil de développement : renvoie au début de l'onboarding pour le revoir.
+ * Rien n'est effacé (les réponses déjà données sont pré-remplies) ; seul le marqueur
+ * « onboarding terminé » est retiré. Refusé hors environnement local.
+ */
+export async function replayOnboarding(): Promise<ActionResult> {
+  if (process.env.NODE_ENV === "production") return fail("Action indisponible.");
+  const ctx = await getActionContext();
+  if (!ctx) return UNAUTHENTICATED;
+  const { error } = await ctx.supabase
+    .from("profiles")
+    .update({ onboarding_completed_at: null, onboarding_step: "identity" })
+    .eq("id", ctx.user.id);
+  if (error) {
+    logError("settings.replay-onboarding", error);
+    return GENERIC_ERROR;
+  }
+  revalidatePath("/", "layout");
+  redirect("/onboarding");
+}

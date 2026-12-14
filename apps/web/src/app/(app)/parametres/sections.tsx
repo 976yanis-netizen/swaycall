@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { KeyRound, LogOut, Puzzle, ShieldCheck, Trash2 } from "lucide-react";
+import { KeyRound, LogOut, Puzzle, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import { Section } from "@/components/app/page";
 import { Field } from "@/components/forms/form-bits";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import type { ActionResult } from "@/lib/server/action-result";
 import {
   changePassword,
   deleteAccount,
+  replayOnboarding,
   revokeExtensionSession,
   sendPasswordResetEmail,
   setDefaultCopilot,
@@ -368,6 +369,32 @@ export function ExtensionSessionsSection({
           ))}
         </ul>
       )}
+    </Section>
+  );
+}
+
+/** Visible seulement en local (`next dev`) : permet de revoir l'onboarding sans créer de compte. */
+export function DevOnboardingSection() {
+  const [pending, start] = useTransition();
+  return (
+    <Section
+      title="Revoir l'onboarding"
+      description="Outil de développement, visible uniquement sur ta version locale. Tes réponses et tes données sont conservées."
+      className="border-dashed"
+    >
+      <Button
+        variant="outline"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await replayOnboarding();
+            // En cas de succès, l'action redirige vers /onboarding.
+            if (r && !r.ok) toast.error(r.error);
+          })
+        }
+      >
+        <RotateCcw /> Revoir l&apos;onboarding
+      </Button>
     </Section>
   );
 }
