@@ -26,6 +26,7 @@ Mis à jour le 14 décembre 2026.
 **Extension Chrome**
 - Association au compte sans mot de passe (code temporaire + PKCE), renouvellement automatique, déconnexion, révocation.
 - Popup, overlay Meet (déplacer, réduire, agrandir, masquer, rouvrir), panneau latéral natif ; même session partout.
+- **Mode prompteur** (Meet) : barre sombre collée en haut de la réunion, près de la caméra, qui affiche la dernière suggestion en grand. Contrôles : pause / reprise, retour à la carte, fermer (la languette rouvre le prompteur). Accessible depuis l'en-tête de la carte (icône barre du haut) et depuis le panneau latéral (« Prompteur »). Badge « Démo » en mode démonstration. Testé en démo sur une fausse page Meet (Chromium) ; **à vérifier** sur un vrai Meet (superposition avec les éléments de Meet en haut de l'écran).
 - Sélection de la préparation, du copilote, de l'offre, saisie rapide du prospect.
 - Écran de consentement avant toute capture réelle (case obligatoire, mention « pas une garantie de conformité »).
 - Capture micro + onglet séparées, son de la réunion conservé, indicateurs de capture, pause/reprise, arrêt, fermeture d'onglet, refus du micro, changement de périphérique.

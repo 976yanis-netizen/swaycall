@@ -485,7 +485,7 @@ export default defineBackground(() => {
           void openSidePanel(cmd.tabId < 0 && senderTabId != null ? senderTabId : cmd.tabId);
           break;
         case "useOverlay":
-          setState((s) => ({ ...s, ui: { ...s.ui, mode: "overlay", overlay: "open" } }));
+          setState((s) => ({ ...s, ui: { ...s.ui, mode: "overlay", overlay: cmd.view ?? "open" } }));
           break;
         case "feedback": {
           setState((s) => ({ ...s, suggestions: s.suggestions.map((x) => (x.clientId === cmd.clientId ? { ...x, feedback: cmd.value } : x)) }));
@@ -567,7 +567,7 @@ export default defineBackground(() => {
   // Raccourci clavier : il « invoque » l'extension sur l'onglet, ce qui autorise la capture.
   chrome.commands.onCommand.addListener(async (command, tab) => {
     if (command !== "start-copilot" || !tab?.id) return;
-    if (platformFor(tab.url)?.isInMeeting(tab.url ?? "")) setState((s) => ({ ...s, ui: { ...s.ui, overlay: "open", mode: "overlay" } }));
+    if (platformFor(tab.url)?.isInMeeting(tab.url ?? "")) setState((s) => ({ ...s, ui: { ...s.ui, overlay: s.ui.overlay === "prompter" ? "prompter" : "open", mode: "overlay" } }));
   });
 
   // Le panneau latéral n'est proposé que sur Google Meet.

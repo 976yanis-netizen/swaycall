@@ -4,7 +4,8 @@ import type { ExtensionContextPayload, Suggestion, TranscriptionStatus } from "@
 export type CaptureState = "off" | "starting" | "on" | "denied" | "error";
 export type CallPhase = "starting" | "live" | "ending" | "ended" | "error";
 export type SurfaceMode = "overlay" | "sidepanel";
-export type OverlayView = "open" | "minimized" | "maximized" | "hidden";
+/** « prompter » : barre fine en haut de la réunion, suggestion du moment en grand. */
+export type OverlayView = "open" | "minimized" | "maximized" | "prompter" | "hidden";
 
 export interface UiSegment {
   id: string;

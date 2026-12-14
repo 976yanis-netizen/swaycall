@@ -13,7 +13,7 @@ export type UiCommand =
   | { type: "pause"; paused: boolean }
   | { type: "overlay"; view: OverlayView }
   | { type: "openSidePanel"; tabId: number }
-  | { type: "useOverlay" }
+  | { type: "useOverlay"; view?: "open" | "prompter" }
   | { type: "feedback"; clientId: string; value: "useful" | "not_useful" }
   | { type: "openMicPermission" }
   | { type: "openApp"; path: string };

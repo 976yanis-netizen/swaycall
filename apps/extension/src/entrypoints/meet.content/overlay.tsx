@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EyeOff, Maximize2, Minimize2, Minus, PanelRight } from "lucide-react";
+import { EyeOff, Maximize2, Minimize2, Minus, PanelRight, PanelTop } from "lucide-react";
 import { platformFor } from "@/lib/platforms";
 import { CopilotApp } from "@/ui/copilot-app";
 import { LogoMark, Orb, Pill, cn } from "@/ui/components";
 import { useAppState } from "@/ui/use-app-state";
+import { PrompterBar } from "./prompter";
 
 interface Pos {
   right: number;
@@ -62,6 +63,10 @@ export function Overlay() {
   const callElsewhere = live && ownTabId != null && call.tabId !== ownTabId;
   const view = state.ui.overlay;
   const inSidePanel = state.ui.mode === "sidepanel" && state.ui.sidePanelOpen;
+  // Rouvrir depuis l'onglet masqué ramène au prompteur si c'était l'affichage choisi.
+  const reopenView = useRef<"open" | "prompter">("open");
+  if (view === "prompter") reopenView.current = "prompter";
+  else if (view !== "hidden") reopenView.current = "open";
 
   if (!inMeeting || callElsewhere || inSidePanel) return null;
 
@@ -71,7 +76,7 @@ export function Overlay() {
     return (
       <button
         className={cn(root, "top-1/2 right-0 flex -translate-y-1/2 items-center gap-1.5 rounded-l-xl border border-r-0 bg-white py-2 pr-2 pl-2.5 shadow-md")}
-        onClick={() => send({ type: "overlay", view: "open" })}
+        onClick={() => send({ type: "overlay", view: reopenView.current })}
         title="Afficher SwayCall"
         aria-label="Afficher SwayCall"
       >
@@ -79,6 +84,10 @@ export function Overlay() {
         {live && <span className="sc-pulse size-1.5 rounded-full bg-[#e0334a]" />}
       </button>
     );
+  }
+
+  if (view === "prompter") {
+    return <PrompterBar state={state} send={send} toast={toast} onDismissToast={dismissToast} />;
   }
 
   if (view === "minimized") {
@@ -134,6 +143,9 @@ export function Overlay() {
             )}
           </span>
           <span className="flex items-center">
+            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "prompter" })} title="Mode prompteur (en haut de la réunion)" aria-label="Mode prompteur">
+              <PanelTop className="size-3.5" />
+            </button>
             <button className="sc-icon-btn" onClick={() => send({ type: "openSidePanel", tabId: -1 })} title="Passer au panneau latéral" aria-label="Passer au panneau latéral">
               <PanelRight className="size-3.5" />
             </button>

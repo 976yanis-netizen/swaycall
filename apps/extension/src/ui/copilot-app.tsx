@@ -431,9 +431,14 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
           <Square className="size-3.5 fill-current" /> Terminer
         </button>
         {surface === "sidepanel" && (
-          <button className="sc-btn-ghost" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
-            Overlay
-          </button>
+          <>
+            <button className="sc-btn-ghost" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
+              Overlay
+            </button>
+            <button className="sc-btn-ghost" onClick={() => send({ type: "useOverlay", view: "prompter" })} title="Afficher en prompteur en haut de la réunion">
+              Prompteur
+            </button>
+          </>
         )}
       </div>
     </div>

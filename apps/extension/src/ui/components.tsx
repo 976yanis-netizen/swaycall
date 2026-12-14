@@ -10,10 +10,10 @@ export function Orb({ size = 32, state = "ready" }: { size?: number; state?: "id
   return <span className="sc-orb" data-state={state} style={{ width: size, height: size, ["--orb-blur" as string]: `${Math.max(2, size / 10)}px` }} aria-hidden="true" />;
 }
 
-export function LogoMark({ size = 20 }: { size?: number }) {
+export function LogoMark({ size = 20, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <path d="M27 6h29L42.5 30H13.5Z" fill="var(--foreground)" />
+      <path d="M27 6h29L42.5 30H13.5Z" fill={tone === "dark" ? "#fff" : "var(--foreground)"} />
       <path d="M21.5 34h29L37 58H8Z" fill="var(--brand-500)" />
     </svg>
   );
