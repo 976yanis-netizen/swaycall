@@ -2,62 +2,95 @@
 
 import { useEffect, useState } from "react";
 import {
-  Captions,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   Ellipsis,
-  Layers,
+  Hand,
+  Info,
+  LayoutPanelLeft,
   LifeBuoy,
+  Lock,
   MessageSquare,
   Mic,
+  MonitorSpeaker,
   MonitorUp,
+  Pause,
   Phone,
   Pin,
+  RotateCw,
   Smile,
   Sparkles,
+  Square,
   UsersRound,
   Video,
+  X,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 /*
- * Aperçu du hero : une réunion en visio avec SwayCall en action.
- * Pastille « objection détectée » au-dessus, panneau SwayCall à droite avec la réplique suggérée.
- * Répliques d'exemple qui défilent ; aperçu étiqueté « illustratif ». Participants sans visage.
+ * Aperçu du hero : un vrai rendez-vous en visio, avec l'extension SwayCall telle qu'elle s'affiche
+ * (prompteur en haut de la réunion + panneau latéral avec la transcription).
+ * Posé dans un cadre en verre qui file sous le bord du hero. Répliques d'exemple qui défilent,
+ * aperçu étiqueté « illustratif ». Participants sans visage, pas de logo de visio, pas de chrono.
  */
 
-const LINES = [
+type Line = {
+  kind: string;
+  color: string;
+  hint: string;
+  say: string;
+  /** Ce que vient de dire le prospect (déclencheur de la suggestion). */
+  prospect: string;
+  /** Ce que tu avais dit juste avant. */
+  you: string;
+};
+
+const LINES: Line[] = [
   {
-    detected: "Objection détectée : le prix",
-    kind: "Objection détectée",
+    kind: "Objection",
     color: "var(--sg-objection)",
-    say: "Je comprends. Si on met de côté le prix une seconde, est-ce que l'accompagnement répond **exactement** à ce que tu cherches ?",
-    context: ["Prix", "Budget du trimestre", "Accompagnement"],
+    hint: "Recentrer sur la valeur",
+    say: "Je comprends. Si on met le prix de côté une seconde, est-ce que l'accompagnement répond **exactement** à ce que tu cherches ?",
+    you: "L'accompagnement dure trois mois, avec un point chaque semaine.",
+    prospect: "C'est intéressant, mais c'est trop cher pour nous en ce moment.",
   },
   {
-    detected: "Question à poser : l'historique",
-    kind: "Question à poser",
+    kind: "Question",
     color: "var(--sg-question)",
-    say: "Qu'est-ce qui **n'a pas marché** avec l'agence précédente, et qu'est-ce qui devrait être différent cette fois ?",
-    context: ["Ancienne agence", "Attentes", "Délai"],
+    hint: "Comprendre l'historique",
+    say: "Qu'est-ce qui **n'a pas marché** avec l'agence précédente, et qu'est-ce qui devrait changer cette fois ?",
+    you: "Vous avez déjà travaillé avec quelqu'un sur ce sujet ?",
+    prospect: "Oui, une agence l'an dernier, mais on n'a pas eu les résultats attendus.",
   },
   {
-    detected: "Signal d'achat : le démarrage",
     kind: "Signal d'achat",
     color: "var(--sg-buying-signal)",
+    hint: "Proposer la suite",
     say: "On peut lancer **dès la semaine prochaine**. Je t'envoie la proposition aujourd'hui pour caler le démarrage ?",
-    context: ["Date de démarrage", "Proposition", "Décision"],
+    you: "Le cadrage prend une semaine, ensuite on déroule le plan ensemble.",
+    prospect: "Et si on part là-dessus, on pourrait commencer quand ?",
   },
 ];
 
-const INTERVAL_MS = 4800;
+/** Début de l'échange, avant la première suggestion. */
+const INTRO = [
+  { who: "Prospect", text: "On cherche à structurer notre acquisition, aujourd'hui tout passe par le bouche-à-oreille." },
+  { who: "Toi", text: "D'accord. Qu'est-ce qui vous bloque le plus pour aller chercher de nouveaux clients ?" },
+  { who: "Prospect", text: "Le temps, surtout. Personne ne s'en occupe vraiment en interne." },
+];
 
-/** Rend `**mot**` en gras, sans HTML. */
+const INTERVAL_MS = 5200;
+
+/** Rend `**mot**` en gras souligné vert, comme dans le prompteur de l'extension. */
 function Emphasis({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
         part.startsWith("**") ? (
-          <strong key={i} className="font-extrabold text-brand-900">
+          <strong key={i} className="font-extrabold underline decoration-brand-300 decoration-[3px] underline-offset-[5px]">
             {part.slice(2, -2)}
           </strong>
         ) : (
@@ -79,6 +112,157 @@ function Wave({ className }: { className?: string }) {
   );
 }
 
+function Sep() {
+  return <span className="mx-0.5 h-5 w-px bg-black/10" />;
+}
+
+/* --- Prompteur (copie du mode prompteur de l'extension) ------------------------ */
+
+function Prompter({ line, index }: { line: Line; index: number }) {
+  return (
+    <div className="absolute top-3 left-1/2 z-20 flex w-[min(600px,calc(100%-24px))] -translate-x-1/2 flex-col items-center gap-2 sm:top-4">
+      <div className="flex items-center gap-1 rounded-full bg-white/95 py-1 pr-1.5 pl-2 text-[#1c2420] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] ring-1 ring-black/5 backdrop-blur">
+        <span className="grid size-7 place-items-center">
+          <LogoMark className="size-[17px]" />
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11.5px] font-bold whitespace-nowrap text-brand-700 ring-1 ring-brand-100">
+          <span className="size-1.5 rounded-full bg-brand-500" />
+          À l&apos;écoute
+        </span>
+        <Sep />
+        <span className="hidden size-7 place-items-center text-black/50 sm:grid">
+          <ChevronLeft className="size-4" />
+        </span>
+        <span className="min-w-[30px] text-center text-[12px] font-semibold text-black/55 tabular-nums">{index + 1}/3</span>
+        <span className="hidden size-7 place-items-center text-black/25 sm:grid">
+          <ChevronRight className="size-4" />
+        </span>
+        <Sep />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[12px] font-bold text-brand-700 ring-1 ring-brand-200">
+          <LifeBuoy className="size-3.5" />
+          Aide
+        </span>
+        <span className="hidden size-7 place-items-center text-black/60 sm:grid">
+          <Pause className="size-4" />
+        </span>
+        <span className="hidden sm:contents">
+          <Sep />
+        </span>
+        <span className="grid size-7 place-items-center text-black/60">
+          <ChevronUp className="size-4" />
+        </span>
+        <span className="hidden size-7 place-items-center text-black/60 sm:grid">
+          <LayoutPanelLeft className="size-4" />
+        </span>
+        <span className="grid size-7 place-items-center text-black/60">
+          <X className="size-4" />
+        </span>
+      </div>
+
+      <article key={index} className="sc-fade-up w-full rounded-[18px] bg-white px-4 pt-3.5 pb-3 text-left text-[#1c2420] shadow-[0_24px_50px_-18px_rgb(0_0_0/0.6)] ring-1 ring-black/5 sm:px-5">
+        <header className="flex items-center gap-2 text-[12px]">
+          <span className="size-2 shrink-0 rounded-full" style={{ background: line.color }} />
+          <span className="font-bold" style={{ color: line.color }}>
+            À dire
+          </span>
+          <span className="truncate text-black/45">· {line.hint}</span>
+          <Pin className="ml-auto size-3.5 shrink-0 text-black/35" />
+        </header>
+        <p className="mt-2 text-[16px] leading-[1.4] font-semibold tracking-[-0.01em] sm:text-[19px]">
+          <span className="text-brand-500">« </span>
+          <Emphasis text={line.say} />
+          <span className="text-brand-500"> »</span>
+        </p>
+        <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-black/45">
+          Détails <ChevronDown className="size-3.5" />
+        </p>
+      </article>
+    </div>
+  );
+}
+
+/* --- Panneau latéral (copie du panneau de l'extension) ------------------------- */
+
+function SidePanel({ index }: { index: number }) {
+  // Les échanges s'accumulent : on garde les 4 derniers messages.
+  const segments = [
+    ...INTRO,
+    ...LINES.slice(0, index + 1).flatMap((l) => [
+      { who: "Toi", text: l.you },
+      { who: "Prospect", text: l.prospect },
+    ]),
+  ].slice(-5);
+
+  return (
+    <aside className="hidden min-h-0 flex-col bg-white text-[#1c2420] lg:flex">
+      <div className="flex items-center gap-2 border-b border-black/[0.06] px-4 py-3">
+        <LogoMark className="size-[18px]" />
+        <span className="text-[15px] font-extrabold tracking-[-0.02em]">SwayCall</span>
+        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-1 text-[11px] font-bold text-brand-700 ring-1 ring-brand-100">
+          <span className="size-1.5 rounded-full bg-brand-500" />
+          À l&apos;écoute
+          <Wave className="text-brand-500" />
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 px-4 pt-3">
+        {[
+          { label: "Micro", icon: Mic },
+          { label: "Onglet", icon: MonitorSpeaker },
+        ].map(({ label, icon: Icon }) => (
+          <span key={label} className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11.5px] font-semibold text-brand-700 ring-1 ring-brand-100">
+            <Icon className="size-3.5" />
+            {label}
+            <span className="size-1.5 rounded-full bg-brand-500" />
+          </span>
+        ))}
+      </div>
+      <p className="flex items-center gap-1.5 px-4 pt-2.5 text-[12px] text-black/50">
+        <Sparkles className="size-3.5 text-brand-600" />
+        Copilote de closing · Accompagnement 3 mois
+      </p>
+
+      <div className="mx-4 mt-3 grid grid-cols-2 gap-1 rounded-full bg-[#eef3f0] p-1 text-[12.5px] font-semibold">
+        <span className="rounded-full py-1.5 text-center text-black/50">Suggestions ({index + 1})</span>
+        <span className="rounded-full bg-white py-1.5 text-center shadow-sm">Transcription</span>
+      </div>
+
+      <div className="relative min-h-0 flex-1 overflow-hidden px-4 pt-3">
+        <div className="flex flex-col justify-end gap-2.5">
+          {segments.map((s, i) => (
+            <div
+              key={`${index}-${i}`}
+              className={cn(
+                "rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed",
+                s.who === "Toi" ? "ml-6 bg-brand-50/70" : "mr-6 bg-white shadow-[0_4px_16px_-6px_rgb(0_0_0/0.15)] ring-1 ring-black/[0.05]",
+                i === segments.length - 1 && "sc-fade-up",
+              )}
+            >
+              <p className="text-[11px] font-bold text-black/45">{s.who}</p>
+              <p className="mt-0.5 text-black/80">{s.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white" />
+      </div>
+
+      <div className="flex items-center gap-2 border-t border-black/[0.06] px-4 py-3 text-[12.5px] font-semibold">
+        <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 ring-1 ring-black/10">
+          <Pause className="size-3.5" /> Pause
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 ring-1 ring-black/10">
+          <LifeBuoy className="size-3.5" /> Aide
+        </span>
+        <span className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#c42b3f] px-3 py-2 text-white">
+          <Square className="size-3 fill-current" /> Terminer
+        </span>
+      </div>
+    </aside>
+  );
+}
+
+/* --- Aperçu complet --------------------------------------------------------------- */
+
 export function HeroPreview() {
   const [index, setIndex] = useState(0);
 
@@ -91,134 +275,86 @@ export function HeroPreview() {
   const line = LINES[index];
 
   return (
-    <figure className="relative mx-auto w-full max-w-[1080px] pb-4">
-      {/* Pastille d'alerte au-dessus de la réunion */}
-      <div className="relative z-20 flex justify-center">
-        <div
-          key={`pill-${index}`}
-          className="sc-fade-up -mb-5 inline-flex items-center gap-2.5 rounded-full bg-white/80 py-1.5 pr-4 pl-1.5 text-[13px] font-semibold text-foreground shadow-[0_12px_40px_-8px_rgb(31_174_122/0.55)] ring-1 ring-white/70 backdrop-blur-xl sm:text-[14px]"
-        >
-          <span className="grid size-7 place-items-center rounded-full bg-brand-100 text-brand-700">
-            <Sparkles className="size-3.5" />
-          </span>
-          <Wave className="text-brand-500" />
-          {line.detected}
-        </div>
-      </div>
+    <figure className="relative mx-auto w-full max-w-[1180px]">
+      {/* Halo vert derrière le cadre */}
+      <div aria-hidden="true" className="absolute inset-x-[8%] -top-10 bottom-0 -z-10 rounded-[50%] bg-[radial-gradient(60%_60%_at_50%_30%,rgb(63_197_148/0.35),transparent_70%)] blur-2xl" />
 
-      {/* Fenêtre de réunion en verre sombre */}
-      <div className="relative rounded-[26px] bg-[linear-gradient(180deg,rgb(30_44_38/0.9),rgb(12_20_17/0.95))] p-3 shadow-[0_50px_100px_-30px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.12)] ring-1 ring-white/12 backdrop-blur-xl sm:p-4">
-        {/* Barre du haut */}
-        <div className="flex items-center gap-3 px-2 pt-4 pb-3 text-white sm:pt-3">
-          <span className="text-[13px] font-semibold">Rendez-vous prospect</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-medium text-white/70 ring-1 ring-white/10">
-            <span className="size-1.5 rounded-full bg-brand-400" />
-            En direct
-          </span>
-          <span className="ml-auto flex items-center gap-3 text-white/60">
-            <UsersRound className="size-4" />
-            <MessageSquare className="size-4" />
-          </span>
-        </div>
+      {/* Cadre en verre, qui file sous le bord du hero */}
+      <div className="rounded-t-[26px] bg-white/[0.07] p-2 pb-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_-20px_80px_-30px_rgb(63_197_148/0.5)] ring-1 ring-white/20 backdrop-blur-md sm:rounded-t-[32px] sm:p-3 sm:pb-0">
+        <div className="overflow-hidden rounded-t-[18px] bg-[#f1f4f2] sm:rounded-t-[22px]">
+          {/* Barre du navigateur */}
+          <div className="flex items-center gap-3 border-b border-black/[0.06] px-3 py-2.5 sm:px-4">
+            <span className="hidden gap-1.5 sm:flex" aria-hidden="true">
+              <span className="size-3 rounded-full bg-[#ff5f57]" />
+              <span className="size-3 rounded-full bg-[#febc2e]" />
+              <span className="size-3 rounded-full bg-[#28c840]" />
+            </span>
+            <span className="hidden items-center gap-3 text-black/40 sm:flex" aria-hidden="true">
+              <ChevronLeft className="size-4" />
+              <RotateCw className="size-3.5" />
+            </span>
+            <span className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12.5px] text-black/55 ring-1 ring-black/[0.06]">
+              <Lock className="size-3 shrink-0" />
+              <span className="truncate">Rendez-vous découverte · visio</span>
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-full bg-brand-50 px-2 py-1 ring-1 ring-brand-100 sm:inline-flex">
+              <LogoMark className="size-3.5" />
+            </span>
+            <span className="shrink-0 rounded-full bg-black/[0.05] px-2.5 py-1 text-[11px] font-semibold text-black/50">Aperçu illustratif</span>
+          </div>
 
-        <div className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_340px]">
-          {/* Participants : silhouettes neutres, le prospect parle */}
-          {[
-            { name: "Toi", speaking: false, hue: "from-[#22332c] via-[#17241f] to-[#0f1814]" },
-            { name: "Prospect", speaking: true, hue: "from-[#2a3a33] via-[#1a2822] to-[#101a16]" },
-          ].map((p) => (
-            <div
-              key={p.name}
-              className={cn(
-                "relative hidden aspect-[4/3.4] overflow-hidden rounded-[18px] bg-gradient-to-br sm:block",
-                p.hue,
-                p.speaking ? "ring-2 ring-brand-400/80 shadow-[0_0_40px_-6px_rgb(63_197_148/0.5)]" : "ring-1 ring-white/[0.07]",
-              )}
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_42%,rgb(255_255_255/0.06),transparent_70%)]" />
-              <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-                <span className="size-[30%] min-w-16 rounded-full bg-white/[0.09] ring-1 ring-white/10" style={{ aspectRatio: "1" }} />
-                <span className="mt-2 h-[34%] min-h-20 w-[62%] rounded-t-[999px] bg-white/[0.07] ring-1 ring-white/[0.08]" />
-              </div>
-              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11.5px] font-medium text-white/90 backdrop-blur">
-                {p.speaking && <Wave className="text-brand-300" />}
-                {p.name}
-              </span>
-            </div>
-          ))}
-
-          {/* Panneau SwayCall */}
-          <div className="relative z-10 rounded-[20px] bg-white p-4 sm:col-span-2 lg:col-span-1 text-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] ring-1 ring-white/60 backdrop-blur-xl lg:-my-8 lg:-mr-10">
-            <div className="flex items-center gap-2">
-              <LogoMark className="size-5" />
-              <span className="text-[15px] font-extrabold tracking-[-0.02em]">SwayCall</span>
-              <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-1 text-[11px] font-bold text-brand-700 ring-1 ring-brand-100">
-                <span className="size-1.5 rounded-full bg-brand-500" />
-                À l&apos;écoute
-                <Wave className="text-brand-500" />
-              </span>
-            </div>
-
-            <div key={`card-${index}`} className="sc-fade-up">
-              <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.06em] uppercase" style={{ color: line.color }}>
-                <span className="size-1.5 rounded-full" style={{ background: line.color }} />
-                {line.kind}
-              </p>
-              <div className="mt-2 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100">
-                <p className="inline-flex items-center gap-1.5 text-[12px] font-bold text-brand-700">
-                  <Sparkles className="size-3.5" />À dire
-                </p>
-                <p className="mt-2 text-[15px] leading-snug font-medium text-foreground/85">
-                  <Emphasis text={line.say} />
-                </p>
+          {/* Réunion + panneau SwayCall */}
+          <div className="grid h-[540px] sm:h-[580px] lg:h-[640px] lg:grid-cols-[1fr_340px]">
+            <div className="relative flex min-h-0 flex-col bg-[#121714] p-2.5 sm:p-3">
+              {/* Haut de la réunion */}
+              <div className="flex items-center gap-2 px-1.5 pt-1 pb-2.5 text-white/85">
+                <span className="text-[13px] font-semibold">Rendez-vous découverte</span>
+                <Info className="size-3.5 text-white/50" />
+                <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] font-semibold">
+                  <UsersRound className="size-3.5" /> 2
+                </span>
               </div>
 
-              <p className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-muted-foreground">
-                <Layers className="size-3.5" />
-                Contexte
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {line.context.map((c) => (
-                  <span key={c} className="rounded-full bg-secondary px-2.5 py-1 text-[11.5px] font-semibold text-secondary-foreground">
-                    {c}
+              {/* Scène : le prospect parle, ta vignette en bas à droite */}
+              <div className="relative min-h-0 flex-1 overflow-hidden rounded-[16px] bg-[radial-gradient(70%_70%_at_50%_55%,#1d5a43,#0e2c21_75%)] ring-2 ring-brand-400/70">
+                <Prompter line={line} index={index} />
+
+                <div className="absolute inset-0 grid place-items-center pt-60 sm:pt-28">
+                  <span className="relative grid size-20 place-items-center rounded-full bg-brand-600 text-[34px] font-semibold text-white sm:size-28 sm:text-[46px]">
+                    <span className="absolute -inset-2.5 animate-pulse rounded-full ring-4 ring-brand-300/30 motion-reduce:animate-none" />P
+                  </span>
+                </div>
+                <span className="absolute top-3 right-3 hidden size-8 place-items-center rounded-full bg-brand-500 text-white sm:grid">
+                  <Wave />
+                </span>
+                <span className="absolute bottom-3 left-3.5 text-[13px] font-semibold text-white">Prospect</span>
+
+                <div className="absolute right-3 bottom-3 hidden aspect-video w-[22%] min-w-[120px] overflow-hidden rounded-xl bg-[#26302b] ring-1 ring-white/10 sm:block">
+                  <span className="absolute inset-0 m-auto grid size-11 place-items-center rounded-full bg-[#3b4a43] text-[18px] font-semibold text-white/90">T</span>
+                  <span className="absolute bottom-1.5 left-2 text-[11px] font-medium text-white/85">Toi</span>
+                </div>
+              </div>
+
+              {/* Commandes de la réunion */}
+              <div className="flex items-center justify-center gap-2 pt-3 pb-0.5">
+                {[Mic, Video, MonitorUp, Smile, Hand, Ellipsis].map((Icon, i) => (
+                  <span key={i} className={cn("size-9 place-items-center rounded-full bg-white/[0.09] text-white/85 sm:size-10", i > 2 && i < 5 ? "hidden sm:grid" : "grid")}>
+                    <Icon className="size-4" />
                   </span>
                 ))}
+                <span className="grid h-9 w-14 place-items-center rounded-full bg-[#e5484d] text-white sm:h-10">
+                  <Phone className="size-4 rotate-[135deg]" />
+                </span>
+                <span className="absolute right-5 bottom-5 hidden items-center gap-2 text-white/70 xl:flex">
+                  <MessageSquare className="size-4" />
+                </span>
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-1.5 border-t border-border pt-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-900 px-3 py-1.5 text-[12px] font-bold text-white">
-                <LifeBuoy className="size-3.5" />
-                Aide
-              </span>
-              <span className="grid size-7 place-items-center rounded-full bg-secondary text-muted-foreground">
-                <Pin className="size-3.5" />
-              </span>
-            </div>
+            <SidePanel index={index} />
           </div>
         </div>
-
-        {/* Commandes de la réunion */}
-        <div className="mt-4 flex items-center justify-center gap-2 pb-1 sm:gap-2.5">
-          {[Mic, Video, Captions, Smile, MonitorUp, Ellipsis].map((Icon, i) => (
-            <span key={i} className={cn("size-10 place-items-center rounded-full bg-white/[0.08] text-white/80 ring-1 ring-white/10", i > 3 ? "hidden sm:grid" : "grid")}>
-              <Icon className="size-4" />
-            </span>
-          ))}
-          <span className="grid h-10 w-14 place-items-center rounded-full bg-[#e5484d] text-white">
-            <Phone className="size-4 rotate-[135deg]" />
-          </span>
-        </div>
       </div>
-
-      <figcaption className="mt-5 flex items-center justify-center gap-3 text-[12px] text-white/45">
-        <span>Aperçu illustratif, répliques d&apos;exemple</span>
-        <span className="flex gap-1.5" aria-hidden="true">
-          {LINES.map((l, i) => (
-            <span key={l.kind} className={cn("h-1 rounded-full transition-all duration-300", i === index ? "w-5 bg-brand-400" : "w-1.5 bg-white/25")} />
-          ))}
-        </span>
-      </figcaption>
     </figure>
   );
 }
