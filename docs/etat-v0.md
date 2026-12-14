@@ -10,8 +10,11 @@ Mis à jour le 14 décembre 2026.
 - Onboarding en 6 étapes (toi, activité, domaine, offre, objectif, extension) : progression visible, retour arrière sans perte, étapes facultatives passables, reprise là où on s'était arrêté.
 
 **Site d'accueil public** (`/`)
-- Page vitrine dans la DA SwayCall (panneaux vert sombre, Manrope, tokens) : en-tête flottant, hero avec aperçu animé du prompteur (étiqueté « Aperçu illustratif »), bandeau « Pensé pour », chiffres animés (composant Counter de React Bits) limités à des faits produit, 4 fonctionnalités avec visuels étiquetés « Exemple », 3 étapes, profils, confidentialité, « Bientôt disponible », FAQ, appel final. Boutons principaux avec StarBorder (React Bits). Aucun logo client, avis ou nombre d'utilisateurs. Connecté, les boutons mènent à « Mon espace ».
-- Testé : rendu desktop et mobile (Chromium), aucune erreur console, pas de débordement horizontal sur mobile.
+- Aligné sur le positionnement « plateforme de développement commercial » : promesse « Tout ce dont tu as besoin pour transformer tes rendez-vous en clients », signature « Mieux répondre aujourd'hui. Mieux vendre demain. », l'IA présentée comme le moyen et non la promesse.
+- Sections : hero avec aperçu animé du prompteur (« Aperçu illustratif »), bandeau des profils ciblés, problème + comparatif avant / avec SwayCall, **4 piliers en onglets minutés** sur une fenêtre produit posée sur un paysage (Préparer, Convaincre, Analyser « en partie disponible », Progresser « bientôt disponible »), cartes produit (offres, orbite de la base de connaissances, bouton Aide, activité), tableau « ce qu'on ne vend pas / ce qu'on te donne », chiffres animés (Counter, React Bits) limités à des faits produit, 3 étapes, profils, confidentialité, « Bientôt disponible » (analyse, coaching, simulation), FAQ, appel final. Boutons principaux avec StarBorder (React Bits).
+- Le bloc « Features 18 » de React Bits Pro n'est pas installé (licence Pro absente) : le bloc d'onglets est une réécriture maison du même principe.
+- Aucun logo client, avis ou nombre d'utilisateurs ; données des visuels étiquetées « Exemple ».
+- Testé : rendu desktop et mobile (Chromium), aucune erreur console.
 
 **Espace client**
 - Sidebar rétractable (logo, sections, état actif, badge bêta, statut de l'extension, compteur de notifications, accès au compte).

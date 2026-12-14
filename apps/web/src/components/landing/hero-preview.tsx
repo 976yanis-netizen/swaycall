@@ -35,7 +35,7 @@ function Emphasis({ text }: { text: string }) {
     <>
       {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
         part.startsWith("**") ? (
-          <strong key={i} className="font-extrabold text-brand-300">
+          <strong key={i} className="rounded bg-brand-100 px-1 font-extrabold text-brand-900">
             {part.slice(2, -2)}
           </strong>
         ) : (
@@ -93,17 +93,17 @@ export function HeroPreview() {
 
           {/* Prompteur SwayCall, ancré en haut */}
           <div className="absolute inset-x-3 top-3 sm:inset-x-[12%] sm:top-5">
-            <div className="rounded-2xl bg-[#0d1512]/95 p-3 shadow-[0_20px_50px_rgb(0_0_0/0.55)] ring-1 ring-brand-400/25 backdrop-blur sm:p-4">
+            <div className="rounded-2xl bg-card p-3 shadow-[0_24px_60px_rgb(0_0_0/0.55)] ring-1 ring-black/5 sm:p-5">
               <div className="flex items-center gap-2">
-                <LogoMark className="size-4 text-white" />
-                <span className="text-[11.5px] font-bold tracking-[0.02em] text-white/85">SwayCall</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-400/15 px-2 py-0.5 text-[10.5px] font-semibold text-brand-300">
+                <LogoMark className="size-4" />
+                <span className="text-[11.5px] font-bold tracking-[0.02em] text-foreground">SwayCall</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-semibold text-brand-700">
                   <span className="size-1.5 animate-pulse rounded-full bg-brand-400" />
                   À l&apos;écoute
                 </span>
                 <span className="ml-auto hidden items-center gap-1 sm:flex">
                   {[LifeBuoy, Pin, Pause].map((Icon, i) => (
-                    <span key={i} className="grid size-6 place-items-center rounded-md bg-white/[0.06] text-white/60">
+                    <span key={i} className="grid size-6 place-items-center rounded-md bg-secondary text-muted-foreground">
                       <Icon className="size-3.5" />
                     </span>
                   ))}
@@ -115,10 +115,11 @@ export function HeroPreview() {
                   <span className="size-1.5 rounded-full" style={{ background: line.color }} />
                   {line.kind}
                 </span>
-                <p className="mt-1 text-[11.5px] text-white/45">{line.heard}</p>
-                <p className="mt-2 text-[15px] leading-snug font-semibold tracking-[-0.01em] text-white sm:text-[18px]">
-                  <span className="mr-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-brand-400">À dire</span>
+                <p className="mt-1 text-[11.5px] text-muted-foreground">Prospect : {line.heard}</p>
+                <p className="mt-2 text-[15px] leading-snug font-bold tracking-[-0.015em] text-foreground sm:text-[20px]">
+                  <span className="text-brand-500">« </span>
                   <Emphasis text={line.say} />
+                  <span className="text-brand-500"> »</span>
                 </p>
               </div>
             </div>

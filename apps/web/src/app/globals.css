@@ -157,3 +157,8 @@ html:has(.sc-landing) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html:has(.sc-landing) { scroll-behavior: auto; }
 }
+@keyframes sc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.sc-float { animation: sc-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-float { animation: none; }
+}
