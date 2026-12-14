@@ -44,7 +44,7 @@ function FactArt({ k }: { k: (typeof FACTS)[number]["key"] }) {
 
 export function ProductFacts() {
   return (
-    <dl className="grid gap-px overflow-hidden rounded-[28px] bg-border ring-1 ring-border sm:grid-cols-2 lg:grid-cols-4">
+    <dl className="grid gap-px overflow-hidden rounded-[28px] bg-border ring-1 ring-border sm:grid-cols-2">
       {FACTS.map((f) => (
         <div key={f.label} className="flex flex-col bg-card p-6 sm:p-7">
           <div className="order-1 flex h-7 items-center">
