@@ -207,7 +207,7 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
           </div>
         </div>
 
-        <div className="relative mt-14 px-3 sm:mt-20 sm:px-8">
+        <div className="relative mt-14 px-3 sm:mt-20 sm:px-10">
           <HeroPreview />
         </div>
       </div>
