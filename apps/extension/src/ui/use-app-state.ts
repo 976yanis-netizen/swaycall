@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UiCommand, UiEvent } from "@/lib/messages";
 import { initialState, type AppState } from "@/lib/state";
+import { extensionAlive } from "@/lib/ext-context";
 
 /**
  * Connexion d'une interface au service worker. Reconnexion automatique si le service worker
@@ -10,6 +11,8 @@ export function useAppState(surface: "overlay" | "sidepanel" | "popup", tabId?: 
   const [state, setState] = useState<AppState>(initialState);
   const [toast, setToast] = useState<string | null>(null);
   const [ownTabId, setOwnTabId] = useState<number | null>(null);
+  /** true si l'extension a été rechargée : ce script ne peut plus lui parler (recharger la page). */
+  const [orphaned, setOrphaned] = useState(false);
   const portRef = useRef<chrome.runtime.Port | null>(null);
 
   useEffect(() => {
@@ -18,11 +21,16 @@ export function useAppState(surface: "overlay" | "sidepanel" | "popup", tabId?: 
     let toastTimer: ReturnType<typeof setTimeout> | null = null;
     const connect = () => {
       if (disposed) return;
+      if (!extensionAlive()) {
+        setOrphaned(true);
+        return;
+      }
       let port: chrome.runtime.Port;
       try {
         port = chrome.runtime.connect({ name: "ui" });
       } catch {
-        return; // extension rechargée : le script de contenu est orphelin
+        setOrphaned(true); // extension rechargée : le script de contenu est orphelin
+        return;
       }
       portRef.current = port;
       port.onMessage.addListener((msg: UiEvent) => {
@@ -36,19 +44,44 @@ export function useAppState(surface: "overlay" | "sidepanel" | "popup", tabId?: 
       });
       port.onDisconnect.addListener(() => {
         portRef.current = null;
-        if (!disposed) setTimeout(connect, 500);
+        if (disposed) return;
+        if (!extensionAlive()) {
+          setOrphaned(true);
+          return;
+        }
+        setTimeout(connect, 500);
       });
-      port.postMessage({ type: "hello", surface, tabId } satisfies UiCommand);
+      post(port, { type: "hello", surface, tabId });
     };
     connect();
-    heartbeat = setInterval(() => portRef.current?.postMessage({ type: "ping" } satisfies UiCommand), 20_000);
+    heartbeat = setInterval(() => {
+      if (portRef.current) post(portRef.current, { type: "ping" });
+    }, 20_000);
     return () => {
       disposed = true;
       if (heartbeat) clearInterval(heartbeat);
-      portRef.current?.disconnect();
+      try {
+        portRef.current?.disconnect();
+      } catch {
+        /* port déjà fermé */
+      }
     };
   }, [surface, tabId]);
 
-  const send = useCallback((cmd: UiCommand) => portRef.current?.postMessage(cmd), []);
-  return { state, send, toast, ownTabId, dismissToast: () => setToast(null) };
+  // Un port fermé (extension rechargée) lève une erreur : on la capte et on bascule en « orphelin ».
+  const post = useCallback((port: chrome.runtime.Port, cmd: UiCommand) => {
+    try {
+      port.postMessage(cmd);
+    } catch {
+      if (!extensionAlive()) setOrphaned(true);
+    }
+  }, []);
+  const send = useCallback(
+    (cmd: UiCommand) => {
+      if (portRef.current) post(portRef.current, cmd);
+      else if (!extensionAlive()) setOrphaned(true);
+    },
+    [post],
+  );
+  return { state, send, toast, ownTabId, orphaned, dismissToast: () => setToast(null) };
 }
