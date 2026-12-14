@@ -431,7 +431,7 @@ export default defineBackground(() => {
       while (pendingSuggestions.length > 0) {
         const batch = pendingSuggestions.slice(0, UPLOAD_BATCH);
         await api(`/api/extension/calls/${callId}/suggestions`, {
-          body: { suggestions: batch.map(({ clientId, kind, title, body, triggerText, offsetMs, engine }) => ({ clientId, kind, title, body, triggerText, offsetMs, engine })) },
+          body: { suggestions: batch.map(({ clientId, kind, title, body, say, triggerText, offsetMs, engine }) => ({ clientId, kind, title, body: say ? `${body} À dire : « ${say} »` : body, triggerText, offsetMs, engine })) },
         });
         pendingSuggestions.splice(0, batch.length);
       }
