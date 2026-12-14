@@ -11,7 +11,7 @@ Mis à jour le 14 décembre 2026.
 
 **Espace client**
 - Sidebar rétractable (logo, sections, état actif, badge bêta, statut de l'extension, compteur de notifications, accès au compte).
-- Accueil centré sur le copilote : salutation, orbe, actions rapides, statut de configuration et d'extension, derniers appels, checklist de prise en main masquable, état vide.
+- Accueil centré sur le copilote : salutation, orbe, statut de configuration et d'extension ; indicateurs réels (appels, temps en rendez-vous, suggestions et part jugée utile, rendez-vous préparés) avec histogramme des 7 derniers jours ; prochains rendez-vous (préparations non utilisées, statut Prête / À compléter, exemples étiquetés si vide) ; derniers appels enrichis (prospect, offre, nombre de suggestions, démo) ; ce que connaît le copilote ; raccourcis ; checklist de prise en main masquable.
 - Mes appels : liste, recherche, filtres, détail (infos, transcription, suggestions affichées), renommage, suppression. Les analyses futures sont signalées comme telles.
 - Préparation d'appel : création, modification, suppression, tous les champs facultatifs ; récupérée par l'extension.
 - Mon copilote : profils multiples (modèles closing, découverte, négociation, démo, personnalisé), création, modification, duplication, suppression, profil par défaut, ton, comportements, instructions, méthodologie libre, offres et connaissances associées. Onglet « Mon activité » (personnalisation niveau 2).
