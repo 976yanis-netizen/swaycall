@@ -22,8 +22,8 @@ import { cn } from "@/lib/utils";
 
 /* --- Avant / avec SwayCall ------------------------------------------------------ */
 
-const BEFORE = ["Manque de confiance", "Réponses improvisées", "Objections mal maîtrisées", "Opportunités manquées", "Progression difficile", "Contrats perdus"];
-const AFTER = ["Plus de confiance", "Réponses pertinentes", "Objections maîtrisées", "Opportunités identifiées", "Amélioration continue", "Plus de contrats signés"];
+const BEFORE = ["Tu improvises tes réponses", "Les objections te déstabilisent", "Les signaux d'achat t'échappent", "Tu repars sans savoir pourquoi", "Tu refais les mêmes erreurs", "Le contrat part ailleurs"];
+const AFTER = ["Tu sais quoi dire, à chaque étape", "Tu as une réponse à chaque objection", "Tu sens quand il faut conclure", "Tu retrouves tout ce qui s'est dit", "Tu apprends de chaque rendez-vous", "Tu signes plus de contrats"];
 
 export function BeforeAfter() {
   return (
@@ -131,18 +131,18 @@ function ExampleTag() {
 export function BentoGrid() {
   return (
     <div className="grid gap-3 lg:grid-cols-[1.15fr_1fr]">
-      <BentoCard title="Tes offres, prêtes à défendre" text="Pour chaque offre, tes arguments et tes réponses aux objections. Ton copilote s'en sert pendant l'appel.">
+      <BentoCard title="Des offres prêtes à défendre" text="Ajoute tes arguments et tes réponses aux objections une fois. Ton copilote les ressort au bon moment.">
         <ExampleTag />
         <OfferWindow />
       </BentoCard>
-      <BentoCard title="Tout ce que tu sais, au même endroit" text="Scripts, études de cas, témoignages, notes et présentations : ta base de connaissances nourrit ton copilote.">
+      <BentoCard title="Une base de connaissances qui travaille pour toi" text="Scripts, études de cas, témoignages, présentations : importe-les, ton copilote s'en nourrit.">
         <KnowledgeOrbit />
       </BentoCard>
-      <BentoCard title="Un bouton quand tu bloques" text="Un blanc, une question piège ? Un clic sur « Aide » et une réplique s'affiche, sans rien taper.">
+      <BentoCard title="Bloqué ? Un clic." text="Un blanc, une question piège : appuie sur « Aide » et une réplique s'affiche. Rien à taper.">
         <ExampleTag />
         <HelpVisual />
       </BentoCard>
-      <BentoCard title="Tes rendez-vous, d'un coup d'œil" text="Appels réalisés, temps en rendez-vous, suggestions reçues : ton espace suit ton activité.">
+      <BentoCard title="Ton activité, en un coup d'œil" text="Appels, temps en rendez-vous, suggestions reçues : suis ton rythme semaine après semaine.">
         <ExampleTag />
         <ActivityWindow />
       </BentoCard>
