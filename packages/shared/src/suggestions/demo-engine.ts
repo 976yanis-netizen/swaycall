@@ -13,8 +13,9 @@ interface Rule {
   pattern: RegExp;
   title: string;
   body: (ctx: SuggestionContext) => string;
+  say?: string;
   /** Suggestion complémentaire facultative (ex. objection + réponse). */
-  followUp?: { kind: SuggestionKind; title: string; body: (ctx: SuggestionContext) => string };
+  followUp?: { kind: SuggestionKind; title: string; body: (ctx: SuggestionContext) => string; say?: string };
 }
 
 const normalize = (text: string) =>
@@ -33,6 +34,7 @@ const RULES: Rule[] = [
     followUp: {
       kind: "reply",
       title: "Clarifie l'objection",
+      say: "Quand tu dis que c'est cher, tu compares à ton **budget** ou au **résultat** que tu attends ?",
       body: () =>
         "Demande-lui si son hésitation porte sur le **budget disponible** ou sur la **valeur perçue** de ton accompagnement.",
     },
@@ -46,6 +48,7 @@ const RULES: Rule[] = [
     followUp: {
       kind: "question",
       title: "Identifie ce qui manque",
+      say: "Qu'est-ce qui te manquerait aujourd'hui pour **décider sereinement** ?",
       body: () => "Demande-lui **ce qui lui manque** aujourd'hui pour décider en toute confiance.",
     },
   },
@@ -54,6 +57,7 @@ const RULES: Rule[] = [
     kind: "buying_signal",
     pattern: /\b(apres la signature|comment se passe|on commence quand|demarr|prochaines etapes|onboarding)/,
     title: "Signal d'intérêt",
+    say: "On démarre par un **atelier de cadrage**, puis on construit ton plan ensemble. On cale une date ?",
     body: () =>
       "Signal d'intérêt : explique concrètement les **prochaines étapes** et le **déroulement de l'onboarding**.",
   },
@@ -73,6 +77,7 @@ const RULES: Rule[] = [
     followUp: {
       kind: "question",
       title: "Comprends ses critères",
+      say: "Qu'est-ce qui comptera **le plus** dans ton choix final ?",
       body: () => "Demande-lui quels **critères** compteront le plus dans son choix final.",
     },
   },
@@ -81,6 +86,7 @@ const RULES: Rule[] = [
     kind: "question",
     pattern: /\b(associe|mon boss|ma direction|en parler a|valider avec|comite)/,
     title: "Autre décideur",
+    say: "Qui d'autre participe à la décision, et **qu'est-ce qui comptera pour lui** ?",
     body: () => "Demande **qui d'autre décide** et ce qui comptera pour cette personne.",
   },
   {
@@ -88,6 +94,7 @@ const RULES: Rule[] = [
     kind: "opportunity",
     pattern: /\b(probleme|galere|difficile|on perd|frustr|ca ne marche pas)/,
     title: "Douleur exprimée",
+    say: "Ça te coûte combien aujourd'hui, en **temps** ou en **clients perdus** ?",
     body: () => "Fais-lui chiffrer l'impact : **temps**, **argent**, **opportunités perdues**.",
   },
 ];
@@ -113,6 +120,7 @@ export class DemoSuggestionEngine implements SuggestionEngine {
         kind: rule.kind,
         title: rule.title,
         body: rule.body(context),
+        say: rule.say,
         triggerText: latest.text,
         offsetMs: latest.offsetMs,
         engine: "demo",
@@ -123,6 +131,7 @@ export class DemoSuggestionEngine implements SuggestionEngine {
           kind: rule.followUp.kind,
           title: rule.followUp.title,
           body: rule.followUp.body(context),
+          say: rule.followUp.say,
           triggerText: latest.text,
           offsetMs: latest.offsetMs,
           engine: "demo",
@@ -144,21 +153,21 @@ export class DemoSuggestionEngine implements SuggestionEngine {
     const text = lastProspect ? normalize(lastProspect.text) : "";
     const seen = new Set(context.previous?.map((p) => p.title));
     const rule = RULES.find((r) => r.pattern.test(text));
-    const pick = rule?.followUp ?? (rule ? { kind: rule.kind, title: rule.title, body: rule.body } : null);
+    const pick = rule?.followUp ?? (rule ? { kind: rule.kind, title: rule.title, body: rule.body, say: rule.say } : null);
     // Pas de doublon : si la piste a déjà été affichée, on passe à une relance générique.
     if (pick && !seen.has(pick.title)) {
-      return { clientId: nextId("help"), kind: pick.kind, title: pick.title, body: pick.body(context), triggerText: lastProspect?.text, offsetMs, engine: "demo" };
+      return { clientId: nextId("help"), kind: pick.kind, title: pick.title, body: pick.body(context), say: pick.say, triggerText: lastProspect?.text, offsetMs, engine: "demo" };
     }
     const fresh = HELP_FALLBACKS.filter((f) => !seen.has(f.title));
     const pool = fresh.length > 0 ? fresh : HELP_FALLBACKS;
     const g = pool[this.helpIndex++ % pool.length]!;
-    return { clientId: nextId("help"), kind: g.kind, title: g.title, body: g.body, offsetMs, engine: "demo" };
+    return { clientId: nextId("help"), kind: g.kind, title: g.title, body: g.body, say: g.say, offsetMs, engine: "demo" };
   }
   private helpIndex = 0;
 }
 
-const HELP_FALLBACKS: { kind: SuggestionKind; title: string; body: string }[] = [
-  { kind: "question", title: "Relance ouverte", body: "Demande-lui : « **Qu'est-ce qui est le plus important** pour toi dans ce projet ? »" },
-  { kind: "question", title: "Creuse l'enjeu", body: "Demande **ce qui se passe s'il ne change rien** dans les six prochains mois." },
-  { kind: "reply", title: "Reformule", body: "Reformule **ses mots** en une phrase, puis vérifie : « C'est bien ça ? »" },
+const HELP_FALLBACKS: { kind: SuggestionKind; title: string; body: string; say: string }[] = [
+  { kind: "question", title: "Relance ouverte", body: "Ouvre la discussion sur ses priorités.", say: "Qu'est-ce qui est **le plus important** pour toi dans ce projet ?" },
+  { kind: "question", title: "Creuse l'enjeu", body: "Fais-lui mesurer le coût de l'inaction.", say: "Et si rien ne change d'ici six mois, **qu'est-ce que ça donne** pour toi ?" },
+  { kind: "reply", title: "Reformule", body: "Montre que tu as compris avant d'avancer.", say: "Si je reformule bien ce que tu me dis… **c'est bien ça ?**" },
 ];

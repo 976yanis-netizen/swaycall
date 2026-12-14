@@ -25,11 +25,43 @@ export function Rich({ text }: { text: string }) {
     <>
       {emphasisParts(text).map((p, i) =>
         p.bold ? (
-          <strong key={i} className="font-extrabold text-[var(--sc-strong,var(--foreground))]">
+          <strong key={i} className="sc-key text-[var(--sc-strong,var(--foreground))]">
             {p.text}
           </strong>
         ) : (
           p.text
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * Lecture guidée : les mots apparaissent l'un après l'autre, au rythme d'une lecture rapide,
+ * pour que l'œil suive la phrase naturellement (désactivé si l'utilisateur réduit les animations).
+ */
+export function RevealText({ text, stepMs = 45 }: { text: string; stepMs?: number }) {
+  let i = 0;
+  const words = (t: string, key: string) =>
+    t.split(/(\s+)/).map((w, wi) =>
+      !w ? null : /^\s+$/.test(w) ? (
+        w
+      ) : (
+        <span key={`${key}-${wi}`} className="sc-word" style={{ animationDelay: `${Math.min(i++ * stepMs, 1400)}ms` }}>
+          {w}
+        </span>
+      ),
+    );
+  // Un groupe en gras reste d'un seul tenant pour que le surlignage soit continu.
+  return (
+    <>
+      {emphasisParts(text).map((p, pi) =>
+        p.bold ? (
+          <strong key={pi} className="sc-key">
+            {words(p.text, String(pi))}
+          </strong>
+        ) : (
+          words(p.text, String(pi))
         ),
       )}
     </>
@@ -69,10 +101,12 @@ export function SuggestionCard({
   pinned,
   onPin,
   compact,
+  say,
 }: {
   kind: SuggestionKind;
   title: string;
   body: string;
+  say?: string;
   fresh?: boolean;
   feedback?: "useful" | "not_useful";
   onFeedback?: (v: "useful" | "not_useful") => void;
@@ -97,6 +131,11 @@ export function SuggestionCard({
         )}
       </div>
       <h3 className="mt-1.5 text-[14px] leading-snug font-bold">{title}</h3>
+      {say && (
+        <p className="sc-say mt-1.5 text-[14.5px] leading-snug font-semibold">
+          <Rich text={say} />
+        </p>
+      )}
       {(!compact || pinned) && (
         <p className={cn("mt-1 leading-relaxed text-[var(--secondary-foreground)]", compact ? "text-[12.5px]" : "text-[13.5px]")}>
           <Rich text={body} />

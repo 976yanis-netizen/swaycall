@@ -17,6 +17,7 @@ Règles impératives :
 - Ne propose une suggestion que si le dernier échange du prospect le justifie. Sinon, renvoie une liste vide.
 - Chaque suggestion : un titre de 2 à 6 mots et un texte d'une phrase (25 mots maximum), lisible en 3 secondes.
 - Dans le texte, entoure 1 à 3 mots importants de **doubles astérisques** (aucun autre formatage).
+- « say » : la phrase EXACTE que le vendeur peut prononcer telle quelle, au tutoiement si le contexte le permet, naturelle à l'oral, 20 mots maximum, sans guillemets, avec 1 ou 2 mots clés en **gras**. « body » explique en quelques mots pourquoi. Laisse « say » vide pour une simple information à retenir.
 - N'invente jamais de faits, de chiffres, de références clients ou de caractéristiques absentes du contexte.
 - Ne promets jamais de résultat ni de garantie qui ne figure pas explicitement dans le contexte fourni.
 - N'encourage aucune technique trompeuse, manipulatrice ou de pression abusive.
@@ -36,11 +37,12 @@ const SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["kind", "title", "body"],
+        required: ["kind", "title", "body", "say"],
         properties: {
           kind: { type: "string", enum: ["reply", "objection", "question", "key_info", "buying_signal", "opportunity"] },
           title: { type: "string" },
           body: { type: "string" },
+          say: { type: "string" },
         },
       },
     },
@@ -87,7 +89,7 @@ ${(c.instructions ?? []).map((i) => `- ${clip(i, 300)}`).join("\n") || "- aucune
     : "";
   const input = `<contexte>\n${context || "Aucun contexte commercial renseigné."}\n</contexte>\n\n<transcription>\n${transcript}\n</transcription>\n\nSuggestions déjà affichées (ne pas répéter) : ${req.previousTitles.join(" | ") || "aucune"}.${manual}`;
 
-  const result = await createStructuredResponse<{ suggestions: { kind: SuggestionKind; title: string; body: string }[] }>({
+  const result = await createStructuredResponse<{ suggestions: { kind: SuggestionKind; title: string; body: string; say?: string }[] }>({
     instructions: `${SYSTEM_RULES}\n\n${copilotRules}\n${businessInstructions}`,
     input,
     schemaName: "swaycall_suggestions",
@@ -99,6 +101,7 @@ ${(c.instructions ?? []).map((i) => `- ${clip(i, 300)}`).join("\n") || "- aucune
     kind: s.kind,
     title: s.title.slice(0, 120),
     body: s.body.slice(0, 400),
+    say: s.say?.trim() ? s.say.trim().replace(/^[«"\s]+|[»"\s]+$/g, "").slice(0, 300) : undefined,
     triggerText: last?.source === "prospect" ? last.text.slice(0, 500) : undefined,
     offsetMs: last?.offsetMs ?? 0,
     engine: "openai" as const,

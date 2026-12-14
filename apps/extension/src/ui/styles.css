@@ -137,29 +137,60 @@
 
 .sc-scroll { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 
-/* Mode prompteur : barre en haut de la réunion, claire ou sombre selon le thème. */
-.sc-prompter {
+/* Mode prompteur : barre compacte + réplique, claires ou sombres selon le thème. */
+.sc-pbar, .sc-pcard {
   --pr-fg: var(--foreground);
   --pr-soft: var(--secondary-foreground);
   --pr-muted: var(--muted-foreground);
   --pr-accent: var(--brand-700);
   --sc-strong: var(--foreground);
   color: var(--pr-fg);
-  background: color-mix(in oklab, #fff 96%, transparent);
-  border: 1px solid color-mix(in oklab, var(--brand-400) 55%, transparent);
-  box-shadow: 0 12px 32px -14px rgb(12 26 21 / 0.45), 0 0 0 4px color-mix(in oklab, var(--brand-300) 22%, transparent);
-  backdrop-filter: blur(16px);
+  background: color-mix(in oklab, #fff 97%, transparent);
+  border: 1px solid color-mix(in oklab, var(--brand-400) 50%, transparent);
+  backdrop-filter: blur(18px);
 }
-.sc-root.dark .sc-prompter {
+.sc-root.dark .sc-pbar, .sc-root.dark .sc-pcard {
   --pr-fg: #fff;
   --pr-soft: rgb(255 255 255 / 0.78);
   --pr-muted: rgb(255 255 255 / 0.58);
   --pr-accent: var(--brand-300);
-  --sc-strong: var(--brand-300);
-  background: color-mix(in oklab, #0c1a15 92%, transparent);
-  border-color: color-mix(in oklab, var(--brand-400) 32%, transparent);
-  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.25), 0 -6px 28px -10px color-mix(in oklab, var(--brand-400) 45%, transparent) inset;
+  --sc-strong: #fff;
+  background: color-mix(in oklab, #0c1a15 94%, transparent);
+  border-color: color-mix(in oklab, var(--brand-400) 30%, transparent);
 }
+.sc-pbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding: 0 6px 0 8px;
+  border-radius: 9999px;
+  box-shadow: 0 10px 28px -14px rgb(12 26 21 / 0.5), 0 0 0 4px color-mix(in oklab, var(--brand-300) 18%, transparent);
+}
+.sc-root.dark .sc-pbar { box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.3); }
+.sc-pbar-sep { width: 1px; height: 20px; margin: 0 4px; background: color-mix(in oklab, var(--pr-fg) 14%, transparent); }
+.sc-pcard {
+  width: 100%;
+  padding: 14px 18px 14px;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px -18px rgb(12 26 21 / 0.55);
+}
+.sc-root.dark .sc-pcard { box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.65), 0 -8px 30px -14px color-mix(in oklab, var(--brand-400) 40%, transparent) inset; }
+/* La phrase à dire : grande, aérée, lignes courtes pour une lecture d'un seul coup d'œil. */
+.sc-pquote {
+  margin-top: 8px;
+  max-width: 600px;
+  font-size: 21px;
+  line-height: 1.42;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.sc-qmark { color: var(--brand-500); font-weight: 800; margin: 0 0.18em; }
+.sc-qmark:first-child { margin-left: 0; }
+@keyframes sc-drop { from { opacity: 0; transform: translateY(-8px) scale(0.985); } to { opacity: 1; transform: none; } }
+.sc-drop { animation: sc-drop 0.24s ease-out both; transform-origin: top center; }
+@media (prefers-reduced-motion: reduce) { .sc-drop { animation: none; } }
 .sc-prompter-kind { color: var(--kind); }
 .sc-root.dark .sc-prompter-kind { color: color-mix(in oklab, var(--kind) 55%, white); }
 .sc-prompter-status {
@@ -264,3 +295,19 @@
   border-bottom-left-radius: 20px;
 }
 .sc-resize:hover { opacity: 0.9; }
+
+/* Réplique « à dire » : guillemets menthe, mots clés soulignés d'un trait doux. */
+.sc-say { color: var(--foreground); }
+.sc-say::before { content: "« "; color: var(--brand-500); font-weight: 800; }
+.sc-say::after { content: " »"; color: var(--brand-500); font-weight: 800; }
+.sc-key {
+  font-weight: 800;
+  background: linear-gradient(transparent 62%, color-mix(in oklab, var(--brand-300) 55%, transparent) 62%);
+  border-radius: 2px;
+}
+.sc-root.dark .sc-key { background: linear-gradient(transparent 62%, color-mix(in oklab, var(--brand-500) 45%, transparent) 62%); }
+
+/* Lecture guidée, mot par mot */
+@keyframes sc-word { from { opacity: 0.08; filter: blur(2px); } to { opacity: 1; filter: none; } }
+.sc-word { animation: sc-word 0.32s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .sc-word { animation: none; } }

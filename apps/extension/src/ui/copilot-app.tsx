@@ -452,7 +452,7 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
                     <Pin className="size-3.5" /> Épinglé
                   </p>
                   {pinned.map((s) => (
-                    <SuggestionCard key={`pin-${s.clientId}`} kind={s.kind} title={s.title} body={s.body} compact pinned onPin={(v) => send({ type: "pin", clientId: s.clientId, pinned: v })} />
+                    <SuggestionCard key={`pin-${s.clientId}`} kind={s.kind} title={s.title} body={s.body} say={s.say} compact pinned onPin={(v) => send({ type: "pin", clientId: s.clientId, pinned: v })} />
                   ))}
                 </section>
               )}
@@ -462,6 +462,7 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
                   kind={s.kind}
                   title={s.title}
                   body={s.body}
+                  say={s.say}
                   fresh={s.clientId === latestId}
                   feedback={s.feedback}
                   onFeedback={(value) => send({ type: "feedback", clientId: s.clientId, value })}

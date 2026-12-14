@@ -47,6 +47,8 @@ export interface Suggestion {
   kind: SuggestionKind;
   title: string;
   body: string;
+  /** Phrase exacte à dire au prospect, naturelle et à la première personne (facultative). */
+  say?: string;
   triggerText?: string;
   offsetMs: number;
   engine: "demo" | "openai";
