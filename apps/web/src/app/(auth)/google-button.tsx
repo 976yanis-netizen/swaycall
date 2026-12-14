@@ -47,11 +47,11 @@ export function GoogleButton({ next, label = "Continuer avec Google" }: { next?:
   );
 }
 
-export function Divider() {
+export function Divider({ label = "ou" }: { label?: string }) {
   return (
     <div className="my-6 flex items-center gap-3 text-xs font-medium text-muted-foreground">
       <span className="h-px flex-1 bg-border" />
-      ou
+      {label}
       <span className="h-px flex-1 bg-border" />
     </div>
   );

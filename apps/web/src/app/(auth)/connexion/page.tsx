@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FormAlert } from "@/components/forms/form-bits";
 import { safeNext } from "@/lib/supabase/proxy";
 import { publicEnv } from "@/lib/env";
+import { AuthHeading } from "../auth-heading";
 import { Divider, GoogleButton } from "../google-button";
 import { LoginForm } from "./login-form";
 
@@ -22,21 +22,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/connexion"
 
   return (
     <div className="sc-fade-up">
-      <h1 className="text-[28px] font-extrabold tracking-[-0.03em]">Content de te revoir</h1>
-      <p className="mt-2 text-[15px] text-muted-foreground">Connecte-toi pour retrouver ton copilote.</p>
+      <AuthHeading title="Content de te revoir">Connecte-toi pour retrouver ton copilote.</AuthHeading>
       <div className="mt-8 grid gap-4">
         {error && <FormAlert>{error}</FormAlert>}
         {publicEnv.googleAuthEnabled && <GoogleButton next={next} />}
       </div>
-      {publicEnv.googleAuthEnabled && <Divider />}
-      {!publicEnv.googleAuthEnabled && <div className="h-6" />}
+      {publicEnv.googleAuthEnabled ? <Divider label="ou avec ton email" /> : <div className="h-6" />}
       <LoginForm next={next} />
-      <p className="mt-8 text-center text-sm text-muted-foreground">
-        Pas encore de compte ?{" "}
-        <Link href="/inscription" className="font-semibold text-primary hover:underline">
-          Rejoindre la bêta
-        </Link>
-      </p>
     </div>
   );
 }
