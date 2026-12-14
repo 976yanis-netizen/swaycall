@@ -232,7 +232,6 @@ create table public.knowledge_sources (
   status_detail text check (char_length(status_detail) <= 500),
   processed_at timestamptz,
   offer_id uuid references public.offers (id) on delete set null,
-  copilot_profile_id uuid references public.copilot_profiles (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint knowledge_file_has_path check (kind <> 'file' or storage_path is not null),
@@ -240,7 +239,15 @@ create table public.knowledge_sources (
 );
 create index knowledge_sources_workspace_idx on public.knowledge_sources (workspace_id, updated_at desc);
 create index knowledge_sources_offer_idx on public.knowledge_sources (offer_id);
-create index knowledge_sources_copilot_idx on public.knowledge_sources (copilot_profile_id);
+
+-- Connaissances pertinentes d'un profil de copilote
+create table public.copilot_profile_knowledge (
+  copilot_profile_id uuid not null references public.copilot_profiles (id) on delete cascade,
+  knowledge_source_id uuid not null references public.knowledge_sources (id) on delete cascade,
+  workspace_id uuid not null references public.workspaces (id) on delete cascade,
+  primary key (copilot_profile_id, knowledge_source_id)
+);
+create index copilot_profile_knowledge_source_idx on public.copilot_profile_knowledge (knowledge_source_id);
 
 -- ---------------------------------------------------------------------------
 -- Préparations d'appel

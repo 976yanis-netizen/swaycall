@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { DemoSuggestionEngine } from "./suggestions/demo-engine";
+import { DEMO_SCRIPT } from "./suggestions/demo-script";
+import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema } from "./schemas";
+
+const seg = (text: string, source: "user" | "prospect" = "prospect") => ({
+  clientId: "x", source, text, offsetMs: 1000, final: true,
+});
+
+describe("DemoSuggestionEngine", () => {
+  it("détecte une objection tarifaire et propose une réponse", async () => {
+    const out = await new DemoSuggestionEngine().suggest({ recentSegments: [] }, seg("C'est intéressant mais votre prestation est trop chère."));
+    expect(out.map((s) => s.kind)).toEqual(["objection", "reply"]);
+    expect(out[1]!.body).toContain("budget");
+  });
+  it("ignore les propos du commercial", async () => {
+    const out = await new DemoSuggestionEngine().suggest({ recentSegments: [] }, seg("C'est trop cher ?", "user"));
+    expect(out).toEqual([]);
+  });
+  it("produit des suggestions variées sur le script de démo", async () => {
+    const engine = new DemoSuggestionEngine();
+    const kinds = new Set<string>();
+    for (const line of DEMO_SCRIPT) {
+      for (const s of await engine.suggest({ recentSegments: [] }, seg(line.text, line.source))) kinds.add(s.kind);
+    }
+    expect([...kinds]).toEqual(expect.arrayContaining(["objection", "reply", "buying_signal", "key_info", "opportunity"]));
+  });
+});
+
+describe("schémas", () => {
+  it("normalise les URL", () => {
+    expect(optionalUrl.parse("swaycall.fr")).toBe("https://swaycall.fr");
+    expect(optionalUrl.parse("")).toBeNull();
+    expect(optionalUrl.safeParse("javascript:alert(1)").success).toBe(false);
+  });
+  it("valide une offre minimale", () => {
+    const o = offerSchema.parse({ name: " Accompagnement ", description: "", objections: [{ objection: "", response: "" }] });
+    expect(o).toMatchObject({ name: "Accompagnement", description: null, objections: [] });
+  });
+  it("refuse une offre sans nom", () => {
+    expect(offerSchema.safeParse({ name: "  " }).success).toBe(false);
+  });
+  it("borne les lots de segments", () => {
+    expect(segmentsBatchSchema.safeParse({ segments: [] }).success).toBe(false);
+  });
+  it("valide les requêtes de jeton", () => {
+    expect(extensionTokenRequestSchema.safeParse({ grant_type: "refresh_token", refresh_token: "short" }).success).toBe(false);
+  });
+});

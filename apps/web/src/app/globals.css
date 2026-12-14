@@ -1,26 +1,115 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "@swaycall/ui/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-sg-reply: var(--sg-reply);
+  --color-sg-objection: var(--sg-objection);
+  --color-sg-question: var(--sg-question);
+  --color-sg-key-info: var(--sg-key-info);
+  --color-sg-buying-signal: var(--sg-buying-signal);
+  --color-sg-opportunity: var(--sg-opportunity);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--brand-100);
+    color: var(--brand-900);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --- Orbe du copilote ------------------------------------------------------ */
+@keyframes sc-orb-spin { to { transform: rotate(360deg); } }
+@keyframes sc-orb-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes sc-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.sc-orb {
+  position: relative;
+  border-radius: 9999px;
+  isolation: isolate;
+  animation: sc-orb-breathe 6s ease-in-out infinite;
+}
+.sc-orb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from 180deg, var(--brand-400), var(--accent-cyan), var(--accent-violet), var(--accent-pink), var(--brand-500), var(--brand-400));
+  filter: blur(var(--orb-blur, 10px));
+  opacity: 0.85;
+  animation: sc-orb-spin 14s linear infinite;
+}
+.sc-orb::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: inherit;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, rgb(255 255 255 / 0.85) 22%, rgb(255 255 255 / 0.15) 60%, transparent 75%);
+  mix-blend-mode: soft-light;
+}
+.sc-orb[data-state="live"] { animation-duration: 2.4s; }
+.sc-orb[data-state="live"]::before { animation-duration: 5s; }
+.sc-orb[data-state="idle"]::before { opacity: 0.55; filter: blur(var(--orb-blur, 10px)) saturate(0.7); }
+
+.sc-fade-up { animation: sc-fade-up 0.35s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-orb, .sc-orb::before { animation: none; }
+  .sc-fade-up { animation: none; }
 }

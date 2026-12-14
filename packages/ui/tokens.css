@@ -1,0 +1,82 @@
+/*
+ * SwayCall — tokens de design.
+ * Palette alignée sur la landing swaycall (vert menthe). Modifie uniquement les variables "brand" pour changer l'identité.
+ * Le thème sombre est préparé via la classe .dark (non activé en V0).
+ */
+:root {
+  /* Marque */
+  --brand-50: #ecfbf4;
+  --brand-100: #d3f5e6;
+  --brand-200: #a9ead1;
+  --brand-300: #72d9b4;
+  --brand-400: #3fc594;
+  --brand-500: #1fae7a;
+  --brand-600: #168f65;
+  --brand-700: #127352;
+  --brand-800: #105a42;
+  --brand-900: #0c3a2b;
+  --accent-cyan: #5fe3c9;
+  --accent-violet: #2fc7a8;
+  --accent-pink: #b8f2d8;
+
+  /* Surfaces */
+  --background: #f5f9f7;
+  --foreground: #0c1a15;
+  --card: #ffffff;
+  --card-foreground: #0c1a15;
+  --popover: #ffffff;
+  --popover-foreground: #0c1a15;
+  --primary: var(--brand-900);
+  --primary-foreground: #ffffff;
+  --secondary: #eef4f1;
+  --secondary-foreground: #16271f;
+  --muted: #eef4f1;
+  --muted-foreground: #5d6d66;
+  --accent: #e6f7ef;
+  --accent-foreground: #0c3a2b;
+  --destructive: #dc2f45;
+  --destructive-foreground: #ffffff;
+  --success: #12916a;
+  --warning: #c27a0a;
+  --border: #e2ebe7;
+  --input: #d8e3de;
+  --ring: var(--brand-400);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #16271f;
+  --sidebar-border: #e7efeb;
+
+  /* Types de suggestions (lisibles en un coup d'œil) */
+  --sg-reply: var(--brand-500);
+  --sg-objection: #e0613b;
+  --sg-question: #2f7de1;
+  --sg-key-info: #7c5ce6;
+  --sg-buying-signal: #0e9f9a;
+  --sg-opportunity: #c58a00;
+
+  --radius: 0.75rem;
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px rgb(16 24 40 / 0.04);
+  --shadow-md: 0 2px 4px rgb(16 24 40 / 0.04), 0 8px 24px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 4px 12px rgb(16 24 40 / 0.06), 0 24px 48px rgb(16 24 40 / 0.08);
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dark {
+  --background: #0b0e1a;
+  --foreground: #eef0f7;
+  --card: #121628;
+  --card-foreground: #eef0f7;
+  --popover: #121628;
+  --popover-foreground: #eef0f7;
+  --secondary: #1a1f35;
+  --secondary-foreground: #e3e6f0;
+  --muted: #1a1f35;
+  --muted-foreground: #9aa1b9;
+  --accent: #1f2142;
+  --accent-foreground: #e4e4ff;
+  --border: #232945;
+  --input: #2a3050;
+  --sidebar: #0f1324;
+  --sidebar-foreground: #e3e6f0;
+  --sidebar-border: #1d2238;
+}

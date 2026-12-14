@@ -120,6 +120,7 @@ alter table public.business_profiles enable row level security;
 alter table public.offers enable row level security;
 alter table public.copilot_profiles enable row level security;
 alter table public.copilot_profile_offers enable row level security;
+alter table public.copilot_profile_knowledge enable row level security;
 alter table public.knowledge_sources enable row level security;
 alter table public.call_preparations enable row level security;
 alter table public.calls enable row level security;
@@ -166,7 +167,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'business_profiles', 'offers', 'copilot_profiles', 'copilot_profile_offers',
+    'business_profiles', 'offers', 'copilot_profiles', 'copilot_profile_offers', 'copilot_profile_knowledge',
     'knowledge_sources', 'call_preparations', 'calls', 'transcript_segments', 'suggestions'
   ] loop
     execute format('create policy "members select" on public.%I for select to authenticated using (public.is_workspace_member(workspace_id))', t);
@@ -196,6 +197,22 @@ end;
 $$;
 create trigger check_workspace before insert or update on public.copilot_profile_offers
   for each row execute function public.check_copilot_offer_workspace();
+
+create or replace function public.check_copilot_knowledge_workspace()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if not exists (select 1 from public.copilot_profiles where id = new.copilot_profile_id and workspace_id = new.workspace_id)
+     or not exists (select 1 from public.knowledge_sources where id = new.knowledge_source_id and workspace_id = new.workspace_id) then
+    raise exception 'workspace_mismatch';
+  end if;
+  return new;
+end;
+$$;
+create trigger check_workspace before insert or update on public.copilot_profile_knowledge
+  for each row execute function public.check_copilot_knowledge_workspace();
 
 -- Cohérence des références croisées (offre / copilote / préparation) dans le même espace.
 create or replace function public.check_same_workspace_refs()
