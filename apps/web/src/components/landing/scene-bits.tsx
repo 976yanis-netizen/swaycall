@@ -100,7 +100,7 @@ export function SayCard({
         <span className="truncate text-black/45">· {hint}</span>
         <Pin className="ml-auto size-3.5 shrink-0 text-black/30" />
       </p>
-      <p className={cn("mt-1.5 leading-[1.35] font-semibold tracking-[-0.01em]", size === "md" ? "text-[16px] sm:text-[17px]" : "text-[14px]")}>
+      <p className={cn("mt-1.5 font-semibold tracking-[-0.01em]", size === "md" ? "text-[16px] sm:text-[17px]" : "text-[14px]", "leading-[1.35]")}>
         <span className="text-brand-500">« </span>
         {text}
         <span className="text-brand-500"> »</span>

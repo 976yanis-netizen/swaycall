@@ -306,8 +306,10 @@ function SectionHeading({
       </span>
       <h2
         className={cn(
-          "mt-5 leading-[1.08] font-extrabold tracking-[-0.04em] text-balance",
+          "mt-5 font-extrabold tracking-[-0.04em] text-balance",
           small ? "text-[28px] sm:text-[34px]" : "text-[32px] sm:text-[44px]",
+          // Après la taille : tailwind-merge retire un « leading-* » placé avant un « text-[…px] ».
+          "leading-[1.08]",
           dark ? "text-white" : "text-foreground",
         )}
       >
