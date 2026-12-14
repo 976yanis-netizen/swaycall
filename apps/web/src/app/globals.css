@@ -182,3 +182,7 @@ html:has(.sc-landing) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .sc-appear, .sc-field { animation: none; }
 }
+
+/* Galerie « Pour qui » : défilement natif sans barre visible (landing uniquement). */
+.sc-noscrollbar { scrollbar-width: none; }
+.sc-noscrollbar::-webkit-scrollbar { display: none; }

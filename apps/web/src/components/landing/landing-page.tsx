@@ -2,22 +2,16 @@ import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
-  Briefcase,
   ChevronDown,
   EyeOff,
   GraduationCap,
-  Handshake,
   KeyRound,
   Lock,
   MicOff,
-  MousePointerClick,
   Play,
-  Puzzle,
   Rocket,
   ShieldCheck,
   Sparkles,
-  Target,
-  UsersRound,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
@@ -26,6 +20,9 @@ import { CtaButton } from "./cta-button";
 import { HeroPreview } from "./hero-preview";
 import { BeforeAfter, BentoGrid, PromiseTable } from "./landing-visuals";
 import { ProductFacts } from "./product-facts";
+import { PersonaGallery, type Persona } from "./persona-gallery";
+import { DeepGreen, Medallion, SoundWave, type PortraitKey } from "./scene-bits";
+import { StepsShowcase } from "./steps-showcase";
 import { WorkflowTabs } from "./workflow-tabs";
 
 /*
@@ -66,50 +63,52 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         <Hero signedIn={signedIn} primary={primary} />
         <AudienceStrip />
 
-        <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
+        <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
           <SectionHeading eyebrow="Le constat" title="Arrête de perdre des contrats que tu aurais dû signer.">
             Décrocher un rendez-vous qualifié te coûte du temps et de l&apos;énergie. Le perdre sur une objection mal gérée
             te coûte des milliers d&apos;euros.
           </SectionHeading>
-          <div className="mt-14">
+          <div className="mt-10 sm:mt-12">
             <BeforeAfter />
           </div>
         </section>
 
-        <section id="piliers" className="scroll-mt-24 p-2 pt-28 sm:p-3 sm:pt-28">
-          <div className="mx-auto max-w-[1180px] px-3 pb-12 sm:px-5">
-            <SectionHeading eyebrow="La plateforme" title="Une plateforme, quatre leviers pour signer plus.">
+        <section id="piliers" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
+          <div className="mx-auto max-w-[1240px] px-3 pb-8 sm:px-5 sm:pb-10">
+            <SectionHeading eyebrow="La plateforme" title="Une plateforme, quatre leviers pour signer plus." align="left" wide>
               Prépare, convaincs, analyse, progresse. Tout ce qu&apos;il faut pour transformer tes rendez-vous en clients.
             </SectionHeading>
           </div>
-          <WorkflowTabs />
+          <div className="mx-auto max-w-[1280px]">
+            <WorkflowTabs />
+          </div>
           <SectionCta primary={primary} />
         </section>
 
-        <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
+        <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
           <SectionHeading eyebrow="Au quotidien" title="Tout ton arsenal commercial, au même endroit.">
             Offres, arguments, connaissances, rendez-vous : ton copilote s&apos;appuie sur tout ce que tu lui donnes.
           </SectionHeading>
-          <div className="mt-14">
+          <div className="mt-10 sm:mt-12">
             <BentoGrid />
           </div>
         </section>
 
-        <section className="mx-auto max-w-[980px] px-5 pt-28 sm:px-8">
-          <SectionHeading eyebrow="Notre parti pris" title="On ne te vend pas de l'IA. On t'aide à signer.">
-            L&apos;IA est le moyen, pas la promesse. Ce qui compte, c&apos;est le contrat au bout du rendez-vous.
-          </SectionHeading>
-          <div className="mt-12">
-            <PromiseTable />
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-          <SectionHeading eyebrow="En chiffres" title="Pensé pour la vente, jusqu'au moindre détail.">
-            Des faits sur le produit, pas des promesses.
-          </SectionHeading>
-          <div className="mt-12">
-            <ProductFacts />
+        {/* Parti pris et chiffres : une seule composition claire, plus dense */}
+        <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
+          <div className="rounded-[32px] bg-background p-5 ring-1 ring-border sm:p-10">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-10">
+              <SectionHeading eyebrow="Notre parti pris" title="On ne te vend pas de l'IA. On t'aide à signer." align="left">
+                L&apos;IA est le moyen, pas la promesse. Ce qui compte, c&apos;est le contrat au bout du rendez-vous.
+              </SectionHeading>
+              <PromiseTable />
+            </div>
+            <div className="mt-12 grid gap-6 border-t border-border pt-10 sm:mt-14 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10">
+              <SectionHeading eyebrow="En chiffres" title="Pensé pour la vente, jusqu'au moindre détail." align="left" small>
+                Des faits sur le produit, pas des promesses.
+              </SectionHeading>
+              <ProductFacts />
+            </div>
           </div>
         </section>
 
@@ -243,12 +242,21 @@ function HeroBackdrop() {
 
 /* --- Bandeau défilant ---------------------------------------------------------- */
 
+const STRIP_FACES: PortraitKey[] = ["freelance", "founder", "provider", "consultant", "trainer"];
+
 function AudienceStrip() {
   const items = [...AUDIENCES, ...AUDIENCES];
   return (
-    <section aria-label="Pensé pour" className="mx-auto mt-14 max-w-[1180px] px-5 sm:px-8">
-      <p className="text-center text-[13px] font-semibold text-muted-foreground">Conçu pour les entrepreneurs qui vendent leur expertise</p>
-      <div className="relative mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+    <section aria-label="Pensé pour" className="mx-auto mt-8 max-w-[1240px] px-5 sm:mt-10 sm:px-8">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <span className="flex -space-x-2.5" aria-hidden="true">
+          {STRIP_FACES.map((f) => (
+            <Medallion key={f} who={f} className="size-8" />
+          ))}
+        </span>
+        <p className="text-center text-[13px] font-semibold text-muted-foreground">Conçu pour les entrepreneurs qui vendent leur expertise</p>
+      </div>
+      <div className="relative mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
         <ul className="sc-marquee flex w-max gap-3">
           {items.map((a, i) => (
             <li
@@ -274,15 +282,19 @@ function SectionHeading({
   children,
   align = "center",
   dark = false,
+  wide = false,
+  small = false,
 }: {
   eyebrow: string;
   title: string;
   children?: React.ReactNode;
   align?: "center" | "left";
   dark?: boolean;
+  wide?: boolean;
+  small?: boolean;
 }) {
   return (
-    <div className={cn("max-w-[720px]", align === "center" && "mx-auto text-center")}>
+    <div className={cn(wide ? "max-w-[860px]" : "max-w-[720px]", align === "center" && "mx-auto text-center")}>
       <span
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold tracking-[0.02em]",
@@ -294,7 +306,8 @@ function SectionHeading({
       </span>
       <h2
         className={cn(
-          "mt-5 text-[32px] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance sm:text-[44px]",
+          "mt-5 leading-[1.08] font-extrabold tracking-[-0.04em] text-balance",
+          small ? "text-[28px] sm:text-[34px]" : "text-[32px] sm:text-[44px]",
           dark ? "text-white" : "text-foreground",
         )}
       >
@@ -310,7 +323,7 @@ function SectionHeading({
 /** Rappel d'appel à l'action sous une section, comme sur les sites de référence. */
 function SectionCta({ primary }: { primary: { href: string; label: string } }) {
   return (
-    <div className="mt-10 flex flex-col items-center gap-3">
+    <div className="mt-8 flex flex-col items-center gap-3">
       <CtaButton href={primary.href} size="md">
         {primary.label}
         <ArrowRight className="size-4" />
@@ -324,17 +337,14 @@ function SectionCta({ primary }: { primary: { href: string; label: string } }) {
 
 const STEPS = [
   {
-    icon: Rocket,
     title: "Présente ton activité",
     text: "Quelques questions sur ce que tu vends et à qui. Ton copilote apprend ton offre.",
   },
   {
-    icon: Puzzle,
     title: "Installe l'extension",
     text: "Ajoute-la à Chrome et connecte-la à ton compte en un clic, sans ressaisir de mot de passe.",
   },
   {
-    icon: MousePointerClick,
     title: "Lance ton rendez-vous",
     text: "Ouvre Google Meet, choisis ta préparation, valide le consentement. Ton copilote est là.",
   },
@@ -342,54 +352,39 @@ const STEPS = [
 
 function Steps() {
   return (
-    <section id="comment-ca-marche" className="mx-auto max-w-[1180px] scroll-mt-24 px-5 pt-28 sm:px-8">
-      <SectionHeading eyebrow="Comment ça marche" title="Opérationnel en 3 étapes.">
-        Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall.
-      </SectionHeading>
-      <ol className="relative mt-14 grid gap-4 md:grid-cols-3">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="relative rounded-[28px] bg-background p-7 ring-1 ring-border">
-            <div className="flex items-center justify-between">
-              <span className="grid size-12 place-items-center rounded-2xl bg-brand-900 text-white shadow-[0_10px_24px_-8px_rgb(12_58_43/0.6)]">
-                <s.icon className="size-5" />
-              </span>
-              <span className="text-[44px] leading-none font-extrabold tracking-[-0.05em] text-brand-100 tabular-nums">{i + 1}</span>
-            </div>
-            <h3 className="mt-6 text-[19px] font-extrabold tracking-[-0.02em]">{s.title}</h3>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">{s.text}</p>
-          </li>
-        ))}
-      </ol>
+    <section id="comment-ca-marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
+      <div className="mx-auto max-w-[1280px]">
+        <StepsShowcase
+          steps={STEPS}
+          heading={
+            <SectionHeading eyebrow="Comment ça marche" title="Opérationnel en 3 étapes." align="left" dark>
+              Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall.
+            </SectionHeading>
+          }
+        />
+      </div>
     </section>
   );
 }
 
 /* --- Pour qui ------------------------------------------------------------------ */
 
-const PERSONAS = [
-  { icon: Target, title: "Freelances et indépendants", text: "Tu sais faire. SwayCall t'aide à le vendre." },
-  { icon: UsersRound, title: "Fondateurs d'agences", text: "Défends ta valeur quand on te compare au moins cher." },
-  { icon: Briefcase, title: "Prestataires de services", text: "Sites, branding, marketing, e-commerce : transforme tes devis en contrats." },
-  { icon: GraduationCap, title: "Coachs et consultants", text: "Accompagne la décision sans forcer, avec les bons mots." },
-  { icon: Handshake, title: "Formations high ticket", text: "Garde la main sur les objections, appel après appel." },
-]
+const PERSONAS: Persona[] = [
+  { portrait: "freelance", tint: "#dff3ea", title: "Freelances et indépendants", text: "Tu sais faire. SwayCall t'aide à le vendre." },
+  { portrait: "founder", tint: "#e1eeea", title: "Fondateurs d'agences", text: "Défends ta valeur quand on te compare au moins cher." },
+  { portrait: "provider", tint: "#f6ede1", title: "Prestataires de services", text: "Sites, branding, marketing, e-commerce : transforme tes devis en contrats." },
+  { portrait: "consultant", tint: "#e3ebf2", title: "Coachs et consultants", text: "Accompagne la décision sans forcer, avec les bons mots." },
+  { portrait: "trainer", tint: "#ece6f4", title: "Formations high ticket", text: "Garde la main sur les objections, appel après appel." },
+];
 
 function Audiences() {
   return (
-    <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-      <SectionHeading eyebrow="Pour qui" title="Fait pour ceux qui vendent leur expertise.">
+    <section className="mx-auto max-w-[1300px] px-5 pt-12 sm:px-8 sm:pt-20">
+      <SectionHeading eyebrow="Pour qui" title="Fait pour ceux qui vendent leur expertise." wide>
         Tu excelles dans ton métier. SwayCall t&apos;aide à le vendre au prix qu&apos;il vaut.
       </SectionHeading>
-      <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {PERSONAS.map((p) => (
-          <div key={p.title} className="group rounded-[24px] bg-card p-6 ring-1 ring-border transition-shadow hover:shadow-[var(--shadow-lg)]">
-            <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100 transition-colors group-hover:bg-brand-900 group-hover:text-white">
-              <p.icon className="size-[18px]" />
-            </span>
-            <h3 className="mt-5 text-[16px] font-extrabold tracking-[-0.02em]">{p.title}</h3>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{p.text}</p>
-          </div>
-        ))}
+      <div className="mt-10 sm:mt-12">
+        <PersonaGallery personas={PERSONAS} />
       </div>
     </section>
   );
@@ -405,28 +400,48 @@ const PRIVACY = [
   { icon: KeyRound, title: "Aucune clé exposée", text: "L'extension n'utilise que des accès temporaires, renouvelés automatiquement." },
 ];
 
+/** Bouclier de verre posé sur l'onde de la conversation. */
+function GlassShield() {
+  return (
+    <div aria-hidden="true" className="relative mx-auto grid h-[280px] w-full max-w-[420px] place-items-center sm:h-[320px]">
+      <span className="absolute top-1/2 left-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/25 blur-3xl" />
+      {/* L'onde passe derrière le bouclier */}
+      <span className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center text-brand-300/70">
+        <SoundWave bars={44} className="h-20 gap-[5px] [&>span]:w-[4px]" />
+      </span>
+      <div
+        className="relative grid h-[220px] w-[180px] place-items-center bg-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_30px_60px_-20px_rgb(0_0_0/0.7)] backdrop-blur-xl sm:h-[250px] sm:w-[206px]"
+        style={{ clipPath: "path('M103 0 L206 34 C206 140 170 210 103 250 C36 210 0 140 0 34 Z')" }}
+      >
+        <span className="absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.22),transparent_45%,rgb(63_197_148/0.18))]" />
+        <CopilotOrb size={72} state="idle" />
+      </div>
+    </div>
+  );
+}
+
 function Privacy() {
   return (
-    <section id="confidentialite" className="scroll-mt-24 p-2 pt-28 sm:p-3 sm:pt-28">
-      <div className="relative overflow-hidden rounded-[28px] bg-[#0d1512] px-5 py-20 sm:rounded-[36px] sm:px-8 sm:py-24">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_0%_0%,rgb(31_174_122/0.3),transparent_65%)]" />
-        <div className="relative mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+    <section id="confidentialite" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
+      <div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[28px] bg-[#06100c] px-5 py-12 sm:rounded-[36px] sm:px-10 sm:py-16 lg:px-14">
+        <DeepGreen glow="25% 45%" />
+        <div className="relative grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
           <div>
             <SectionHeading eyebrow="Confidentialité" title="Invisible pour ton prospect. Irréprochable pour toi." align="left" dark>
               Un copilote qui écoute tes rendez-vous doit être exemplaire. Nos règles, appliquées dans le produit.
             </SectionHeading>
-            <div className="mt-10 flex items-center gap-4">
-              <CopilotOrb size={56} state="idle" />
-              <p className="max-w-[320px] text-[13px] leading-relaxed text-white/45">
-                L&apos;écran de consentement est une aide : pense à informer tes interlocuteurs selon les règles qui s&apos;appliquent à toi.
-              </p>
+            <div className="mt-4">
+              <GlassShield />
             </div>
+            <p className="mx-auto max-w-[360px] text-center text-[13px] leading-relaxed text-white/45 lg:mx-0 lg:text-left">
+              L&apos;écran de consentement est une aide : pense à informer tes interlocuteurs selon les règles qui s&apos;appliquent à toi.
+            </p>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-px overflow-hidden rounded-[22px] bg-white/[0.08] ring-1 ring-white/10 sm:grid-cols-2">
             {PRIVACY.map((p, i) => (
-              <li key={p.title} className={cn("rounded-[22px] bg-white/[0.04] p-5 ring-1 ring-white/10", i === PRIVACY.length - 1 && "sm:col-span-2")}>
+              <li key={p.title} className={cn("bg-[#0b1511]/90 p-5 sm:p-6", i === PRIVACY.length - 1 && "sm:col-span-2")}>
                 <p.icon className="size-5 text-brand-400" />
-                <h3 className="mt-4 text-[15.5px] font-bold text-white">{p.title}</h3>
+                <h3 className="mt-3 text-[15.5px] font-bold text-white">{p.title}</h3>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/55">{p.text}</p>
               </li>
             ))}
@@ -446,22 +461,32 @@ function Upcoming() {
     { icon: Rocket, title: "Simulation de rendez-vous", text: "T'entraîner face à un prospect avant les rendez-vous qui comptent." },
   ];
   return (
-    <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-      <div className="grid gap-4 rounded-[32px] bg-background p-6 ring-1 ring-border sm:p-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-center">
+    <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:items-center">
         <div>
           <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
           <h2 className="mt-4 text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em] sm:text-[32px]">Et ce n&apos;est que le début.</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les membres de la bêta y auront accès en premier.</p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        {/* Feuille de route : une ligne pointillée relie les trois projets, chacun avec son statut */}
+        <ol className="relative grid gap-3 sm:grid-cols-3">
+          <span aria-hidden="true" className="absolute top-[22px] right-6 left-6 hidden border-t border-dashed border-input sm:block" />
           {items.map((it) => (
-            <div key={it.title} className="rounded-[22px] border border-dashed border-input bg-card p-5">
-              <it.icon className="size-5 text-muted-foreground" />
-              <h3 className="mt-4 text-[15.5px] font-bold">{it.title}</h3>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{it.text}</p>
-            </div>
+            <li key={it.title} className="relative">
+              <span className="relative z-10 grid size-11 place-items-center rounded-full bg-card text-muted-foreground ring-1 ring-border">
+                <it.icon className="size-[18px]" />
+              </span>
+              <div className="mt-3 rounded-[20px] border border-dashed border-input bg-background/60 p-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2 py-0.5 text-[10.5px] font-bold text-muted-foreground ring-1 ring-border">
+                  <span className="size-1.5 rounded-full bg-[var(--sg-opportunity)]" />
+                  Bientôt disponible
+                </span>
+                <h3 className="mt-3 text-[15.5px] font-bold">{it.title}</h3>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{it.text}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
@@ -502,20 +527,22 @@ const FAQ = [
 
 function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-[860px] scroll-mt-24 px-5 pt-28 sm:px-8">
-      <SectionHeading eyebrow="FAQ" title="Tu te poses encore des questions ?" />
-      <div className="mt-12 flex flex-col gap-2.5">
-        {FAQ.map((f) => (
-          <details key={f.q} className="group rounded-[20px] bg-background ring-1 ring-border open:bg-card open:shadow-[var(--shadow-md)]">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15.5px] font-bold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
-              {f.q}
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-card ring-1 ring-border transition-transform group-open:rotate-180 group-open:bg-brand-900 group-open:text-white group-open:ring-brand-900">
-                <ChevronDown className="size-4" />
-              </span>
-            </summary>
-            <p className="px-6 pb-6 text-[14.5px] leading-relaxed text-muted-foreground">{f.a}</p>
-          </details>
-        ))}
+    <section id="faq" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-12 sm:px-8 sm:pt-20">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-12">
+        <SectionHeading eyebrow="FAQ" title="Tu te poses encore des questions ?" align="left" small />
+        <div className="grid items-start gap-2.5 md:grid-cols-2">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group rounded-[18px] bg-background ring-1 ring-border open:bg-card open:shadow-[var(--shadow-md)]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-bold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-card ring-1 ring-border transition-transform group-open:rotate-180 group-open:bg-brand-900 group-open:text-white group-open:ring-brand-900">
+                  <ChevronDown className="size-4" />
+                </span>
+              </summary>
+              <p className="px-5 pb-5 text-[14px] leading-relaxed text-muted-foreground">{f.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -525,16 +552,20 @@ function Faq() {
 
 function FinalCta({ primary }: { primary: { href: string; label: string } }) {
   return (
-    <section className="p-2 pt-28 sm:p-3 sm:pt-28">
-      <div className="relative overflow-hidden rounded-[28px] bg-[#0d1512] px-5 py-20 text-center sm:rounded-[36px] sm:py-28">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(31_174_122/0.45),transparent_70%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_50%_100%,black_15%,transparent_65%)]" />
+    <section className="px-2 pt-12 sm:px-3 sm:pt-20">
+      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] bg-[#06100c] px-5 py-20 text-center sm:rounded-[36px] sm:py-24">
+        {/* Écho du fond du hero : champ lumineux qui monte du bas, quadrillage qui s'efface vers le haut */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(to_top,rgb(31_174_122/0.75),rgb(22_120_86/0.3)_45%,transparent)]" />
+          <div className="sc-field absolute bottom-[20%] left-[-10%] h-[40%] w-[60%] rounded-[50%] bg-[rgb(63_197_148/0.3)] blur-[90px]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.07)_1px,transparent_1px)] bg-size-[28px_28px] [mask-image:linear-gradient(to_top,black_18%,transparent_82%)]" />
+        </div>
         <div className="relative mx-auto flex max-w-[720px] flex-col items-center">
           <CopilotOrb size={84} />
           <h2 className="mt-8 text-[34px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance text-white sm:text-[52px]">
             Prêt à transformer ton prochain rendez&#8209;vous en client ?
           </h2>
-          <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/60">
+          <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/65">
             Mieux répondre aujourd&apos;hui. Mieux vendre demain. Rejoins la bêta privée de SwayCall.
           </p>
           <div className="mt-9">
