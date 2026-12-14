@@ -3,15 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, ChevronsLeft, ChevronsRight, LogOut, Package, Puzzle, Settings, UserRound } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, LogOut, Settings, UserRound } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import {
   AccueilIcon,
   AideIcon,
   AppelsIcon,
   CoachingIcon,
+  ConnaissancesIcon,
   CopiloteIcon,
   DocumentIcon,
+  ExtensionIcon,
+  NotificationsIcon,
+  OffresIcon,
   ParametresIcon,
   PerformancesIcon,
   type IconComponent,
@@ -69,8 +73,8 @@ export function Sidebar({
         { href: "/appels", label: "Mes appels", icon: AppelsIcon },
         { href: "/preparation", label: "Préparation d'appel", icon: DocumentIcon },
         { href: "/copilote", label: "Mon copilote", icon: CopiloteIcon },
-        { href: "/offres", label: "Mes offres", icon: Package },
-        { href: "/connaissances", label: "Base de connaissances", icon: BookOpen },
+        { href: "/offres", label: "Mes offres", icon: OffresIcon },
+        { href: "/connaissances", label: "Base de connaissances", icon: ConnaissancesIcon },
       ],
     },
     {
@@ -82,8 +86,8 @@ export function Sidebar({
     },
   ];
   const secondary: NavItem[] = [
-    { href: "/extension", label: "Extension Chrome", icon: Puzzle },
-    { href: "/notifications", label: "Notifications", icon: Bell, badge: unreadCount },
+    { href: "/extension", label: "Extension Chrome", icon: ExtensionIcon },
+    { href: "/notifications", label: "Notifications", icon: NotificationsIcon, badge: unreadCount },
     { href: "/aide", label: "Aide et feedback", icon: AideIcon },
     { href: "/parametres", label: "Paramètres", icon: ParametresIcon },
   ];
