@@ -55,7 +55,7 @@ Pour repartir d'une base vide : `pnpm db:reset` (efface toutes les données loca
 
 Le projet `swaycall` existe déjà (région eu-west-3, référence `khblmfvirodjwtstibsr`).
 
-1. **Appliquer les migrations** :
+1. **Migrations** : déjà appliquées le 14 décembre 2026 (21 tables, RLS partout, bucket privé, tâches pg_cron). Pour les prochaines migrations :
    ```bash
    npx supabase login
    npx supabase link --project-ref khblmfvirodjwtstibsr
