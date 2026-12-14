@@ -205,7 +205,10 @@ export default defineBackground(() => {
     }
 
     demoEngine.current = new DemoSuggestionEngine();
-    setState((s) => ({ ...s, ui: { ...s.ui, overlay: s.ui.overlay === "hidden" || s.ui.overlay === "minimized" ? "open" : s.ui.overlay } }));
+    // Vue par défaut d'un appel : le prompteur en haut de la réunion (+ le panneau latéral,
+    // ouvert par l'interface au moment du clic, voir openSidePanelNow).
+    lastVisibleView = "prompter";
+    setState((s) => ({ ...s, ui: { ...s.ui, overlay: "prompter" } }));
     const prep = state.context?.preparations.find((p) => p.id === options.preparationId);
     setState({
       segments: [],
@@ -554,6 +557,16 @@ export default defineBackground(() => {
   chrome.runtime.onMessage.addListener((msg: RuntimeMessage, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     switch (msg.type) {
+      case "ui/openSidePanel": {
+        // Appel synchrone : Chrome n'ouvre le panneau que dans la foulée d'un geste utilisateur.
+        const tabId = sender.tab?.id;
+        if (tabId == null || !platformFor(sender.tab?.url)?.isInMeeting(sender.tab?.url ?? "")) return false;
+        chrome.sidePanel.open({ tabId }).then(
+          () => sendResponse({ ok: true }),
+          () => sendResponse({ ok: false }),
+        );
+        return true;
+      }
       case "bridge/presence":
         sendResponse({ version: EXTENSION_VERSION, connected: state.auth.status === "signed_in" });
         return false;

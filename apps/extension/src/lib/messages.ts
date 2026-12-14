@@ -38,6 +38,8 @@ export type RuntimeMessage =
   | { type: "offscreen/start"; target: "offscreen"; streamId: string; startedAt: number }
   | { type: "offscreen/stop"; target: "offscreen" }
   | { type: "offscreen/pause"; target: "offscreen"; paused: boolean }
+  // Overlay Meet -> service worker : ouvrir le panneau latéral dans le prolongement du clic
+  | { type: "ui/openSidePanel" }
   // Page d'autorisation du micro
   | { type: "mic/result"; granted: boolean };
 

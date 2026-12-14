@@ -6,6 +6,7 @@ import { LogoMark, Orb, Pill, ThemeButton, cn } from "@/ui/components";
 import { useTheme } from "@/ui/use-theme";
 import { useAppState } from "@/ui/use-app-state";
 import { PrompterBar } from "./prompter";
+import { openSidePanelNow } from "@/lib/side-panel";
 
 interface Pos {
   right: number;
@@ -102,7 +103,8 @@ export function Overlay() {
   if (view === "prompter") reopenView.current = "prompter";
   else if (view !== "hidden") reopenView.current = "open";
 
-  if (!inMeeting || callElsewhere || inSidePanel) return null;
+  // Le prompteur cohabite avec le panneau latéral ; la carte, elle, laisse la place au panneau.
+  if (!inMeeting || callElsewhere || (inSidePanel && view !== "prompter")) return null;
 
   const root = cn("sc-root fixed z-[2147483646]", theme === "dark" && "dark");
 
@@ -182,7 +184,11 @@ export function Overlay() {
             <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "prompter" })} title="Mode prompteur (en haut de la réunion)" aria-label="Mode prompteur">
               <PanelTop className="size-3.5" />
             </button>
-            <button className="sc-icon-btn" onClick={() => send({ type: "openSidePanel", tabId: -1 })} title="Passer au panneau latéral" aria-label="Passer au panneau latéral">
+            <button className="sc-icon-btn" onClick={() => {
+                openSidePanelNow("overlay", -1);
+                // Le prompteur reste en haut de la réunion, le panneau prend la place de la carte.
+                send({ type: "overlay", view: "prompter" });
+              }} title="Passer au panneau latéral" aria-label="Passer au panneau latéral">
               <PanelRight className="size-3.5" />
             </button>
             <button

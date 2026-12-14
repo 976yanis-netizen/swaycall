@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AUDIO_SOURCE_LABELS, type TranscriptionStatus } from "@swaycall/shared";
 import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, LifeBuoy, Link2, LogOut, Mic, MicOff, MonitorSpeaker, Pause, Pin, Play, ShieldCheck, Sparkles, Square, Video, Zap } from "lucide-react";
 import type { UiCommand } from "@/lib/messages";
+import { openSidePanelNow } from "@/lib/side-panel";
 import type { AppState, CaptureState } from "@/lib/state";
 import { Orb, Pill, SuggestionCard, cn } from "./components";
 
@@ -120,6 +121,8 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
   const startWith = (o: { mode: "live" | "demo"; prep: string; copilot: string; offer: string; prospect: string }) => {
     if (tabId == null) return;
     // Seuls des identifiants de réglages sont gardés localement, comme préférence d'interface.
+    // Vue par défaut : panneau latéral à droite + prompteur en haut de la réunion.
+    openSidePanelNow(surface, tabId);
     void chrome.storage.local.set({ [LAST_START_KEY]: { copilot: o.copilot, offer: o.offer, mode: o.mode } satisfies LastStart });
     send({
       type: "start",
@@ -496,8 +499,12 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
             <button className="sc-btn-ghost flex-1" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
               Overlay
             </button>
-            <button className="sc-btn-ghost flex-1" onClick={() => send({ type: "useOverlay", view: "prompter" })} title="Afficher en prompteur en haut de la réunion">
-              Prompteur
+            <button
+              className="sc-btn-ghost flex-1"
+              onClick={() => send({ type: "overlay", view: state.ui.overlay === "prompter" ? "hidden" : "prompter" })}
+              title="Prompteur en haut de la réunion, à côté du panneau"
+            >
+              {state.ui.overlay === "prompter" ? "Masquer le prompteur" : "Prompteur"}
             </button>
           </div>
         )}
