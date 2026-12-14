@@ -40,7 +40,7 @@ export function CallHeader({ id, initial }: { id: string; initial: { title: stri
         <Field label="Titre du rendez-vous" htmlFor="call-title" error={errors.title}>
           <Input id="call-title" autoFocus className="h-11 text-[15px] font-semibold" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <Field label="Prospect" htmlFor="call-prospect" optional>
             <Input id="call-prospect" value={values.prospect_name} onChange={(e) => setValues({ ...values, prospect_name: e.target.value })} />
           </Field>

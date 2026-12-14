@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronsLeft, ChevronsRight, LogOut, Settings, UserRound } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { CopilotOrb } from "@/components/brand/copilot-orb";
+import { useAssistant } from "@/components/assistant/assistant-provider";
 import {
   AccueilIcon,
   AideIcon,
@@ -51,6 +53,7 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const assistant = useAssistant();
 
   useEffect(() => {
     // Préférence d'interface uniquement : localStorage est approprié ici.
@@ -112,6 +115,10 @@ export function Sidebar({
             Bêta
           </span>
         )}
+      </div>
+
+      <div className={cn("px-3 pb-3", collapsed && "flex justify-center")}>
+        <AssistantTrigger collapsed={collapsed} open={assistant.open} onClick={assistant.toggle} />
       </div>
 
       <nav aria-label="Navigation principale" className="sc-scroll-dark flex-1 overflow-y-auto px-3 pt-1 pb-4">
@@ -263,5 +270,43 @@ function NavLink({
         link
       )}
     </li>
+  );
+}
+
+/** Ouvre ou ferme l'assistant (raccourci ⌘J / Ctrl+J). */
+function AssistantTrigger({ collapsed, open, onClick }: { collapsed: boolean; open: boolean; onClick: () => void }) {
+  const [mac, setMac] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform));
+  }, []);
+  const button = (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={open}
+      aria-label={collapsed ? "Assistant SwayCall" : undefined}
+      className={cn(
+        "flex h-9 items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.06] text-[13px] font-medium text-sidebar-foreground/90 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40",
+        open && "border-white/20 bg-white/10 text-white",
+        collapsed ? "w-9 justify-center" : "w-full px-2.5",
+      )}
+    >
+      <CopilotOrb size={16} state={open ? "live" : "ready"} />
+      {!collapsed && (
+        <>
+          <span className="flex-1 text-left">Assistant</span>
+          <kbd className="font-sans text-[11px] text-sidebar-muted">{mac ? "⌘J" : "Ctrl J"}</kbd>
+        </>
+      )}
+    </button>
+  );
+  return collapsed ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="right">Assistant</TooltipContent>
+    </Tooltip>
+  ) : (
+    button
   );
 }

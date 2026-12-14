@@ -62,7 +62,7 @@ export function ProfileSection({
           });
         }}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <Field label="Prénom" htmlFor="first_name" error={errors.first_name}>
             <Input id="first_name" value={values.first_name} onChange={(e) => setValues({ ...values, first_name: e.target.value })} />
           </Field>

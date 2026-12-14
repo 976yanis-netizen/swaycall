@@ -29,7 +29,7 @@ export default async function ExtensionPage() {
   return (
     <PageContainer>
       <PageHeader title="Extension Chrome" description="Ton copilote, directement dans tes rendez-vous Google Meet." />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="grid content-start gap-6">
           <Section title="Installation et connexion">
             <ExtensionSetup storeUrl={publicEnv.extensionStoreUrl} />

@@ -116,7 +116,7 @@ export function OfferForm({ id, initial }: { id?: string; initial: OfferValues }
             <Field label="Nom de l'offre" htmlFor="name" error={errors.name}>
               <Input id="name" className="h-11 text-[15px] font-semibold" placeholder="Ex. Accompagnement acquisition 3 mois" value={values.name} onChange={(e) => set("name", e.target.value)} aria-invalid={!!errors.name} autoFocus={!isEdit} />
             </Field>
-            <div className="grid gap-4 md:grid-cols-[1fr_240px]">
+            <div className="grid gap-4 @2xl:grid-cols-[1fr_240px]">
               <Field label="Description" htmlFor="description" optional error={errors.description}>
                 <Textarea id="description" rows={3} placeholder="En quoi consiste ton offre ?" value={values.description} onChange={(e) => set("description", e.target.value)} />
               </Field>
@@ -129,7 +129,7 @@ export function OfferForm({ id, initial }: { id?: string; initial: OfferValues }
 
         {TEXT_FIELDS.map((group) => (
           <Section key={group.section} title={group.section} description={group.description}>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 @2xl:grid-cols-2">
               {group.fields.map((f) => (
                 <Field key={f.key} label={f.label} htmlFor={f.key} optional error={errors[f.key]}>
                   <Textarea id={f.key} rows={3} placeholder={f.placeholder} value={values[f.key] as string} onChange={(e) => set(f.key, e.target.value)} />
@@ -159,7 +159,7 @@ export function OfferForm({ id, initial }: { id?: string; initial: OfferValues }
           ) : (
             <ul className="grid gap-3">
               {values.objections.map((o, i) => (
-                <li key={i} className="grid gap-3 rounded-xl border bg-secondary/30 p-4 md:grid-cols-[1fr_1.4fr_auto]">
+                <li key={i} className="grid gap-3 rounded-xl border bg-secondary/30 p-4 @2xl:grid-cols-[1fr_1.4fr_auto]">
                   <Field label={`Objection ${i + 1}`} htmlFor={`obj-${i}`}>
                     <Textarea
                       id={`obj-${i}`}

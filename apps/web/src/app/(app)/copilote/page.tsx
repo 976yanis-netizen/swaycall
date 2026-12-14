@@ -35,7 +35,7 @@ export default async function CopilotPage() {
           action={<NewCopilotDialog label="Créer un profil" />}
         />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
           {profiles.map((p) => (
             <li key={p.id} className="relative flex flex-col rounded-2xl border bg-card p-5 shadow-xs transition-all hover:-translate-y-px hover:border-brand-200 hover:shadow-sm">
               <div className="flex items-start justify-between gap-3">

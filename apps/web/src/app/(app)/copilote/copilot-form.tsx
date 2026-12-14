@@ -88,7 +88,7 @@ export function CopilotForm({
             <Field label="Description" htmlFor="description" optional error={errors.description}>
               <Textarea id="description" rows={2} value={values.description} onChange={(e) => set("description", e.target.value)} />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 @lg:grid-cols-2">
               <Field label="Type de rendez-vous" htmlFor="meeting_type">
                 <Select value={values.meeting_type || "other"} onValueChange={(v) => set("meeting_type", v)}>
                   <SelectTrigger id="meeting_type" className="w-full">
@@ -125,7 +125,7 @@ export function CopilotForm({
         </Section>
 
         <Section title="Comportement" description="Comment ton copilote doit t'aider pendant l'appel.">
-          <ul className="grid gap-x-8 gap-y-3.5 sm:grid-cols-2">
+          <ul className="grid gap-x-8 gap-y-3.5 @lg:grid-cols-2">
             {COPILOT_BEHAVIORS.map((b) => (
               <li key={b.key} className="flex items-center justify-between gap-4">
                 <Label htmlFor={`b-${b.key}`} className="text-[13.5px] font-semibold">

@@ -66,7 +66,7 @@ export default async function CallDetailPage({ params }: PageProps<"/appels/[id]
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <CallTabs segments={segments ?? []} suggestions={suggestions ?? []} live={call.status === "live"} />
         </div>

@@ -110,7 +110,7 @@ export function PreparationForm({
         }}
       >
         <Section title="Le prospect">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             <Field label="Nom du prospect" htmlFor="prospect_name" optional error={errors.prospect_name}>
               <Input id="prospect_name" autoFocus={!isEdit} value={values.prospect_name} onChange={(e) => set("prospect_name", e.target.value)} />
             </Field>
@@ -128,7 +128,7 @@ export function PreparationForm({
 
         <Section title="Le rendez-vous">
           <div className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 @lg:grid-cols-3">
               <Field label="Type" htmlFor="meeting_type" optional>
                 <Select value={values.meeting_type || "unset"} onValueChange={(v) => set("meeting_type", v === "unset" ? "" : v)}>
                   <SelectTrigger id="meeting_type" className="w-full">

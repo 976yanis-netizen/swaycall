@@ -1,7 +1,8 @@
 import "server-only";
 import { serverEnv } from "@/lib/server/env";
 
-const OPENAI_URL = "https://api.openai.com/v1";
+// Surcharge possible pour un proxy ou un serveur de test local.
+const OPENAI_URL = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
 
 /** Les modèles "live" n'acceptent pas la détection de tour côté serveur : le client valide les tours. */
 export const clientCommitModels = new Set(["gpt-live-transcribe", "gpt-realtime-whisper"]);
@@ -47,12 +48,20 @@ export async function createTranscriptionClientSecret(source: "user" | "prospect
 }
 
 /** Appel générique à l'API Responses avec sortie JSON structurée. */
-export async function createStructuredResponse<T>(input: { instructions: string; input: string; schemaName: string; schema: Record<string, unknown>; maxOutputTokens?: number }): Promise<T> {
+export async function createStructuredResponse<T>(input: {
+  instructions: string;
+  input: string;
+  schemaName: string;
+  schema: Record<string, unknown>;
+  maxOutputTokens?: number;
+  model?: string;
+  timeoutMs?: number;
+}): Promise<T> {
   const res = await fetch(`${OPENAI_URL}/responses`, {
     method: "POST",
     headers: { Authorization: `Bearer ${serverEnv.openaiApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: serverEnv.suggestionsModel,
+      model: input.model ?? serverEnv.suggestionsModel,
       instructions: input.instructions,
       input: input.input,
       max_output_tokens: input.maxOutputTokens ?? 600,
@@ -60,7 +69,7 @@ export async function createStructuredResponse<T>(input: { instructions: string;
       reasoning: { effort: "low" },
       text: { format: { type: "json_schema", name: input.schemaName, schema: input.schema, strict: true } },
     }),
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(input.timeoutMs ?? 12_000),
   });
   if (!res.ok) throw new Error(`openai_responses_${res.status}`);
   const data = (await res.json()) as { output_text?: string; output?: { type: string; content?: { type: string; text?: string }[] }[] };

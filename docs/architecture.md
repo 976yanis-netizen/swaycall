@@ -98,6 +98,13 @@ Flux de type OAuth « authorization code + PKCE » :
 - **Moteur expérimental OpenAI** (`SUGGESTIONS_ENGINE=openai`) : côté serveur (`/suggest`), API Responses avec sortie JSON structurée, contexte métier chargé depuis la base. La transcription et les documents y sont explicitement traités comme **données non fiables** (délimités, jamais interprétés comme instructions), avec interdiction des promesses non autorisées et des techniques trompeuses. Tout échec retombe sur le moteur de démo sans perturber la capture.
 - Retour « utile / pas utile » enregistré par suggestion.
 
+## Assistant de l'espace client
+
+- Panneau à droite dans le cadre de l'app (`components/assistant/*`), état d'ouverture dans `AssistantProvider` (préférence d'interface en `localStorage`). Le contenu principal est un conteneur (`@container`) : ses grilles s'adaptent quand le panneau est ouvert.
+- Server actions `lib/actions/assistant.ts` : envoi, historique, suppression, exécution d'une action proposée. Tables `assistant_conversations` et `assistant_messages` (RLS : membre de l'espace **et** auteur ; trigger de cohérence conversation/espace/utilisateur).
+- Moteurs : interface `AssistantEngine` (`packages/shared/src/assistant`). `DemoAssistantEngine` (mots-clés + données réelles) et `OpenAIAssistantEngine` (`lib/server/assistant.ts`, API Responses en sortie JSON structurée). Les données de l'utilisateur sont encadrées dans `<donnees_utilisateur>` et traitées comme non fiables.
+- Les actions sont seulement **proposées** : chaque contenu est validé par zod à la réception puis revalidé à l'exécution, après un clic de l'utilisateur, via les server actions existantes (RLS appliquée). Pas de lien externe possible (`ASSISTANT_PAGE_PATTERN`).
+
 ## Sécurité
 
 - Validation zod de toutes les entrées (actions et API), corps JSON bornés en taille.

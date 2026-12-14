@@ -20,7 +20,7 @@ export default function CoachingPage() {
           </p>
         </div>
       </section>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-4">
         <FuturePreview icon={Award} title="Points forts" description="Ce que tu réussis le mieux en rendez-vous." variant="list" />
         <FuturePreview icon={Wrench} title="Axes d'amélioration" description="Les points à travailler en priorité." variant="list" />
         <FuturePreview icon={AlertTriangle} title="Erreurs récurrentes" description="Les habitudes qui te coûtent des ventes." variant="list" />
