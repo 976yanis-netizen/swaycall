@@ -124,7 +124,7 @@ export function PrompterBar({
             {open ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </button>
         )}
-        <button className="sc-prompter-btn" onClick={() => send({ type: "overlay", view: "open" })} title="Revenir à la carte" aria-label="Revenir à la carte">
+        <button className="sc-prompter-btn" onClick={() => send({ type: "useOverlay", view: "open" })} title="Revenir à la carte" aria-label="Revenir à la carte">
           <LayoutPanelLeft className="size-4" />
         </button>
         <button className="sc-prompter-btn" onClick={() => send({ type: "overlay", view: "hidden" })} title="Fermer le prompteur (Alt+Maj+H pour rouvrir)" aria-label="Fermer le prompteur">
