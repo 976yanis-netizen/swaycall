@@ -29,6 +29,9 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-hover: var(--sidebar-hover);
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
   --color-brand-200: var(--brand-200);
@@ -112,4 +115,33 @@
 @media (prefers-reduced-motion: reduce) {
   .sc-orb, .sc-orb::before { animation: none; }
   .sc-fade-up { animation: none; }
+}
+
+/* --- Barres de défilement ---------------------------------------------------
+ * Fines et discrètes : grises dans le contenu blanc, sombres dans le cadre noir.
+ * Chrome/Firefox lisent scrollbar-color ; Safari passe par ::-webkit-scrollbar.
+ */
+.sc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  scrollbar-gutter: stable;
+}
+.sc-scroll-dark {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-dark) transparent;
+}
+@supports not (scrollbar-color: auto) {
+  .sc-scroll::-webkit-scrollbar,
+  .sc-scroll-dark::-webkit-scrollbar { width: 10px; height: 10px; }
+  .sc-scroll::-webkit-scrollbar-track,
+  .sc-scroll-dark::-webkit-scrollbar-track { background: transparent; }
+  .sc-scroll::-webkit-scrollbar-thumb,
+  .sc-scroll-dark::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: var(--scrollbar-thumb);
+  }
+  .sc-scroll-dark::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb-dark); }
+  .sc-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
 }

@@ -11,11 +11,14 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, collapsed = false }: { className?: string; collapsed?: boolean }) {
+/** `onDark` : version claire du logo, pour la barre latérale noire. */
+export function Logo({ className, collapsed = false, onDark = false }: { className?: string; collapsed?: boolean; onDark?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark />
-      {!collapsed && <span className="text-[17px] font-extrabold tracking-[-0.03em] text-foreground">SwayCall</span>}
+      <LogoMark className={onDark ? "text-white" : undefined} />
+      {!collapsed && (
+        <span className={cn("text-[17px] font-extrabold tracking-[-0.03em]", onDark ? "text-white" : "text-foreground")}>SwayCall</span>
+      )}
     </span>
   );
 }
