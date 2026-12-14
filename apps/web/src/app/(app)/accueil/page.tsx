@@ -24,7 +24,7 @@ import { PageContainer } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { formatDuration, formatTime, relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { DismissChecklistButton } from "./dismiss-checklist";
+import { DismissChecklistButton, ShowChecklistButton } from "./dismiss-checklist";
 import { Chip, KpiTile, MEETING_TYPE_BAR, Meter, MiniBars, dayKey, lastSevenDays, splitDuration } from "./widgets";
 
 export const metadata: Metadata = { title: "Accueil" };
@@ -116,7 +116,11 @@ export default async function HomePage() {
     { done: callCount > 0, label: "Réaliser ton premier appel avec SwayCall", href: "/extension" },
   ];
   const doneCount = checklist.filter((c) => c.done).length;
-  const showChecklist = !prefs.data?.hide_getting_started && doneCount < checklist.length;
+  const setupDone = doneCount === checklist.length;
+  // Masquée par l'utilisateur : on garde un rappel compact pour la retrouver (clic par erreur sur la croix).
+  const checklistHidden = Boolean(prefs.data?.hide_getting_started);
+  const showChecklist = !checklistHidden && !setupDone;
+  const showChecklistReminder = checklistHidden && !setupDone;
   const setupPct = Math.round((doneCount / checklist.length) * 100);
   const extensionConnected = (extension.count ?? 0) > 0;
 
@@ -393,6 +397,34 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {showChecklistReminder && (
+            <section aria-label="Bien démarrer (masquée)" className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-xs">
+              <span className="relative grid size-9 shrink-0 place-items-center">
+                <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15" fill="none" strokeWidth="3.5" className="stroke-brand-100" />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    fill="none"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    className="stroke-brand-600"
+                    strokeDasharray={`${(setupPct / 100) * 94.25} 94.25`}
+                  />
+                </svg>
+                <span className="text-[10px] font-extrabold tabular-nums">{doneCount}/{checklist.length}</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-bold">Bien démarrer</span>
+                <span className="block text-[12px] text-muted-foreground">
+                  {checklist.length - doneCount} étape{checklist.length - doneCount > 1 ? "s" : ""} restante{checklist.length - doneCount > 1 ? "s" : ""}
+                </span>
+              </span>
+              <ShowChecklistButton />
             </section>
           )}
 

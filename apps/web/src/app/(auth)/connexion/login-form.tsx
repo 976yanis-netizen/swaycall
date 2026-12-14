@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Field, FormAlert, SubmitButton } from "@/components/forms/form-bits";
 import { signInWithPassword } from "../actions";
+import { PasswordInput } from "../password-input";
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState(signInWithPassword, null);
@@ -15,22 +17,18 @@ export function LoginForm({ next }: { next?: string }) {
       <Field label="Adresse email" htmlFor="email">
         <Input id="email" name="email" type="email" autoComplete="email" required className="h-11" placeholder="toi@entreprise.fr" />
       </Field>
-      <Field
-        label={
-          <span className="flex w-full items-center justify-between">
-            Mot de passe
-            <Link href="/mot-de-passe-oublie" className="text-[13px] font-semibold text-primary hover:underline">
-              Mot de passe oublié ?
-            </Link>
-          </span>
-        }
-        htmlFor="password"
-      >
-        <Input id="password" name="password" type="password" autoComplete="current-password" required className="h-11" />
+      <Field label="Mot de passe" htmlFor="password">
+        <PasswordInput id="password" name="password" autoComplete="current-password" required placeholder="Ton mot de passe" />
       </Field>
       <SubmitButton size="lg" className="mt-1 h-11 text-[14px] font-semibold" pendingLabel="Connexion…">
-        Se connecter
+        Se connecter <ArrowRight />
       </SubmitButton>
+      <Link
+        href="/mot-de-passe-oublie"
+        className="mx-auto mt-1 text-[13.5px] font-semibold underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+      >
+        Mot de passe oublié ?
+      </Link>
     </form>
   );
 }

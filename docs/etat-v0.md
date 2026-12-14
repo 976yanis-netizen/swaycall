@@ -5,13 +5,13 @@ Mis à jour le 14 décembre 2026.
 ## Fonctionnalités livrées
 
 **Accès et compte**
-- Inscription sur invitation (e-mail prouvant la possession de l'adresse, puis choix du mot de passe), connexion e-mail/mot de passe, connexion Google (configuration requise), mot de passe oublié, déconnexion, redirection vers la page demandée après connexion.
+- Inscription sur invitation (e-mail prouvant la possession de l'adresse, puis choix du mot de passe), connexion e-mail/mot de passe, connexion Google (configuration requise), mot de passe oublié, déconnexion, redirection vers la page demandée après connexion. Pages en deux panneaux (présentation sombre à gauche, formulaire à droite dans le cadre noir de l'app), mot de passe affichable.
 - Bêta privée appliquée côté serveur (hook Supabase), pour Google comme pour l'e-mail. Script `pnpm invite` pour gérer la liste.
 - Onboarding en 6 étapes (toi, activité, domaine, offre, objectif, extension) : progression visible, retour arrière sans perte, étapes facultatives passables, reprise là où on s'était arrêté.
 
 **Espace client**
 - Sidebar rétractable (logo, sections, état actif, badge bêta, statut de l'extension, compteur de notifications, accès au compte).
-- Accueil centré sur le copilote : salutation, orbe, statut de configuration et d'extension ; indicateurs réels (appels, temps en rendez-vous, suggestions et part jugée utile, rendez-vous préparés) avec histogramme des 7 derniers jours ; prochains rendez-vous (préparations non utilisées, statut Prête / À compléter, exemples étiquetés si vide) ; derniers appels enrichis (prospect, offre, nombre de suggestions, démo) ; ce que connaît le copilote ; raccourcis ; checklist de prise en main masquable.
+- Accueil centré sur le copilote : salutation, orbe, statut de configuration et d'extension ; indicateurs réels (appels, temps en rendez-vous, suggestions et part jugée utile, rendez-vous préparés) avec histogramme des 7 derniers jours ; prochains rendez-vous (préparations non utilisées, statut Prête / À compléter, exemples étiquetés si vide) ; derniers appels enrichis (prospect, offre, nombre de suggestions, démo) ; ce que connaît le copilote ; raccourcis ; checklist de prise en main masquable, avec « Annuler » juste après la fermeture et un rappel compact « Réafficher » sur l'accueil (aussi réactivable dans Paramètres).
 - Mes appels : liste, recherche, filtres, détail (infos, transcription, suggestions affichées), renommage, suppression. Les analyses futures sont signalées comme telles.
 - Préparation d'appel : création, modification, suppression, tous les champs facultatifs ; récupérée par l'extension.
 - Mon copilote : profils multiples (modèles closing, découverte, négociation, démo, personnalisé), création, modification, duplication, suppression, profil par défaut, ton, comportements, instructions, méthodologie libre, offres et connaissances associées. Onglet « Mon activité » (personnalisation niveau 2).
