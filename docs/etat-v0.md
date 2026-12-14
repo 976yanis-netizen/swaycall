@@ -9,6 +9,10 @@ Mis à jour le 14 décembre 2026.
 - Bêta privée appliquée côté serveur (hook Supabase), pour Google comme pour l'e-mail. Script `pnpm invite` pour gérer la liste.
 - Onboarding en 6 étapes (toi, activité, domaine, offre, objectif, extension) : progression visible, retour arrière sans perte, étapes facultatives passables, reprise là où on s'était arrêté.
 
+**Site d'accueil public** (`/`)
+- Page vitrine dans la DA SwayCall (panneaux vert sombre, Manrope, tokens) : en-tête flottant, hero avec aperçu animé du prompteur (étiqueté « Aperçu illustratif »), bandeau « Pensé pour », chiffres animés (composant Counter de React Bits) limités à des faits produit, 4 fonctionnalités avec visuels étiquetés « Exemple », 3 étapes, profils, confidentialité, « Bientôt disponible », FAQ, appel final. Boutons principaux avec StarBorder (React Bits). Aucun logo client, avis ou nombre d'utilisateurs. Connecté, les boutons mènent à « Mon espace ».
+- Testé : rendu desktop et mobile (Chromium), aucune erreur console, pas de débordement horizontal sur mobile.
+
 **Espace client**
 - Sidebar rétractable (logo, sections, état actif, badge bêta, statut de l'extension, compteur de notifications, accès au compte).
 - Accueil centré sur le copilote : salutation, orbe, statut de configuration et d'extension ; indicateurs réels (appels, temps en rendez-vous, suggestions et part jugée utile, rendez-vous préparés) avec histogramme des 7 derniers jours ; prochains rendez-vous (préparations non utilisées, statut Prête / À compléter, exemples étiquetés si vide) ; derniers appels enrichis (prospect, offre, nombre de suggestions, démo) ; ce que connaît le copilote ; raccourcis ; checklist de prise en main masquable, avec « Annuler » juste après la fermeture et un rappel compact « Réafficher » sur l'accueil (aussi réactivable dans Paramètres).

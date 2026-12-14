@@ -145,3 +145,15 @@
   .sc-scroll-dark::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb-dark); }
   .sc-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hover); }
 }
+
+/* --- Page d'accueil : bandeau défilant -------------------------------------- */
+@keyframes sc-marquee { to { transform: translateX(calc(-50% - 0.375rem)); } }
+.sc-marquee { animation: sc-marquee 38s linear infinite; }
+.sc-marquee:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-marquee { animation: none; }
+}
+html:has(.sc-landing) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.sc-landing) { scroll-behavior: auto; }
+}
