@@ -162,3 +162,13 @@ html:has(.sc-landing) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .sc-float { animation: none; }
 }
+@keyframes sc-beam { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+.sc-beam { animation: sc-beam 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-beam { animation: none; }
+}
+@keyframes sc-wave { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+.sc-wave { animation: sc-wave 0.9s ease-in-out infinite; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-wave { animation: none; }
+}

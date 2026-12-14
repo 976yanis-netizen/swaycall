@@ -12,11 +12,14 @@ export function CtaButton({
   href,
   children,
   size = "md",
+  variant = "dark",
   className,
 }: {
   href: string;
   children: React.ReactNode;
   size?: "sm" | "md" | "lg";
+  /** `light` : bouton blanc, pour le hero sombre. */
+  variant?: "dark" | "light";
   className?: string;
 }) {
   return (
@@ -25,9 +28,9 @@ export function CtaButton({
       href={href}
       color="var(--brand-300)"
       trailColor="var(--brand-500)"
-      backgroundColor="var(--brand-900)"
-      textColor="#ffffff"
-      borderColor="rgb(255 255 255 / 0.14)"
+      backgroundColor={variant === "light" ? "#ffffff" : "var(--brand-900)"}
+      textColor={variant === "light" ? "var(--brand-900)" : "#ffffff"}
+      borderColor={variant === "light" ? "rgb(255 255 255 / 0.6)" : "rgb(255 255 255 / 0.14)"}
       radius={999}
       duration={size === "sm" ? 3.5 : 4.5}
       glow={0.7}
