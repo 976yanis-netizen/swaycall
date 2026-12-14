@@ -183,7 +183,17 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
           </span>
 
           <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[68px] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
-            Fais de tes rendez-vous ton meilleur levier de croissance.
+            Fais de tes{" "}
+            {/* Logo Google Meet en tuile carrée : jamais étiré (taille fixe, object-contain) */}
+            <span
+              aria-hidden="true"
+              className="relative inline-grid size-[0.98em] translate-y-[-0.06em] place-items-center overflow-hidden rounded-[0.24em] bg-white align-middle shadow-[0_0_0_0.05em_rgb(255_255_255/0.85),0_0.18em_0.5em_-0.1em_rgb(0_0_0/0.55),0_0_0.6em_rgb(95_227_201/0.25)]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique, pas besoin de next/image */}
+              <img src="/landing/logos/google-meet.png" alt="" width={192} height={192} className="size-full object-contain" />
+            </span>{" "}
+            {/* Trait d'union insécable : « rendez-vous » ne se coupe pas en fin de ligne */}
+            rendez&#8209;vous ton meilleur levier de croissance.
           </h1>
 
           <p className="sc-appear mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-pretty text-white/[0.73] [animation-delay:240ms]">
