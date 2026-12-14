@@ -1,0 +1,17 @@
+node_modules
+.turbo
+.next
+.output
+.wxt
+dist
+*.log
+.env
+.env.local
+.env.*.local
+!.env.example
+.DS_Store
+supabase/.temp
+supabase/.branches
+coverage
+playwright-report
+test-results
