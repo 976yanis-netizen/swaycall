@@ -118,7 +118,7 @@ export function Sidebar({
         {groups.map((group) => (
           <div key={group.label} className="mb-4">
             {!collapsed ? (
-              <p className="mb-1 px-2.5 text-[13px] font-semibold text-sidebar-muted">{group.label}</p>
+              <p className="mb-1 px-2.5 text-[12px] font-medium text-sidebar-muted">{group.label}</p>
             ) : (
               <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />
             )}
@@ -238,7 +238,7 @@ function NavLink({
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+        "group relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40",
         active ? "bg-sidebar-accent text-white" : "text-sidebar-foreground/85 hover:bg-sidebar-hover hover:text-white",
         collapsed && "justify-center px-0",
       )}
