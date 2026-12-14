@@ -67,9 +67,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         <AudienceStrip />
 
         <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-          <SectionHeading eyebrow="Le problème" title="Tu sais délivrer. Le rendez-vous, c'est là que tout se joue.">
-            Tu investis du temps et de l&apos;énergie pour décrocher des rendez-vous qualifiés. Mais savoir faire ton métier
-            ne veut pas dire savoir le vendre, et chaque contrat perdu peut représenter plusieurs milliers d&apos;euros.
+          <SectionHeading eyebrow="Le constat" title="Arrête de perdre des contrats que tu aurais dû signer.">
+            Décrocher un rendez-vous qualifié te coûte du temps et de l&apos;énergie. Le perdre sur une objection mal gérée
+            te coûte des milliers d&apos;euros.
           </SectionHeading>
           <div className="mt-14">
             <BeforeAfter />
@@ -78,16 +78,17 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
 
         <section id="piliers" className="scroll-mt-24 p-2 pt-28 sm:p-3 sm:pt-28">
           <div className="mx-auto max-w-[1180px] px-3 pb-12 sm:px-5">
-            <SectionHeading eyebrow="La plateforme" title="Préparer. Convaincre. Analyser. Progresser.">
-              Tout ce dont tu as besoin pour transformer tes rendez-vous en clients, du premier message à la signature.
+            <SectionHeading eyebrow="La plateforme" title="Une plateforme, quatre leviers pour signer plus.">
+              Prépare, convaincs, analyse, progresse. Tout ce qu&apos;il faut pour transformer tes rendez-vous en clients.
             </SectionHeading>
           </div>
           <WorkflowTabs />
+          <SectionCta primary={primary} />
         </section>
 
         <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-          <SectionHeading eyebrow="Au quotidien" title="Ton avantage commercial, au même endroit.">
-            Tes offres, tes arguments, tes connaissances et tes rendez-vous : tout ce qui t&apos;aide à convaincre.
+          <SectionHeading eyebrow="Au quotidien" title="Tout ton arsenal commercial, au même endroit.">
+            Offres, arguments, connaissances, rendez-vous : ton copilote s&apos;appuie sur tout ce que tu lui donnes.
           </SectionHeading>
           <div className="mt-14">
             <BentoGrid />
@@ -95,8 +96,8 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         </section>
 
         <section className="mx-auto max-w-[980px] px-5 pt-28 sm:px-8">
-          <SectionHeading eyebrow="Notre parti pris" title="L'IA est le moyen, pas la promesse.">
-            Tu n&apos;as pas besoin d&apos;un outil de plus. Tu as besoin de signer plus de contrats.
+          <SectionHeading eyebrow="Notre parti pris" title="On ne te vend pas de l'IA. On t'aide à signer.">
+            L&apos;IA est le moyen, pas la promesse. Ce qui compte, c&apos;est le contrat au bout du rendez-vous.
           </SectionHeading>
           <div className="mt-12">
             <PromiseTable />
@@ -104,8 +105,8 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         </section>
 
         <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-          <SectionHeading eyebrow="En bref" title="Pensé pour la vente, dans les moindres détails.">
-            Ce que fait vraiment SwayCall aujourd&apos;hui, sans promesse chiffrée.
+          <SectionHeading eyebrow="En chiffres" title="Pensé pour la vente, jusqu'au moindre détail.">
+            Des faits sur le produit, pas des promesses.
           </SectionHeading>
           <div className="mt-12">
             <ProductFacts />
@@ -246,7 +247,7 @@ function AudienceStrip() {
   const items = [...AUDIENCES, ...AUDIENCES];
   return (
     <section aria-label="Pensé pour" className="mx-auto mt-14 max-w-[1180px] px-5 sm:px-8">
-      <p className="text-center text-[13px] font-semibold text-muted-foreground">Pour les entrepreneurs qui vendent des prestations à forte valeur ajoutée</p>
+      <p className="text-center text-[13px] font-semibold text-muted-foreground">Conçu pour les entrepreneurs qui vendent leur expertise</p>
       <div className="relative mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
         <ul className="sc-marquee flex w-max gap-3">
           {items.map((a, i) => (
@@ -306,31 +307,44 @@ function SectionHeading({
   );
 }
 
+/** Rappel d'appel à l'action sous une section, comme sur les sites de référence. */
+function SectionCta({ primary }: { primary: { href: string; label: string } }) {
+  return (
+    <div className="mt-10 flex flex-col items-center gap-3">
+      <CtaButton href={primary.href} size="md">
+        {primary.label}
+        <ArrowRight className="size-4" />
+      </CtaButton>
+      <span className="text-[12.5px] text-muted-foreground">Bêta privée, sur invitation</span>
+    </div>
+  );
+}
+
 /* --- Étapes -------------------------------------------------------------------- */
 
 const STEPS = [
   {
     icon: Rocket,
-    title: "Crée ton espace",
-    text: "Réponds à quelques questions sur ton activité et ton offre. Ton copilote part de là.",
+    title: "Présente ton activité",
+    text: "Quelques questions sur ce que tu vends et à qui. Ton copilote apprend ton offre.",
   },
   {
     icon: Puzzle,
     title: "Installe l'extension",
-    text: "Ajoute l'extension Chrome et associe-la à ton compte, sans ressaisir de mot de passe.",
+    text: "Ajoute-la à Chrome et connecte-la à ton compte en un clic, sans ressaisir de mot de passe.",
   },
   {
     icon: MousePointerClick,
     title: "Lance ton rendez-vous",
-    text: "Ouvre ta réunion Google Meet, choisis ta préparation, accepte l'écran de consentement : c'est parti.",
+    text: "Ouvre Google Meet, choisis ta préparation, valide le consentement. Ton copilote est là.",
   },
 ];
 
 function Steps() {
   return (
     <section id="comment-ca-marche" className="mx-auto max-w-[1180px] scroll-mt-24 px-5 pt-28 sm:px-8">
-      <SectionHeading eyebrow="Comment ça marche" title="Prêt en trois étapes.">
-        Pas d&apos;installation compliquée : tu es prêt pour ton prochain rendez-vous en quelques minutes.
+      <SectionHeading eyebrow="Comment ça marche" title="Opérationnel en 3 étapes.">
+        Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall.
       </SectionHeading>
       <ol className="relative mt-14 grid gap-4 md:grid-cols-3">
         {STEPS.map((s, i) => (
@@ -353,9 +367,9 @@ function Steps() {
 /* --- Pour qui ------------------------------------------------------------------ */
 
 const PERSONAS = [
-  { icon: Target, title: "Freelances et indépendants", text: "Excellent dans ton métier, moins à l'aise pour le vendre ? On s'occupe de ça." },
-  { icon: UsersRound, title: "Fondateurs d'agences", text: "Défends la valeur de tes prestations face aux comparaisons de prix." },
-  { icon: Briefcase, title: "Prestataires de services", text: "Sites, branding, marketing, e-commerce : transforme tes devis en contrats signés." },
+  { icon: Target, title: "Freelances et indépendants", text: "Tu sais faire. SwayCall t'aide à le vendre." },
+  { icon: UsersRound, title: "Fondateurs d'agences", text: "Défends ta valeur quand on te compare au moins cher." },
+  { icon: Briefcase, title: "Prestataires de services", text: "Sites, branding, marketing, e-commerce : transforme tes devis en contrats." },
   { icon: GraduationCap, title: "Coachs et consultants", text: "Accompagne la décision sans forcer, avec les bons mots." },
   { icon: Handshake, title: "Formations high ticket", text: "Garde la main sur les objections, appel après appel." },
 ]
@@ -363,8 +377,8 @@ const PERSONAS = [
 function Audiences() {
   return (
     <section className="mx-auto max-w-[1180px] px-5 pt-28 sm:px-8">
-      <SectionHeading eyebrow="Pour qui" title="Pour les entrepreneurs qui vendent leur expertise.">
-        Compétents dans leur domaine, pas forcément dans la vente. Et chaque contrat compte.
+      <SectionHeading eyebrow="Pour qui" title="Fait pour ceux qui vendent leur expertise.">
+        Tu excelles dans ton métier. SwayCall t&apos;aide à le vendre au prix qu&apos;il vaut.
       </SectionHeading>
       <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {PERSONAS.map((p) => (
@@ -384,9 +398,9 @@ function Audiences() {
 /* --- Confidentialité ----------------------------------------------------------- */
 
 const PRIVACY = [
-  { icon: ShieldCheck, title: "Consentement d'abord", text: "Aucune écoute sans ton action explicite, après un écran de consentement." },
-  { icon: MicOff, title: "Aucun audio conservé", text: "Le son sert à la transcription en direct. L'audio brut n'est jamais stocké." },
-  { icon: EyeOff, title: "Visible uniquement par toi", text: "Le copilote s'affiche dans ton navigateur, pas dans la réunion de ton prospect." },
+  { icon: ShieldCheck, title: "Rien sans ton accord", text: "Aucune écoute sans ton action explicite, après un écran de consentement." },
+  { icon: MicOff, title: "Zéro audio conservé", text: "Le son sert à la transcription en direct. L'audio brut n'est jamais stocké." },
+  { icon: EyeOff, title: "Visible par toi seul", text: "Le copilote s'affiche dans ton navigateur, pas dans la réunion de ton prospect." },
   { icon: Lock, title: "Tes données restent à toi", text: "Chaque espace est isolé : personne d'autre ne voit tes appels, tes offres ou tes documents." },
   { icon: KeyRound, title: "Aucune clé exposée", text: "L'extension n'utilise que des accès temporaires, renouvelés automatiquement." },
 ];
@@ -398,8 +412,8 @@ function Privacy() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_0%_0%,rgb(31_174_122/0.3),transparent_65%)]" />
         <div className="relative mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
           <div>
-            <SectionHeading eyebrow="Confidentialité" title="Discret pour ton prospect. Sûr pour toi." align="left" dark>
-              Un copilote qui écoute tes rendez-vous doit être irréprochable. Voici nos règles, appliquées dans le produit.
+            <SectionHeading eyebrow="Confidentialité" title="Invisible pour ton prospect. Irréprochable pour toi." align="left" dark>
+              Un copilote qui écoute tes rendez-vous doit être exemplaire. Nos règles, appliquées dans le produit.
             </SectionHeading>
             <div className="mt-10 flex items-center gap-4">
               <CopilotOrb size={56} state="idle" />
@@ -436,8 +450,8 @@ function Upcoming() {
       <div className="grid gap-4 rounded-[32px] bg-background p-6 ring-1 ring-border sm:p-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-center">
         <div>
           <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
-          <h2 className="mt-4 text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em] sm:text-[32px]">Progresser, la suite.</h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les membres de la bêta les verront arriver en premier.</p>
+          <h2 className="mt-4 text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em] sm:text-[32px]">Et ce n&apos;est que le début.</h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les membres de la bêta y auront accès en premier.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           {items.map((it) => (
@@ -489,7 +503,7 @@ const FAQ = [
 function Faq() {
   return (
     <section id="faq" className="mx-auto max-w-[860px] scroll-mt-24 px-5 pt-28 sm:px-8">
-      <SectionHeading eyebrow="FAQ" title="Les questions qu'on nous pose." />
+      <SectionHeading eyebrow="FAQ" title="Tu te poses encore des questions ?" />
       <div className="mt-12 flex flex-col gap-2.5">
         {FAQ.map((f) => (
           <details key={f.q} className="group rounded-[20px] bg-background ring-1 ring-border open:bg-card open:shadow-[var(--shadow-md)]">
@@ -518,10 +532,10 @@ function FinalCta({ primary }: { primary: { href: string; label: string } }) {
         <div className="relative mx-auto flex max-w-[720px] flex-col items-center">
           <CopilotOrb size={84} />
           <h2 className="mt-8 text-[34px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance text-white sm:text-[52px]">
-            Mieux répondre aujourd&apos;hui. Mieux vendre demain.
+            Prêt à transformer ton prochain rendez&#8209;vous en client ?
           </h2>
           <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/60">
-            Rejoins la bêta privée et transforme ton prochain rendez-vous en client.
+            Mieux répondre aujourd&apos;hui. Mieux vendre demain. Rejoins la bêta privée de SwayCall.
           </p>
           <div className="mt-9">
             <CtaButton href={primary.href} size="lg">
