@@ -118,7 +118,7 @@ export function Sidebar({
         {groups.map((group) => (
           <div key={group.label} className="mb-4">
             {!collapsed ? (
-              <p className="mb-1 px-3 text-[13px] font-semibold text-sidebar-muted">{group.label}</p>
+              <p className="mb-1 px-2.5 text-[13px] font-semibold text-sidebar-muted">{group.label}</p>
             ) : (
               <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />
             )}
@@ -238,12 +238,12 @@ function NavLink({
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[14px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+        "group relative flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white/40",
         active ? "bg-sidebar-accent text-white" : "text-sidebar-foreground/85 hover:bg-sidebar-hover hover:text-white",
         collapsed && "justify-center px-0",
       )}
     >
-      <Icon className={cn("size-5 shrink-0", active ? "text-white" : "text-sidebar-muted group-hover:text-white")} />
+      <Icon className={cn("size-4 shrink-0", active ? "text-white" : "text-sidebar-muted group-hover:text-white")} />
       {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
       {!collapsed && item.badge ? (
         <span className="rounded-full bg-brand-500 px-1.5 py-px text-[11px] font-bold text-white tabular-nums">{item.badge > 99 ? "99+" : item.badge}</span>
