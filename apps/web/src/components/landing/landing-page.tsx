@@ -1,15 +1,12 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BarChart3,
   ChevronDown,
   EyeOff,
-  GraduationCap,
   KeyRound,
   Lock,
   MicOff,
   Play,
-  Rocket,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -359,7 +356,7 @@ function Steps() {
         <StepsShowcase
           steps={STEPS}
           heading={
-            <SectionHeading eyebrow="Comment ça marche" title="Opérationnel en 3 étapes." align="left" dark>
+            <SectionHeading eyebrow="Comment ça marche" title="Opérationnel en 3 étapes." dark>
               Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall.
             </SectionHeading>
           }
@@ -412,7 +409,7 @@ function GlassShield() {
         <SoundWave bars={44} className="h-20 gap-[5px] [&>span]:w-[4px]" />
       </span>
       <div
-        className="relative grid h-[220px] w-[180px] place-items-center bg-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_30px_60px_-20px_rgb(0_0_0/0.7)] backdrop-blur-xl sm:h-[250px] sm:w-[206px]"
+        className="relative grid h-[250px] w-[206px] place-items-center bg-[linear-gradient(165deg,#2f5b4a,#143628)]"
         style={{ clipPath: "path('M103 0 L206 34 C206 140 170 210 103 250 C36 210 0 140 0 34 Z')" }}
       >
         <span className="absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.22),transparent_45%,rgb(63_197_148/0.18))]" />
@@ -426,31 +423,41 @@ function Privacy() {
   return (
     <section id="confidentialite" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       <div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[28px] bg-[#06100c] px-5 py-12 sm:rounded-[36px] sm:px-10 sm:py-16 lg:px-14">
-        <DeepGreen glow="25% 45%" />
-        <div className="relative grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
-          <div>
-            <SectionHeading eyebrow="Confidentialité" title="Invisible pour ton prospect. Irréprochable pour toi." align="left" dark>
-              Un copilote qui écoute tes rendez-vous doit être exemplaire. Nos règles, appliquées dans le produit.
-            </SectionHeading>
-            <div className="mt-4">
-              <GlassShield />
-            </div>
-            <p className="mx-auto max-w-[360px] text-center text-[13px] leading-relaxed text-white/45 lg:mx-0 lg:text-left">
-              L&apos;écran de consentement est une aide : pense à informer tes interlocuteurs selon les règles qui s&apos;appliquent à toi.
-            </p>
-          </div>
-          <ul className="grid gap-px overflow-hidden rounded-[22px] bg-white/[0.08] ring-1 ring-white/10 sm:grid-cols-2">
-            {PRIVACY.map((p, i) => (
-              <li key={p.title} className={cn("bg-[#0b1511]/90 p-5 sm:p-6", i === PRIVACY.length - 1 && "sm:col-span-2")}>
-                <p.icon className="size-5 text-brand-400" />
-                <h3 className="mt-3 text-[15.5px] font-bold text-white">{p.title}</h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/55">{p.text}</p>
-              </li>
+        <DeepGreen glow="50% 0%" />
+        <div className="relative">
+          <SectionHeading eyebrow="Confidentialité" title="Invisible pour ton prospect. Irréprochable pour toi." dark wide>
+            Un copilote qui écoute tes rendez-vous doit être exemplaire. Nos règles, appliquées dans le produit.
+          </SectionHeading>
+          {/* Bento : le bouclier occupe un grand carré, les garanties l'entourent */}
+          <ul className="mt-10 grid gap-3 sm:mt-12 md:grid-cols-3">
+            <li className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(180deg,#132019,#0b1310)] ring-1 ring-white/[0.08] md:col-span-2 md:row-span-2">
+              <div className="flex h-full min-h-[300px] items-center justify-center p-4">
+                <GlassShield />
+              </div>
+            </li>
+            {PRIVACY.map((p) => (
+              <PrivacyCard key={p.title} {...p} />
             ))}
           </ul>
+          <p className="mx-auto mt-6 max-w-[520px] text-center text-[13px] leading-relaxed text-white/45">
+            L&apos;écran de consentement est une aide : pense à informer tes interlocuteurs selon les règles qui s&apos;appliquent à toi.
+          </p>
         </div>
       </div>
     </section>
+  );
+}
+
+function PrivacyCard({ icon: Icon, title, text }: (typeof PRIVACY)[number]) {
+  return (
+    <li className="rounded-[24px] bg-[linear-gradient(180deg,#132019,#0b1310)] p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] ring-1 ring-white/[0.08]">
+      <span className="relative grid size-10 place-items-center rounded-full bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/30">
+        <span aria-hidden="true" className="absolute inset-0 rounded-full shadow-[0_0_24px_2px_rgb(63_197_148/0.25)]" />
+        <Icon className="relative size-[18px]" />
+      </span>
+      <h3 className="mt-5 text-[16px] font-bold tracking-[-0.01em] text-white">{title}</h3>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-white/55">{text}</p>
+    </li>
   );
 }
 
@@ -458,39 +465,92 @@ function Privacy() {
 
 function Upcoming() {
   const items = [
-    { icon: BarChart3, title: "Analyse de performance", text: "Tes points forts, tes erreurs et les opportunités manquées, appel après appel." },
-    { icon: GraduationCap, title: "Coaching personnalisé", text: "Des pistes concrètes pour progresser, tirées de tes propres appels." },
-    { icon: Rocket, title: "Simulation de rendez-vous", text: "T'entraîner face à un prospect avant les rendez-vous qui comptent." },
+    { art: <PerformanceArt />, title: "Analyse de performance", text: "Tes points forts, tes erreurs et les opportunités manquées, appel après appel." },
+    { art: <CoachingArt />, title: "Coaching personnalisé", text: "Des pistes concrètes pour progresser, tirées de tes propres appels." },
+    { art: <SimulationArt />, title: "Simulation de rendez-vous", text: "T'entraîner face à un prospect avant les rendez-vous qui comptent." },
   ];
   return (
     <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:items-center">
-        <div>
-          <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
-          <h2 className="mt-4 text-[26px] leading-[1.1] font-extrabold tracking-[-0.035em] sm:text-[32px]">Et ce n&apos;est que le début.</h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les membres de la bêta y auront accès en premier.</p>
-        </div>
-        {/* Feuille de route : une ligne pointillée relie les trois projets, chacun avec son statut */}
-        <ol className="relative grid gap-3 sm:grid-cols-3">
-          <span aria-hidden="true" className="absolute top-[22px] right-6 left-6 hidden border-t border-dashed border-input sm:block" />
-          {items.map((it) => (
-            <li key={it.title} className="relative">
-              <span className="relative z-10 grid size-11 place-items-center rounded-full bg-card text-muted-foreground ring-1 ring-border">
-                <it.icon className="size-[18px]" />
-              </span>
-              <div className="mt-3 rounded-[20px] border border-dashed border-input bg-background/60 p-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2 py-0.5 text-[10.5px] font-bold text-muted-foreground ring-1 ring-border">
-                  <span className="size-1.5 rounded-full bg-[var(--sg-opportunity)]" />
-                  Bientôt disponible
-                </span>
-                <h3 className="mt-3 text-[15.5px] font-bold">{it.title}</h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">{it.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <div className="mx-auto max-w-[620px] text-center">
+        <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
+        <h2 className="mt-5 text-[28px] leading-[1.08] font-extrabold tracking-[-0.04em] sm:text-[34px]">Et ce n&apos;est que le début.</h2>
+        <p className="mt-3 text-[16px] leading-relaxed text-balance text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les membres de la bêta y auront accès en premier.</p>
       </div>
+      <ul className="mt-10 grid gap-3 sm:mt-12 md:grid-cols-3">
+        {items.map((it) => (
+          <li key={it.title} className="overflow-hidden rounded-[24px] bg-card ring-1 ring-border">
+            {/* Aperçu volontairement estompé : la fonctionnalité n'existe pas encore */}
+            <div aria-hidden="true" className="relative h-[180px] overflow-hidden bg-[linear-gradient(180deg,#f2f6f4,#fafcfb)]">
+              <span className="absolute inset-0 bg-[radial-gradient(rgb(13_40_30/0.07)_1px,transparent_1px)] bg-size-[16px_16px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+              <div className="absolute inset-0 opacity-70 grayscale-[35%]">{it.art}</div>
+            </div>
+            <div className="border-t border-border p-6">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-2.5 py-1 text-[11px] font-bold text-muted-foreground ring-1 ring-border">
+                <span className="size-1.5 rounded-full bg-[var(--sg-opportunity)]" />
+                Bientôt disponible
+              </span>
+              <h3 className="mt-4 text-[17px] font-bold tracking-[-0.01em]">{it.title}</h3>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{it.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
+  );
+}
+
+/** Courbe muette (sans valeurs) : l'analyse d'appels est encore à venir. */
+function PerformanceArt() {
+  return (
+    <div className="absolute inset-x-6 top-6 bottom-0 rounded-t-[16px] bg-white p-4 shadow-[0_20px_40px_-25px_rgb(13_40_30/0.35)] ring-1 ring-border">
+      <div className="flex gap-1.5">
+        <span className="h-2 w-16 rounded-full bg-secondary" />
+        <span className="h-2 w-10 rounded-full bg-secondary" />
+      </div>
+      <svg viewBox="0 0 240 90" className="mt-3 h-[96px] w-full" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="avenir-courbe" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="var(--color-brand-400)" stopOpacity="0.35" />
+            <stop offset="1" stopColor="var(--color-brand-400)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M0 70 C 30 66 50 52 80 56 S 130 30 160 34 S 210 14 240 10 L240 90 L0 90Z" fill="url(#avenir-courbe)" />
+        <path d="M0 70 C 30 66 50 52 80 56 S 130 30 160 34 S 210 14 240 10" fill="none" stroke="var(--color-brand-500)" strokeWidth="2" strokeDasharray="5 5" />
+      </svg>
+    </div>
+  );
+}
+
+/** Une réplique annotée, en pointillés : le coaching n'est pas encore disponible. */
+function CoachingArt() {
+  return (
+    <div className="absolute inset-x-6 top-6 space-y-2.5">
+      <div className="rounded-[14px] bg-white p-3.5 shadow-[0_20px_40px_-25px_rgb(13_40_30/0.35)] ring-1 ring-border">
+        <span className="block h-2 w-3/4 rounded-full bg-secondary" />
+        <span className="mt-2 block h-2 w-1/2 rounded-full border-b-2 border-dotted border-[var(--sg-opportunity)] bg-secondary" />
+      </div>
+      <div className="ml-8 rounded-[14px] border border-dashed border-input bg-white/70 p-3.5">
+        <span className="flex items-center gap-1.5">
+          <span className="size-1.5 rounded-full bg-[var(--sg-opportunity)]" />
+          <span className="h-2 w-20 rounded-full bg-secondary" />
+        </span>
+        <span className="mt-2 block h-2 w-5/6 rounded-full bg-secondary" />
+      </div>
+    </div>
+  );
+}
+
+/** Un prospect d'entraînement face à l'orbe du copilote. */
+function SimulationArt() {
+  return (
+    <div className="absolute inset-x-6 top-6 bottom-0 grid grid-cols-2 gap-2">
+      <div className="grid place-items-center rounded-t-[16px] bg-[radial-gradient(80%_80%_at_50%_60%,#d7ebe2,#eef5f1)] ring-1 ring-border">
+        <span className="grid size-12 place-items-center rounded-full bg-white text-[18px] font-semibold text-muted-foreground ring-1 ring-border">P</span>
+      </div>
+      <div className="grid place-items-center rounded-t-[16px] bg-white ring-1 ring-border">
+        <CopilotOrb size={44} state="idle" />
+      </div>
+    </div>
   );
 }
 
