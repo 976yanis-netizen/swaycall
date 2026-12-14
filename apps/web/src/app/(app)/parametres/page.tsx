@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAppContext } from "@/lib/server/session";
 import { PageContainer, PageHeader } from "@/components/app/page";
 import { cn } from "@/lib/utils";
-import { AccountSection, DataSection, ExtensionSessionsSection, PreferencesSection, ProfileSection } from "./sections";
+import { AccountSection, DataSection, DevOnboardingSection, ExtensionSessionsSection, PreferencesSection, ProfileSection } from "./sections";
 
 export const metadata: Metadata = { title: "Paramètres" };
 
@@ -65,6 +65,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/paramet
           {section === "preferences" && prefs.data && (
             <PreferencesSection prefs={prefs.data} copilots={copilots.data ?? []} />
           )}
+          {section === "preferences" && process.env.NODE_ENV !== "production" && <DevOnboardingSection />}
           {section === "donnees" && prefs.data && <DataSection retention={prefs.data.transcript_retention_days} />}
           {section === "extension" && <ExtensionSessionsSection sessions={sessions.data ?? []} />}
         </div>
