@@ -53,7 +53,7 @@ function Popup() {
       ) : (
         <CopilotApp surface="popup" state={state} send={send} tabId={tab.id} inMeeting={tab.inMeeting} />
       )}
-      {toast && <div className="mx-3 mb-3 rounded-xl bg-[var(--foreground)] px-3 py-2.5 text-[12.5px] text-white">{toast}</div>}
+      {toast && <div className="mx-3 mb-3 rounded-xl sc-toast px-3 py-2.5 text-[12.5px]">{toast}</div>}
     </div>
   );
 }

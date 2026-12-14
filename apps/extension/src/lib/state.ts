@@ -4,7 +4,8 @@ import type { ExtensionContextPayload, Suggestion, TranscriptionStatus } from "@
 export type CaptureState = "off" | "starting" | "on" | "denied" | "error";
 export type CallPhase = "starting" | "live" | "ending" | "ended" | "error";
 export type SurfaceMode = "overlay" | "sidepanel";
-export type OverlayView = "open" | "minimized" | "maximized" | "hidden";
+/** « prompter » : barre fine en haut de la réunion, suggestion du moment en grand. */
+export type OverlayView = "open" | "minimized" | "maximized" | "prompter" | "hidden";
 
 export interface UiSegment {
   id: string;
@@ -41,7 +42,10 @@ export interface AppState {
   context: ExtensionContextPayload | null;
   call: CallState | null;
   segments: UiSegment[];
-  suggestions: (Suggestion & { feedback?: "useful" | "not_useful" })[];
+  /** pinned : information épinglée par le vendeur, gardée en tête de liste pendant l'appel. */
+  suggestions: (Suggestion & { feedback?: "useful" | "not_useful"; pinned?: boolean })[];
+  /** Demande d'aide manuelle en cours (bouton « Aide »). */
+  helpPending?: boolean;
   ui: { mode: SurfaceMode; overlay: OverlayView; sidePanelOpen: boolean };
   micPermission: "unknown" | "granted" | "denied";
 }

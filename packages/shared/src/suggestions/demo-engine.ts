@@ -34,7 +34,7 @@ const RULES: Rule[] = [
       kind: "reply",
       title: "Clarifie l'objection",
       body: () =>
-        "Demande-lui si son hésitation concerne le budget disponible ou la valeur qu'il perçoit dans ton accompagnement.",
+        "Demande-lui si son hésitation porte sur le **budget disponible** ou sur la **valeur perçue** de ton accompagnement.",
     },
   },
   {
@@ -46,7 +46,7 @@ const RULES: Rule[] = [
     followUp: {
       kind: "question",
       title: "Identifie ce qui manque",
-      body: () => "Demande-lui ce qui lui manque aujourd'hui pour prendre sa décision en toute confiance.",
+      body: () => "Demande-lui **ce qui lui manque** aujourd'hui pour décider en toute confiance.",
     },
   },
   {
@@ -55,14 +55,14 @@ const RULES: Rule[] = [
     pattern: /\b(apres la signature|comment se passe|on commence quand|demarr|prochaines etapes|onboarding)/,
     title: "Signal d'intérêt",
     body: () =>
-      "C'est un signal d'intérêt. Explique concrètement les prochaines étapes et le déroulement de l'onboarding.",
+      "Signal d'intérêt : explique concrètement les **prochaines étapes** et le **déroulement de l'onboarding**.",
   },
   {
     id: "goal",
     kind: "key_info",
     pattern: /\b(objectif|doubler|tripler|croissance|prochains mois)/,
     title: "Objectif à retenir",
-    body: () => "Retiens cet objectif pour relier les bénéfices de ton offre à ses ambitions.",
+    body: () => "Relie les bénéfices de ton offre à **son objectif**.",
   },
   {
     id: "competitor",
@@ -73,7 +73,7 @@ const RULES: Rule[] = [
     followUp: {
       kind: "question",
       title: "Comprends ses critères",
-      body: () => "Demande-lui quels critères compteront le plus dans son choix final.",
+      body: () => "Demande-lui quels **critères** compteront le plus dans son choix final.",
     },
   },
   {
@@ -81,14 +81,14 @@ const RULES: Rule[] = [
     kind: "question",
     pattern: /\b(associe|mon boss|ma direction|en parler a|valider avec|comite)/,
     title: "Autre décideur",
-    body: () => "Demande qui d'autre participe à la décision et ce qui comptera pour cette personne.",
+    body: () => "Demande **qui d'autre décide** et ce qui comptera pour cette personne.",
   },
   {
     id: "pain",
     kind: "opportunity",
     pattern: /\b(probleme|galere|difficile|on perd|frustr|ca ne marche pas)/,
     title: "Douleur exprimée",
-    body: () => "Fais-lui préciser l'impact concret de ce problème : temps, argent, opportunités perdues.",
+    body: () => "Fais-lui chiffrer l'impact : **temps**, **argent**, **opportunités perdues**.",
   },
 ];
 
@@ -132,4 +132,33 @@ export class DemoSuggestionEngine implements SuggestionEngine {
     }
     return out;
   }
+
+  /**
+   * Bouton « Aide » : le vendeur demande une piste maintenant. On réutilise la règle qui
+   * correspond aux derniers propos du prospect, sinon une relance générique (jamais présentée
+   * comme une analyse : le mode démonstration est signalé dans l'interface).
+   */
+  help(context: SuggestionContext): Suggestion {
+    const lastProspect = [...context.recentSegments].reverse().find((s) => s.source === "prospect");
+    const offsetMs = context.recentSegments.at(-1)?.offsetMs ?? 0;
+    const text = lastProspect ? normalize(lastProspect.text) : "";
+    const seen = new Set(context.previous?.map((p) => p.title));
+    const rule = RULES.find((r) => r.pattern.test(text));
+    const pick = rule?.followUp ?? (rule ? { kind: rule.kind, title: rule.title, body: rule.body } : null);
+    // Pas de doublon : si la piste a déjà été affichée, on passe à une relance générique.
+    if (pick && !seen.has(pick.title)) {
+      return { clientId: nextId("help"), kind: pick.kind, title: pick.title, body: pick.body(context), triggerText: lastProspect?.text, offsetMs, engine: "demo" };
+    }
+    const fresh = HELP_FALLBACKS.filter((f) => !seen.has(f.title));
+    const pool = fresh.length > 0 ? fresh : HELP_FALLBACKS;
+    const g = pool[this.helpIndex++ % pool.length]!;
+    return { clientId: nextId("help"), kind: g.kind, title: g.title, body: g.body, offsetMs, engine: "demo" };
+  }
+  private helpIndex = 0;
 }
+
+const HELP_FALLBACKS: { kind: SuggestionKind; title: string; body: string }[] = [
+  { kind: "question", title: "Relance ouverte", body: "Demande-lui : « **Qu'est-ce qui est le plus important** pour toi dans ce projet ? »" },
+  { kind: "question", title: "Creuse l'enjeu", body: "Demande **ce qui se passe s'il ne change rien** dans les six prochains mois." },
+  { kind: "reply", title: "Reformule", body: "Reformule **ses mots** en une phrase, puis vérifie : « C'est bien ça ? »" },
+];

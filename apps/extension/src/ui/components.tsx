@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { SUGGESTION_KINDS, type SuggestionKind } from "@swaycall/shared";
-import { CircleHelp, Lightbulb, MessageSquareQuote, ShieldAlert, Sparkles, Target, ThumbsDown, ThumbsUp } from "lucide-react";
+import { SUGGESTION_KINDS, emphasisParts, type SuggestionKind } from "@swaycall/shared";
+import { CircleHelp, Lightbulb, MessageSquareQuote, Moon, Pin, PinOff, Sun, ShieldAlert, Sparkles, Target, ThumbsDown, ThumbsUp } from "lucide-react";
 
 export function cn(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -10,12 +10,43 @@ export function Orb({ size = 32, state = "ready" }: { size?: number; state?: "id
   return <span className="sc-orb" data-state={state} style={{ width: size, height: size, ["--orb-blur" as string]: `${Math.max(2, size / 10)}px` }} aria-hidden="true" />;
 }
 
-export function LogoMark({ size = 20 }: { size?: number }) {
+export function LogoMark({ size = 20, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <path d="M27 6h29L42.5 30H13.5Z" fill="var(--foreground)" />
+      <path d="M27 6h29L42.5 30H13.5Z" fill={tone === "dark" ? "#fff" : "var(--foreground)"} />
       <path d="M21.5 34h29L37 58H8Z" fill="var(--brand-500)" />
     </svg>
+  );
+}
+
+/** Texte de suggestion : les mots entre **…** sont mis en gras (jamais de HTML interprété). */
+export function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {emphasisParts(text).map((p, i) =>
+        p.bold ? (
+          <strong key={i} className="font-extrabold text-[var(--sc-strong,var(--foreground))]">
+            {p.text}
+          </strong>
+        ) : (
+          p.text
+        ),
+      )}
+    </>
+  );
+}
+
+export function PinButton({ pinned, onPin, className }: { pinned?: boolean; onPin: (v: boolean) => void; className?: string }) {
+  return (
+    <button
+      className={cn(className ?? "sc-icon-btn", pinned && "!text-[var(--brand-600)]")}
+      onClick={() => onPin(!pinned)}
+      aria-pressed={pinned}
+      aria-label={pinned ? "Désépingler" : "Épingler"}
+      title={pinned ? "Désépingler" : "Épingler cette information"}
+    >
+      {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+    </button>
   );
 }
 
@@ -35,6 +66,8 @@ export function SuggestionCard({
   fresh,
   feedback,
   onFeedback,
+  pinned,
+  onPin,
   compact,
 }: {
   kind: SuggestionKind;
@@ -43,6 +76,8 @@ export function SuggestionCard({
   fresh?: boolean;
   feedback?: "useful" | "not_useful";
   onFeedback?: (v: "useful" | "not_useful") => void;
+  pinned?: boolean;
+  onPin?: (v: boolean) => void;
   compact?: boolean;
 }) {
   const s = KIND_STYLE[kind];
@@ -55,9 +90,18 @@ export function SuggestionCard({
       <span className="pointer-events-none absolute inset-y-0 left-0 w-1" style={{ background: s.color }} />
       <div className="flex items-center gap-1.5 text-[11.5px] font-bold tracking-wide uppercase" style={{ color: s.color }}>
         <Icon className="size-3.5" /> {SUGGESTION_KINDS[kind].label}
+        {onPin && (
+          <span className="ml-auto -my-1 -mr-1.5">
+            <PinButton pinned={pinned} onPin={onPin} />
+          </span>
+        )}
       </div>
       <h3 className="mt-1.5 text-[14px] leading-snug font-bold">{title}</h3>
-      {!compact && <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--secondary-foreground)]">{body}</p>}
+      {(!compact || pinned) && (
+        <p className={cn("mt-1 leading-relaxed text-[var(--secondary-foreground)]", compact ? "text-[12.5px]" : "text-[13.5px]")}>
+          <Rich text={body} />
+        </p>
+      )}
       {onFeedback && !compact && (
         <div className="mt-2.5 flex items-center gap-1">
           <button
@@ -95,5 +139,14 @@ export function Pill({ children, tone = "muted", pulse }: { children: ReactNode;
       <span className={cn("size-1.5 rounded-full", pulse && "sc-pulse")} style={{ background: dot }} />
       {children}
     </span>
+  );
+}
+
+export function ThemeButton({ theme, onToggle, className }: { theme: "light" | "dark"; onToggle: () => void; className?: string }) {
+  const dark = theme === "dark";
+  return (
+    <button className={className ?? "sc-icon-btn"} onClick={onToggle} title={dark ? "Passer en mode clair" : "Passer en mode sombre"} aria-label={dark ? "Passer en mode clair" : "Passer en mode sombre"}>
+      {dark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+    </button>
   );
 }

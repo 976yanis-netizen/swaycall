@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EyeOff, Maximize2, Minimize2, Minus, PanelRight } from "lucide-react";
+import { EyeOff, Maximize2, Minimize2, Minus, PanelRight, PanelTop } from "lucide-react";
 import { platformFor } from "@/lib/platforms";
 import { CopilotApp } from "@/ui/copilot-app";
-import { LogoMark, Orb, Pill, cn } from "@/ui/components";
+import { LogoMark, Orb, Pill, ThemeButton, cn } from "@/ui/components";
+import { useTheme } from "@/ui/use-theme";
 import { useAppState } from "@/ui/use-app-state";
+import { PrompterBar } from "./prompter";
 
 interface Pos {
   right: number;
   top: number;
 }
 const POS_KEY = "overlayPos";
+const SIZE_KEY = "overlaySize";
+interface Size {
+  w: number;
+  h: number;
+}
+const DEFAULT_SIZE: Size = { w: 380, h: 600 };
+const clampSize = (s: Size): Size => ({
+  w: Math.round(Math.min(Math.max(320, s.w), Math.min(760, window.innerWidth - 32))),
+  h: Math.round(Math.min(Math.max(360, s.h), window.innerHeight - 32)),
+});
 const clampPos = (p: Pos, w: number, h: number): Pos => ({
   right: Math.min(Math.max(8, p.right), Math.max(8, window.innerWidth - w - 8)),
   top: Math.min(Math.max(8, p.top), Math.max(8, window.innerHeight - h - 8)),
@@ -32,10 +44,33 @@ export function Overlay() {
   const [pos, setPos] = useState<Pos>({ right: 16, top: 72 });
   const cardRef = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{ x: number; y: number; start: Pos } | null>(null);
+  const [size, setSize] = useState<Size>(DEFAULT_SIZE);
+  const resize = useRef<{ x: number; y: number; start: Size } | null>(null);
+  const { theme, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
-    void chrome.storage.local.get(POS_KEY).then((r) => r[POS_KEY] && setPos(r[POS_KEY] as Pos));
+    void chrome.storage.local.get([POS_KEY, SIZE_KEY]).then((r) => {
+      if (r[POS_KEY]) setPos(r[POS_KEY] as Pos);
+      if (r[SIZE_KEY]) setSize(clampSize(r[SIZE_KEY] as Size));
+    });
   }, []);
+
+  // Redimensionnement par le coin bas gauche : la carte est ancrée à droite, elle grandit vers la gauche.
+  const onResizeDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    resize.current = { x: e.clientX, y: e.clientY, start: size };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onResizeMove = (e: React.PointerEvent) => {
+    if (!resize.current) return;
+    const r = resize.current;
+    setSize(clampSize({ w: r.start.w - (e.clientX - r.x), h: r.start.h + (e.clientY - r.y) }));
+  };
+  const onResizeUp = () => {
+    if (!resize.current) return;
+    resize.current = null;
+    void chrome.storage.local.set({ [SIZE_KEY]: size });
+  };
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -62,16 +97,20 @@ export function Overlay() {
   const callElsewhere = live && ownTabId != null && call.tabId !== ownTabId;
   const view = state.ui.overlay;
   const inSidePanel = state.ui.mode === "sidepanel" && state.ui.sidePanelOpen;
+  // Rouvrir depuis l'onglet masqué ramène au prompteur si c'était l'affichage choisi.
+  const reopenView = useRef<"open" | "prompter">("open");
+  if (view === "prompter") reopenView.current = "prompter";
+  else if (view !== "hidden") reopenView.current = "open";
 
   if (!inMeeting || callElsewhere || inSidePanel) return null;
 
-  const root = "sc-root fixed z-[2147483646]";
+  const root = cn("sc-root fixed z-[2147483646]", theme === "dark" && "dark");
 
   if (view === "hidden") {
     return (
       <button
         className={cn(root, "top-1/2 right-0 flex -translate-y-1/2 items-center gap-1.5 rounded-l-xl border border-r-0 bg-white py-2 pr-2 pl-2.5 shadow-md")}
-        onClick={() => send({ type: "overlay", view: "open" })}
+        onClick={() => send({ type: "overlay", view: reopenView.current })}
         title="Afficher SwayCall"
         aria-label="Afficher SwayCall"
       >
@@ -79,6 +118,10 @@ export function Overlay() {
         {live && <span className="sc-pulse size-1.5 rounded-full bg-[#e0334a]" />}
       </button>
     );
+  }
+
+  if (view === "prompter") {
+    return <PrompterBar state={state} send={send} toast={toast} onDismissToast={dismissToast} theme={theme} />;
   }
 
   if (view === "minimized") {
@@ -115,9 +158,10 @@ export function Overlay() {
     >
       <div
         className={cn(
-          "flex flex-col overflow-hidden rounded-3xl border bg-[var(--background)]/95 shadow-lg backdrop-blur-xl",
-          maximized ? "h-[calc(100vh-32px)] w-[440px]" : "h-[min(600px,calc(100vh-96px))] w-[360px]",
+          "relative flex flex-col overflow-hidden rounded-3xl border bg-[var(--background)]/95 shadow-lg backdrop-blur-xl",
+          maximized && "h-[calc(100vh-32px)] w-[440px]",
         )}
+        style={maximized ? undefined : { width: size.w, height: Math.min(size.h, window.innerHeight - pos.top - 16) }}
       >
         <header
           className="flex cursor-grab items-center justify-between gap-2 border-b bg-white px-3.5 py-2.5 select-none active:cursor-grabbing"
@@ -134,6 +178,10 @@ export function Overlay() {
             )}
           </span>
           <span className="flex items-center">
+            <ThemeButton theme={theme} onToggle={toggleTheme} />
+            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "prompter" })} title="Mode prompteur (en haut de la réunion)" aria-label="Mode prompteur">
+              <PanelTop className="size-3.5" />
+            </button>
             <button className="sc-icon-btn" onClick={() => send({ type: "openSidePanel", tabId: -1 })} title="Passer au panneau latéral" aria-label="Passer au panneau latéral">
               <PanelRight className="size-3.5" />
             </button>
@@ -153,11 +201,24 @@ export function Overlay() {
             </button>
           </span>
         </header>
-        <CopilotApp surface="overlay" state={state} send={send} tabId={-1} inMeeting />
+        {/* Défilement si la carte est petite (redimensionnée) : rien n'est coupé. */}
+        <div className="sc-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <CopilotApp surface="overlay" state={state} send={send} tabId={-1} inMeeting />
+        </div>
         {toast && (
-          <button className="mx-3 mb-3 rounded-xl bg-[var(--foreground)] px-3 py-2.5 text-left text-[12.5px] text-white" onClick={dismissToast}>
+          <button className="mx-3 mb-3 rounded-xl sc-toast px-3 py-2.5 text-left text-[12.5px]" onClick={dismissToast}>
             {toast}
           </button>
+        )}
+        {!maximized && (
+          <span
+            className="sc-resize"
+            onPointerDown={onResizeDown}
+            onPointerMove={onResizeMove}
+            onPointerUp={onResizeUp}
+            title="Redimensionner"
+            aria-hidden="true"
+          />
         )}
       </div>
     </div>

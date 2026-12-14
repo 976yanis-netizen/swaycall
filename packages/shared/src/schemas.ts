@@ -253,4 +253,6 @@ export const suggestRequestSchema = z.object({
     .min(1)
     .max(30),
   previousTitles: z.array(z.string().max(200)).max(30).default([]),
+  /** Demande explicite du vendeur (bouton « Aide ») : une suggestion est attendue même sans déclencheur. */
+  manual: z.boolean().default(false),
 });

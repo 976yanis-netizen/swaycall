@@ -47,3 +47,22 @@ describe("schémas", () => {
     expect(extensionTokenRequestSchema.safeParse({ grant_type: "refresh_token", refresh_token: "short" }).success).toBe(false);
   });
 });
+
+import { emphasisParts } from "./suggestions/emphasis";
+describe("emphasisParts", () => {
+  it("découpe le gras sans HTML", () => {
+    expect(emphasisParts("Parle du **budget** et de la <b>valeur</b>")).toEqual([
+      { text: "Parle du ", bold: false },
+      { text: "budget", bold: true },
+      { text: " et de la <b>valeur</b>", bold: false },
+    ]);
+  });
+});
+describe("DemoSuggestionEngine.help", () => {
+  it("renvoie toujours une suggestion", () => {
+    const e = new DemoSuggestionEngine();
+    expect(e.help({ recentSegments: [] }).title).toBeTruthy();
+    const s = e.help({ recentSegments: [{ clientId: "1", source: "prospect", text: "C'est trop cher", offsetMs: 10, final: true }] });
+    expect(s.title).toBe("Clarifie l'objection");
+  });
+});
