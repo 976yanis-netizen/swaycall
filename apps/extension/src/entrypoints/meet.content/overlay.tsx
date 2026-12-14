@@ -1,0 +1,165 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { EyeOff, Maximize2, Minimize2, Minus, PanelRight } from "lucide-react";
+import { platformFor } from "@/lib/platforms";
+import { CopilotApp } from "@/ui/copilot-app";
+import { LogoMark, Orb, Pill, cn } from "@/ui/components";
+import { useAppState } from "@/ui/use-app-state";
+
+interface Pos {
+  right: number;
+  top: number;
+}
+const POS_KEY = "overlayPos";
+const clampPos = (p: Pos, w: number, h: number): Pos => ({
+  right: Math.min(Math.max(8, p.right), Math.max(8, window.innerWidth - w - 8)),
+  top: Math.min(Math.max(8, p.top), Math.max(8, window.innerHeight - h - 8)),
+});
+
+/** Meet est une application monopage : on suit l'URL pour n'afficher l'overlay qu'en réunion. */
+function useInMeeting() {
+  const check = () => Boolean(platformFor(location.href)?.isInMeeting(location.href));
+  const [inMeeting, setInMeeting] = useState(check);
+  useEffect(() => {
+    const id = setInterval(() => setInMeeting(check()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return inMeeting;
+}
+
+export function Overlay() {
+  const inMeeting = useInMeeting();
+  const { state, send, toast, ownTabId, dismissToast } = useAppState("overlay");
+  const [pos, setPos] = useState<Pos>({ right: 16, top: 72 });
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const drag = useRef<{ x: number; y: number; start: Pos } | null>(null);
+
+  useEffect(() => {
+    void chrome.storage.local.get(POS_KEY).then((r) => r[POS_KEY] && setPos(r[POS_KEY] as Pos));
+  }, []);
+
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if ((e.target as HTMLElement).closest("button")) return;
+      drag.current = { x: e.clientX, y: e.clientY, start: pos };
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    },
+    [pos],
+  );
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!drag.current) return;
+    const el = cardRef.current;
+    const next = { right: drag.current.start.right - (e.clientX - drag.current.x), top: drag.current.start.top + (e.clientY - drag.current.y) };
+    setPos(clampPos(next, el?.offsetWidth ?? 360, el?.offsetHeight ?? 200));
+  };
+  const onPointerUp = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    void chrome.storage.local.set({ [POS_KEY]: pos });
+  };
+
+  const call = state.call;
+  const live = call?.phase === "live";
+  const callElsewhere = live && ownTabId != null && call.tabId !== ownTabId;
+  const view = state.ui.overlay;
+  const inSidePanel = state.ui.mode === "sidepanel" && state.ui.sidePanelOpen;
+
+  if (!inMeeting || callElsewhere || inSidePanel) return null;
+
+  const root = "sc-root fixed z-[2147483646]";
+
+  if (view === "hidden") {
+    return (
+      <button
+        className={cn(root, "top-1/2 right-0 flex -translate-y-1/2 items-center gap-1.5 rounded-l-xl border border-r-0 bg-white py-2 pr-2 pl-2.5 shadow-md")}
+        onClick={() => send({ type: "overlay", view: "open" })}
+        title="Afficher SwayCall"
+        aria-label="Afficher SwayCall"
+      >
+        <Orb size={18} state={live ? "live" : "idle"} />
+        {live && <span className="sc-pulse size-1.5 rounded-full bg-[#e0334a]" />}
+      </button>
+    );
+  }
+
+  if (view === "minimized") {
+    const latest = state.suggestions.at(-1);
+    return (
+      <div className={root} style={{ right: pos.right, top: pos.top }} ref={cardRef}>
+        <div
+          className="flex max-w-[340px] cursor-grab items-center gap-2.5 rounded-full border bg-white/95 py-1.5 pr-1.5 pl-2 shadow-lg backdrop-blur active:cursor-grabbing"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+        >
+          <Orb size={26} state={live ? "live" : "ready"} />
+          <button className="min-w-0 text-left" onClick={() => send({ type: "overlay", view: "open" })}>
+            <span className="block text-[12.5px] font-bold">{live ? (latest ? latest.title : "En écoute") : "SwayCall"}</span>
+            <span className="block truncate text-[11.5px] text-[var(--muted-foreground)]">
+              {live ? `${state.suggestions.length} suggestion${state.suggestions.length > 1 ? "s" : ""}` : "Ouvrir le copilote"}
+            </span>
+          </button>
+          <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "hidden" })} title="Masquer" aria-label="Masquer">
+            <EyeOff className="size-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const maximized = view === "maximized";
+  return (
+    <div
+      className={root}
+      style={maximized ? { right: 16, top: 16 } : { right: pos.right, top: pos.top }}
+      ref={cardRef}
+    >
+      <div
+        className={cn(
+          "flex flex-col overflow-hidden rounded-3xl border bg-[var(--background)]/95 shadow-lg backdrop-blur-xl",
+          maximized ? "h-[calc(100vh-32px)] w-[440px]" : "h-[min(600px,calc(100vh-96px))] w-[360px]",
+        )}
+      >
+        <header
+          className="flex cursor-grab items-center justify-between gap-2 border-b bg-white px-3.5 py-2.5 select-none active:cursor-grabbing"
+          onPointerDown={maximized ? undefined : onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+        >
+          <span className="inline-flex items-center gap-2 text-[14px] font-extrabold tracking-tight">
+            <LogoMark size={18} /> SwayCall
+            {live && (
+              <Pill tone={call.transcription === "demo" ? "warn" : "danger"} pulse>
+                {call.transcription === "demo" ? "Démo" : "En écoute"}
+              </Pill>
+            )}
+          </span>
+          <span className="flex items-center">
+            <button className="sc-icon-btn" onClick={() => send({ type: "openSidePanel", tabId: -1 })} title="Passer au panneau latéral" aria-label="Passer au panneau latéral">
+              <PanelRight className="size-3.5" />
+            </button>
+            <button
+              className="sc-icon-btn"
+              onClick={() => send({ type: "overlay", view: maximized ? "open" : "maximized" })}
+              title={maximized ? "Réduire la taille" : "Agrandir"}
+              aria-label={maximized ? "Réduire la taille" : "Agrandir"}
+            >
+              {maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+            </button>
+            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "minimized" })} title="Minimiser" aria-label="Minimiser">
+              <Minus className="size-3.5" />
+            </button>
+            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "hidden" })} title="Masquer" aria-label="Masquer">
+              <EyeOff className="size-3.5" />
+            </button>
+          </span>
+        </header>
+        <CopilotApp surface="overlay" state={state} send={send} tabId={-1} inMeeting />
+        {toast && (
+          <button className="mx-3 mb-3 rounded-xl bg-[var(--foreground)] px-3 py-2.5 text-left text-[12.5px] text-white" onClick={dismissToast}>
+            {toast}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

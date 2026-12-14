@@ -3,7 +3,8 @@
  * Palette alignée sur la landing swaycall (vert menthe). Modifie uniquement les variables "brand" pour changer l'identité.
  * Le thème sombre est préparé via la classe .dark (non activé en V0).
  */
-:root {
+:root,
+:host {
   /* Marque */
   --brand-50: #ecfbf4;
   --brand-100: #d3f5e6;

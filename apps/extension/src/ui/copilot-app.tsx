@@ -1,0 +1,433 @@
+import { useEffect, useMemo, useState } from "react";
+import { AUDIO_SOURCE_LABELS, type TranscriptionStatus } from "@swaycall/shared";
+import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, Link2, LogOut, Mic, MicOff, MonitorSpeaker, ShieldCheck, Square, Video } from "lucide-react";
+import type { UiCommand } from "@/lib/messages";
+import type { AppState, CaptureState } from "@/lib/state";
+import { Orb, Pill, SuggestionCard, cn } from "./components";
+
+type Surface = "overlay" | "sidepanel" | "popup";
+
+interface Props {
+  surface: Surface;
+  state: AppState;
+  send: (cmd: UiCommand) => void;
+  /** Onglet ciblé (onglet Meet courant). */
+  tabId: number | null;
+  /** true si l'onglet ciblé est une réunion Google Meet. */
+  inMeeting: boolean;
+}
+
+/**
+ * Contenu du copilote, identique dans l'overlay, le panneau latéral et le popup.
+ * Toutes les données viennent du service worker : changer de surface ne relance rien.
+ */
+export function CopilotApp({ surface, state, send, tabId, inMeeting }: Props) {
+  const { auth, call } = state;
+  const [dismissedEnded, setDismissedEnded] = useState<string | null>(null);
+
+  if (auth.status === "loading") {
+    return (
+      <Center>
+        <Orb size={40} state="idle" />
+        <p className="mt-3 text-[13px] text-[var(--muted-foreground)]">Chargement…</p>
+      </Center>
+    );
+  }
+
+  if (auth.status === "signed_out") {
+    return (
+      <Center>
+        <Orb size={52} />
+        <h2 className="mt-5 text-[17px] font-extrabold tracking-tight">Connecte ton compte SwayCall</h2>
+        <p className="mt-1.5 max-w-[280px] text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+          L&apos;extension utilisera tes profils de copilote, tes offres et tes préparations d&apos;appel.
+        </p>
+        <button className="sc-btn-primary mt-5" onClick={() => send({ type: "pair" })}>
+          <Link2 className="size-4" /> {auth.pairing ? "Relancer la connexion" : "Connecter mon compte"}
+        </button>
+        {auth.pairing && <p className="mt-3 text-[12px] text-[var(--muted-foreground)]">Termine l&apos;association dans l&apos;onglet SwayCall qui vient de s&apos;ouvrir.</p>}
+        {auth.error && <p className="mt-3 text-[12px] text-[var(--destructive)]">{auth.error}</p>}
+      </Center>
+    );
+  }
+
+  if (call && (call.phase === "starting" || call.phase === "ending")) {
+    return (
+      <Center>
+        <Orb size={48} state="live" />
+        <p className="mt-4 text-[14px] font-semibold">{call.phase === "starting" ? "Démarrage du copilote…" : "Enregistrement de l'appel…"}</p>
+      </Center>
+    );
+  }
+
+  if (call && call.phase === "live") return <LiveView surface={surface} state={state} send={send} />;
+
+  if (call && call.phase === "ended" && dismissedEnded !== call.id) {
+    return (
+      <Center>
+        <Orb size={44} state="idle" />
+        <h2 className="mt-4 text-[17px] font-extrabold tracking-tight">Appel terminé</h2>
+        <p className="mt-1.5 text-[13px] text-[var(--muted-foreground)]">
+          {state.segments.filter((s) => s.final).length} échanges transcrits et {state.suggestions.length} suggestions enregistrés dans ton espace.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <button className="sc-btn-primary" onClick={() => send({ type: "openApp", path: `/appels/${call.id}` })}>
+            Voir l&apos;appel <ExternalLink className="size-3.5" />
+          </button>
+          <button className="sc-btn-ghost" onClick={() => setDismissedEnded(call.id)}>
+            Nouvel appel
+          </button>
+        </div>
+      </Center>
+    );
+  }
+
+  return <StartFlow surface={surface} state={state} send={send} tabId={tabId} inMeeting={inMeeting} errorMessage={call?.phase === "error" ? call.error : null} />;
+}
+
+function Center({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">{children}</div>;
+}
+
+// -----------------------------------------------------------------------------------------
+// Préparation + consentement
+// -----------------------------------------------------------------------------------------
+function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Props & { errorMessage: string | null }) {
+  const ctx = state.context;
+  const auth = state.auth.status === "signed_in" ? state.auth : null;
+  const realAvailable = auth?.transcription === "openai";
+  const defaultCopilot = ctx?.copilots.find((c) => c.is_default)?.id ?? "";
+  const [step, setStep] = useState<"setup" | "consent">("setup");
+  const [prep, setPrep] = useState("");
+  const [copilot, setCopilot] = useState(defaultCopilot);
+  const [offer, setOffer] = useState("");
+  const [mode, setMode] = useState<"live" | "demo">(realAvailable ? "live" : "demo");
+  const [agreed, setAgreed] = useState(false);
+
+  useEffect(() => setCopilot((c) => c || defaultCopilot), [defaultCopilot]);
+  useEffect(() => setMode(realAvailable ? "live" : "demo"), [realAvailable]);
+  // Une préparation pré-remplit le copilote et l'offre associés.
+  useEffect(() => {
+    const p = ctx?.preparations.find((x) => x.id === prep);
+    if (p?.copilot_profile_id) setCopilot(p.copilot_profile_id);
+    if (p?.offer_id) setOffer(p.offer_id);
+  }, [prep, ctx]);
+
+  if (!inMeeting || tabId == null) {
+    return (
+      <Center>
+        <span className="grid size-12 place-items-center rounded-2xl bg-[var(--brand-50)] text-[var(--brand-600)]">
+          <Video className="size-6" />
+        </span>
+        <h2 className="mt-4 text-[16px] font-extrabold tracking-tight">Rejoins une réunion Google Meet</h2>
+        <p className="mt-1.5 max-w-[280px] text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+          Le copilote se lance depuis l&apos;onglet de ta réunion. Teams et Zoom arriveront plus tard.
+        </p>
+        <button className="sc-btn-ghost mt-4" onClick={() => void chrome.tabs?.create?.({ url: "https://meet.google.com/" })} hidden={surface === "overlay"}>
+          Ouvrir Google Meet <ExternalLink className="size-3.5" />
+        </button>
+        {auth && <AccountLine name={auth.firstName ?? auth.email ?? ""} onSignOut={() => send({ type: "signOut" })} />}
+      </Center>
+    );
+  }
+
+  if (step === "consent") {
+    return (
+      <div className="sc-in flex flex-1 flex-col gap-4 p-4">
+        <button className="inline-flex w-fit items-center gap-1 text-[12.5px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]" onClick={() => setStep("setup")}>
+          <ArrowLeft className="size-3.5" /> Retour
+        </button>
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--brand-50)] text-[var(--brand-600)]">
+            <ShieldCheck className="size-5" />
+          </span>
+          <div>
+            <h2 className="text-[16px] font-extrabold tracking-tight">Avant de démarrer</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+              {mode === "live"
+                ? "SwayCall va transcrire ta voix (micro) et celle de tes interlocuteurs (audio de l'onglet) pendant ce rendez-vous. Aucun audio n'est enregistré : seule la transcription est sauvegardée dans ton espace."
+                : "Mode démonstration : rien n'est capté. Une conversation simulée te montre le fonctionnement du copilote."}
+            </p>
+          </div>
+        </div>
+        {mode === "live" && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-white p-3.5 text-[13px] leading-relaxed">
+            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--brand-600)]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>
+              <strong>J&apos;ai informé tous les participants</strong> que la conversation est transcrite par un assistant et ils ont donné leur accord explicite.
+            </span>
+          </label>
+        )}
+        {mode === "live" && state.micPermission !== "granted" && (
+          <div className="flex items-start gap-2 rounded-xl bg-[var(--secondary)] p-3 text-[12.5px] text-[var(--secondary-foreground)]">
+            <Mic className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Pour transcrire ta voix, Chrome doit autoriser le micro pour SwayCall.{" "}
+              <button className="font-semibold text-[var(--brand-700)] underline" onClick={() => send({ type: "openMicPermission" })}>
+                Autoriser le micro
+              </button>
+            </span>
+          </div>
+        )}
+        <p className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+          <Info className="mt-0.5 size-3.5 shrink-0" />
+          Écran provisoire pendant la bêta. Il ne constitue pas une garantie de conformité juridique : tu restes responsable d&apos;obtenir le consentement des participants.
+        </p>
+        <div className="mt-auto">
+          <button
+            className="sc-btn-primary w-full"
+            disabled={mode === "live" && !agreed}
+            onClick={() =>
+              send({
+                type: "start",
+                options: { tabId, mode, preparationId: prep || null, copilotProfileId: copilot || null, offerId: offer || null, consentAcknowledged: true },
+              })
+            }
+          >
+            {mode === "live" ? "Démarrer l'écoute" : "Lancer la démonstration"} <ArrowRight className="size-4" />
+          </button>
+          {surface === "overlay" && mode === "live" && (
+            <p className="mt-2 text-center text-[11.5px] text-[var(--muted-foreground)]">Si Chrome bloque la capture, démarre depuis l&apos;icône SwayCall ou avec Alt+Maj+S.</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sc-in flex flex-1 flex-col gap-3.5 p-4">
+      <div className="flex items-center gap-3">
+        <Orb size={34} />
+        <div className="min-w-0">
+          <h2 className="text-[16px] font-extrabold tracking-tight">Prêt pour ton rendez-vous{auth?.firstName ? `, ${auth.firstName}` : ""} ?</h2>
+          <p className="text-[12.5px] text-[var(--muted-foreground)]">Tout est facultatif : choisis ce qui t&apos;aide.</p>
+        </div>
+      </div>
+      {errorMessage && (
+        <p className="flex items-start gap-2 rounded-xl bg-[#fdecee] p-3 text-[12.5px] text-[var(--destructive)]">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" /> {errorMessage}
+        </p>
+      )}
+      <Field label="Préparation d'appel">
+        <select className="sc-select" value={prep} onChange={(e) => setPrep(e.target.value)}>
+          <option value="">Aucune</option>
+          {ctx?.preparations.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.title || [p.prospect_name, p.prospect_company].filter(Boolean).join(" · ") || "Préparation sans titre"}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Profil de copilote">
+        <select className="sc-select" value={copilot} onChange={(e) => setCopilot(e.target.value)}>
+          <option value="">{ctx?.copilots.length ? "Aucun" : "Aucun profil créé"}</option>
+          {ctx?.copilots.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {c.is_default ? " (par défaut)" : ""}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Offre présentée">
+        <select className="sc-select" value={offer} onChange={(e) => setOffer(e.target.value)}>
+          <option value="">Aucune</option>
+          {ctx?.offers.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="grid grid-cols-2 gap-1 rounded-full bg-[var(--secondary)] p-1">
+        <ModeButton active={mode === "live"} disabled={!realAvailable} onClick={() => setMode("live")}>
+          Écoute réelle
+        </ModeButton>
+        <ModeButton active={mode === "demo"} onClick={() => setMode("demo")}>
+          Démonstration
+        </ModeButton>
+      </div>
+      {!realAvailable && (
+        <p className="text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
+          La transcription réelle n&apos;est pas encore configurée sur ce serveur (clé OpenAI absente). Le mode démonstration simule une conversation.
+        </p>
+      )}
+      <div className="mt-auto flex items-center gap-2">
+        <button className="sc-btn-primary flex-1" onClick={() => setStep("consent")}>
+          Continuer <ArrowRight className="size-4" />
+        </button>
+      </div>
+      {auth && <AccountLine name={auth.firstName ?? auth.email ?? ""} onSignOut={() => send({ type: "signOut" })} />}
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="grid gap-1.5">
+      <span className="text-[12px] font-semibold text-[var(--secondary-foreground)]">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function ModeButton({ active, disabled, onClick, children }: { active: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      disabled={disabled}
+      onClick={onClick}
+      className={cn("h-8 rounded-full text-[12.5px] font-semibold transition-colors", active ? "bg-white text-[var(--foreground)] shadow-sm" : "text-[var(--muted-foreground)]")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function AccountLine({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  return (
+    <div className="mt-2 flex items-center justify-between gap-2 border-t pt-3 text-[12px] text-[var(--muted-foreground)]">
+      <span className="truncate">Connecté : {name}</span>
+      <button className="inline-flex items-center gap-1 font-semibold hover:text-[var(--foreground)]" onClick={onSignOut}>
+        <LogOut className="size-3.5" /> Déconnecter
+      </button>
+    </div>
+  );
+}
+
+// -----------------------------------------------------------------------------------------
+// Appel en cours
+// -----------------------------------------------------------------------------------------
+const STATUS_LABEL: Partial<Record<TranscriptionStatus, string>> = {
+  connecting: "connexion…",
+  reconnecting: "reconnexion…",
+  error: "interrompue",
+  stopped: "arrêtée",
+};
+
+function CaptureBadge({ label, icon: Icon, state, status }: { label: string; icon: typeof Mic; state: CaptureState; status: TranscriptionStatus }) {
+  const on = state === "on";
+  const bad = state === "denied" || state === "error";
+  const extra = on && status !== "live" ? STATUS_LABEL[status] : null;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
+        on ? "bg-[#fdecee] text-[#c42b3f]" : bad ? "bg-[#fff6e5] text-[#9a5b00]" : "bg-[var(--secondary)] text-[var(--muted-foreground)]",
+      )}
+      title={on ? `${label} capté` : bad ? `${label} indisponible` : `${label} inactif`}
+    >
+      {on && <span className="sc-pulse size-1.5 rounded-full bg-[#e0334a]" />}
+      {bad ? <MicOff className="size-3" /> : <Icon className="size-3" />}
+      {label}
+      {extra && <span className="font-medium opacity-80">· {extra}</span>}
+    </span>
+  );
+}
+
+function LiveView({ surface, state, send }: { surface: Surface; state: AppState; send: (cmd: UiCommand) => void }) {
+  const call = state.call!;
+  const [tab, setTab] = useState<"suggestions" | "transcript">("suggestions");
+  const suggestions = useMemo(() => [...state.suggestions].reverse(), [state.suggestions]);
+  const latestId = suggestions[0]?.clientId;
+  const isDemo = call.transcription === "demo";
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3">
+        {isDemo ? (
+          <Pill tone="warn">Démonstration · rien n&apos;est capté</Pill>
+        ) : (
+          <>
+            <CaptureBadge label="Micro" icon={Mic} state={call.capture.mic} status={call.transcriptionStatus.user} />
+            <CaptureBadge label="Onglet" icon={MonitorSpeaker} state={call.capture.tab} status={call.transcriptionStatus.prospect} />
+          </>
+        )}
+        {call.suggestions === "openai" && <Pill tone="brand">Suggestions IA (expérimental)</Pill>}
+      </div>
+      {(call.notice || call.error) && (
+        <div className="px-4 pt-2.5">
+          <p className={cn("flex items-start gap-2 rounded-xl p-2.5 text-[12px] leading-relaxed", call.error ? "bg-[#fdecee] text-[var(--destructive)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]")}>
+            <Info className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              {call.error ?? call.notice}
+              {state.micPermission === "denied" && !call.error && (
+                <>
+                  {" "}
+                  <button className="font-semibold underline" onClick={() => send({ type: "openMicPermission" })}>
+                    Autoriser le micro
+                  </button>
+                </>
+              )}
+            </span>
+          </p>
+        </div>
+      )}
+      <div className="mx-4 mt-3 grid grid-cols-2 gap-1 rounded-full bg-[var(--secondary)] p-1">
+        <ModeButton active={tab === "suggestions"} onClick={() => setTab("suggestions")}>
+          Suggestions {state.suggestions.length > 0 && `(${state.suggestions.length})`}
+        </ModeButton>
+        <ModeButton active={tab === "transcript"} onClick={() => setTab("transcript")}>
+          Transcription
+        </ModeButton>
+      </div>
+      <div className="sc-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        {tab === "suggestions" ? (
+          suggestions.length === 0 ? (
+            <div className="flex flex-col items-center px-4 py-10 text-center">
+              <Orb size={36} state="live" />
+              <p className="mt-3 text-[13px] font-semibold">Ton copilote écoute</p>
+              <p className="mt-1 text-[12.5px] text-[var(--muted-foreground)]">Les suggestions apparaîtront ici dès que ton interlocuteur s&apos;exprimera.</p>
+            </div>
+          ) : (
+            <div className="grid gap-2.5">
+              {suggestions.map((s) => (
+                <SuggestionCard
+                  key={s.clientId}
+                  kind={s.kind}
+                  title={s.title}
+                  body={s.body}
+                  fresh={s.clientId === latestId}
+                  feedback={s.feedback}
+                  onFeedback={(value) => send({ type: "feedback", clientId: s.clientId, value })}
+                />
+              ))}
+            </div>
+          )
+        ) : (
+          <Transcript segments={state.segments} />
+        )}
+      </div>
+      <div className="flex items-center gap-2 border-t bg-white/70 px-4 py-3">
+        <button className="sc-btn-primary flex-1 !bg-[#c42b3f] hover:!bg-[#a92335]" onClick={() => send({ type: "stop" })}>
+          <Square className="size-3.5 fill-current" /> Terminer
+        </button>
+        {surface === "sidepanel" && (
+          <button className="sc-btn-ghost" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
+            Overlay
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Transcript({ segments }: { segments: AppState["segments"] }) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    el?.scrollIntoView({ block: "end" });
+  }, [segments, el]);
+  if (segments.length === 0) {
+    return <p className="py-10 text-center text-[12.5px] text-[var(--muted-foreground)]">La transcription s&apos;affichera ici en direct.</p>;
+  }
+  return (
+    <div className="grid gap-2.5">
+      {segments.map((s) => (
+        <div key={s.id} className={cn("max-w-[92%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed", s.source === "user" ? "ml-auto bg-[var(--brand-50)]" : "bg-white shadow-sm")}>
+          <div className="mb-0.5 text-[11px] font-bold text-[var(--muted-foreground)]">{AUDIO_SOURCE_LABELS[s.source]}</div>
+          <span className={cn(!s.final && "text-[var(--muted-foreground)] italic")}>{s.text}</span>
+        </div>
+      ))}
+      <div ref={setEl} />
+    </div>
+  );
+}

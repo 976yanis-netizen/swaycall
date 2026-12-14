@@ -1,0 +1,34 @@
+{
+  "name": "@swaycall/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Extension Chrome SwayCall (MV3) : copilote commercial pendant les rendez-vous Google Meet.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "test": "vitest run",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@swaycall/shared": "workspace:*",
+    "lucide-react": "^1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@swaycall/ui": "workspace:*",
+    "@fontsource-variable/manrope": "^5.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}

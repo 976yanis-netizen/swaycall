@@ -1,0 +1,40 @@
+import type { AppState, OverlayView, StartOptions } from "./state";
+import type { TranscriptionGrant } from "@swaycall/shared";
+
+/** Commandes envoyées par les interfaces au service worker (via port "ui"). */
+export type UiCommand =
+  | { type: "hello"; surface: "overlay" | "sidepanel" | "popup"; tabId?: number }
+  | { type: "ping" }
+  | { type: "pair" }
+  | { type: "signOut" }
+  | { type: "refreshContext" }
+  | { type: "start"; options: StartOptions }
+  | { type: "stop" }
+  | { type: "overlay"; view: OverlayView }
+  | { type: "openSidePanel"; tabId: number }
+  | { type: "useOverlay" }
+  | { type: "feedback"; clientId: string; value: "useful" | "not_useful" }
+  | { type: "openMicPermission" }
+  | { type: "openApp"; path: string };
+
+export type UiEvent = { type: "state"; state: AppState } | { type: "toast"; message: string } | { type: "tab"; tabId: number | null };
+
+/** Messages ponctuels (chrome.runtime.sendMessage). */
+export type RuntimeMessage =
+  // Pont avec l'application web
+  | { type: "bridge/presence" }
+  | { type: "bridge/connect" }
+  | { type: "bridge/authCode"; code: string; state: string }
+  // Document hors écran -> service worker
+  | { type: "offscreen/grant"; source: "user" | "prospect" }
+  | { type: "offscreen/transcript"; source: "user" | "prospect"; itemId: string; text: string; final: boolean; offsetMs: number }
+  | { type: "offscreen/capture"; source: "mic" | "tab"; state: "on" | "denied" | "error" | "off"; detail?: string }
+  | { type: "offscreen/status"; source: "user" | "prospect"; status: import("@swaycall/shared").TranscriptionStatus; detail?: string }
+  | { type: "offscreen/keepalive" }
+  // Service worker -> document hors écran
+  | { type: "offscreen/start"; target: "offscreen"; streamId: string; startedAt: number }
+  | { type: "offscreen/stop"; target: "offscreen" }
+  // Page d'autorisation du micro
+  | { type: "mic/result"; granted: boolean };
+
+export type GrantResponse = { ok: true; grant: TranscriptionGrant } | { ok: false; code: string; message: string };

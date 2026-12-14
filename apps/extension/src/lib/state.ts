@@ -1,0 +1,62 @@
+import type { ExtensionContextPayload, Suggestion, TranscriptionStatus } from "@swaycall/shared";
+
+/** État partagé, diffusé par le service worker à toutes les interfaces (overlay, panneau, popup). */
+export type CaptureState = "off" | "starting" | "on" | "denied" | "error";
+export type CallPhase = "starting" | "live" | "ending" | "ended" | "error";
+export type SurfaceMode = "overlay" | "sidepanel";
+export type OverlayView = "open" | "minimized" | "maximized" | "hidden";
+
+export interface UiSegment {
+  id: string;
+  source: "user" | "prospect";
+  text: string;
+  offsetMs: number;
+  final: boolean;
+}
+
+export interface CallState {
+  id: string;
+  title: string;
+  tabId: number;
+  startedAt: number;
+  phase: CallPhase;
+  transcription: "openai" | "demo";
+  suggestions: "openai" | "demo";
+  capture: { mic: CaptureState; tab: CaptureState };
+  transcriptionStatus: { user: TranscriptionStatus; prospect: TranscriptionStatus };
+  notice: string | null;
+  error: string | null;
+  endedAt?: number;
+}
+
+export interface AppState {
+  auth:
+    | { status: "loading" }
+    | { status: "signed_out"; pairing: boolean; error: string | null }
+    | { status: "signed_in"; firstName: string | null; email: string | null; workspaceName: string; transcription: "openai" | "demo" };
+  context: ExtensionContextPayload | null;
+  call: CallState | null;
+  segments: UiSegment[];
+  suggestions: (Suggestion & { feedback?: "useful" | "not_useful" })[];
+  ui: { mode: SurfaceMode; overlay: OverlayView; sidePanelOpen: boolean };
+  micPermission: "unknown" | "granted" | "denied";
+}
+
+export const initialState: AppState = {
+  auth: { status: "loading" },
+  context: null,
+  call: null,
+  segments: [],
+  suggestions: [],
+  ui: { mode: "overlay", overlay: "minimized", sidePanelOpen: false },
+  micPermission: "unknown",
+};
+
+export interface StartOptions {
+  tabId: number;
+  mode: "live" | "demo";
+  preparationId: string | null;
+  copilotProfileId: string | null;
+  offerId: string | null;
+  consentAcknowledged: true;
+}

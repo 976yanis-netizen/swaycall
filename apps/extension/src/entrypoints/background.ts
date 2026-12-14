@@ -1,0 +1,577 @@
+import {
+  CONSENT_NOTICE_VERSION,
+  DEMO_SCRIPT,
+  DemoSuggestionEngine,
+  type ExtensionContextPayload,
+  type ExtensionMe,
+  type StartCallResponse,
+  type Suggestion,
+  type TranscriptionGrant,
+  type TranscriptSegment,
+} from "@swaycall/shared";
+import { api, ApiError, exchangeCode } from "@/lib/api";
+import { APP_URL, EXTENSION_VERSION, UPLOAD_BATCH, UPLOAD_INTERVAL_MS } from "@/lib/config";
+import type { GrantResponse, RuntimeMessage, UiCommand, UiEvent } from "@/lib/messages";
+import { challengeFor, randomString } from "@/lib/pkce";
+import { platformFor } from "@/lib/platforms";
+import { clearTokens, readRefresh } from "@/lib/secure-store";
+import { initialState, type AppState, type CallState, type StartOptions, type UiSegment } from "@/lib/state";
+
+/**
+ * Service worker : source de vérité de la session.
+ * - Les interfaces (overlay Meet, panneau latéral, popup) ne font qu'afficher l'état diffusé ici :
+ *   passer de l'une à l'autre ne relance jamais l'appel.
+ * - La capture audio et la transcription vivent dans le document hors écran (offscreen),
+ *   qui survit à la fermeture du popup.
+ * - Un instantané de l'appel est gardé dans chrome.storage.session pour survivre à un
+ *   redémarrage du service worker.
+ */
+export default defineBackground(() => {
+  let state: AppState = structuredClone(initialState);
+  const ports = new Set<chrome.runtime.Port>();
+  const demoEngine = { current: new DemoSuggestionEngine() };
+  const pendingSegments: { clientId: string; source: "user" | "prospect"; text: string; offsetMs: number }[] = [];
+  const pendingSuggestions: Suggestion[] = [];
+  let uploadTimer: ReturnType<typeof setInterval> | null = null;
+  let demoTimers: ReturnType<typeof setTimeout>[] = [];
+  let openaiSuggestBusy = false;
+
+  // ---------------------------------------------------------------------------------------
+  // Diffusion de l'état
+  // ---------------------------------------------------------------------------------------
+  let persistTimer: ReturnType<typeof setTimeout> | null = null;
+  function setState(patch: Partial<AppState> | ((s: AppState) => AppState)) {
+    state = typeof patch === "function" ? patch(state) : { ...state, ...patch };
+    const msg: UiEvent = { type: "state", state };
+    for (const port of ports) {
+      try {
+        port.postMessage(msg);
+      } catch {
+        ports.delete(port);
+      }
+    }
+    persistTimer ??= setTimeout(() => {
+      persistTimer = null;
+      void chrome.storage.session.set({
+        snapshot: { call: state.call, segments: state.segments.slice(-80), suggestions: state.suggestions.slice(-30), ui: state.ui },
+      });
+    }, 500);
+  }
+  const patchCall = (patch: Partial<CallState>) => setState((s) => (s.call ? { ...s, call: { ...s.call, ...patch } } : s));
+  function toast(message: string) {
+    for (const port of ports) port.postMessage({ type: "toast", message } satisfies UiEvent);
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Authentification et contexte
+  // ---------------------------------------------------------------------------------------
+  async function loadAccount() {
+    try {
+      if (!(await readRefresh())) {
+        setState({ auth: { status: "signed_out", pairing: false, error: null }, context: null });
+        return;
+      }
+      const me = await api<ExtensionMe>("/api/extension/me");
+      setState({
+        auth: {
+          status: "signed_in",
+          firstName: me.user.firstName,
+          email: me.user.email,
+          workspaceName: me.workspace.name,
+          transcription: me.features.transcription,
+        },
+      });
+      await loadContext();
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 401 || e.code === "signed_out")) {
+        setState({ auth: { status: "signed_out", pairing: false, error: null }, context: null });
+      } else if (state.auth.status === "loading") {
+        // Réseau indisponible : on garde la session, on réessaiera.
+        setState({ auth: { status: "signed_out", pairing: false, error: e instanceof Error ? e.message : "Erreur réseau." } });
+      }
+    }
+  }
+
+  async function loadContext() {
+    try {
+      setState({ context: await api<ExtensionContextPayload>("/api/extension/context") });
+    } catch {
+      /* contexte facultatif */
+    }
+  }
+
+  async function startPairing() {
+    const verifier = randomString(48);
+    const pairState = randomString(16);
+    await chrome.storage.session.set({ pairing: { verifier, state: pairState, at: Date.now() } });
+    const challenge = await challengeFor(verifier);
+    const url = new URL(`${APP_URL}/extension/connecter`);
+    url.searchParams.set("challenge", challenge);
+    url.searchParams.set("state", pairState);
+    url.searchParams.set("ext", chrome.runtime.id);
+    setState({ auth: { status: "signed_out", pairing: true, error: null } });
+    await chrome.tabs.create({ url: url.toString() });
+  }
+
+  async function completePairing(code: string, receivedState: string): Promise<{ ok: boolean; message?: string }> {
+    const { pairing } = (await chrome.storage.session.get("pairing")) as { pairing?: { verifier: string; state: string; at: number } };
+    if (!pairing || pairing.state !== receivedState || Date.now() - pairing.at > 10 * 60_000) {
+      return { ok: false, message: "Cette demande d'association a expiré. Relance la connexion depuis l'extension." };
+    }
+    try {
+      await exchangeCode(code, pairing.verifier);
+      await chrome.storage.session.remove("pairing");
+      await loadAccount();
+      return { ok: true };
+    } catch (e) {
+      setState({ auth: { status: "signed_out", pairing: false, error: "L'association a échoué." } });
+      return { ok: false, message: e instanceof Error ? e.message : "L'association a échoué." };
+    }
+  }
+
+  async function signOut() {
+    if (state.call && state.call.phase === "live") await stopCall("interrupted");
+    try {
+      await api("/api/extension/revoke", { method: "POST", body: {} });
+    } catch {
+      /* révocation côté serveur au mieux */
+    }
+    await clearTokens();
+    setState({ auth: { status: "signed_out", pairing: false, error: null }, context: null });
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Document hors écran (capture audio + transcription)
+  // ---------------------------------------------------------------------------------------
+  const OFFSCREEN_URL = chrome.runtime.getURL("/offscreen.html");
+  async function ensureOffscreen() {
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+      documentUrls: [OFFSCREEN_URL],
+    });
+    if (contexts.length > 0) return;
+    await chrome.offscreen.createDocument({
+      url: OFFSCREEN_URL,
+      reasons: [chrome.offscreen.Reason.USER_MEDIA, chrome.offscreen.Reason.AUDIO_PLAYBACK],
+      justification: "Capter le micro et l'audio de l'onglet de réunion, et continuer à faire entendre l'appel.",
+    });
+  }
+  async function closeOffscreen() {
+    try {
+      await chrome.offscreen.closeDocument();
+    } catch {
+      /* déjà fermé */
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Démarrage et fin d'appel
+  // ---------------------------------------------------------------------------------------
+  async function startCall(options: StartOptions) {
+    if (state.call && (state.call.phase === "live" || state.call.phase === "starting")) {
+      toast("Un appel est déjà en cours.");
+      return;
+    }
+    if (state.auth.status !== "signed_in") {
+      toast("Connecte d'abord l'extension à ton compte SwayCall.");
+      return;
+    }
+    if (options.consentAcknowledged !== true) return;
+    const tab = await chrome.tabs.get(options.tabId).catch(() => null);
+    const platform = platformFor(tab?.url);
+    if (!tab || !platform?.supported || !platform.isInMeeting(tab.url ?? "")) {
+      toast("Ouvre une réunion Google Meet pour démarrer le copilote.");
+      return;
+    }
+
+    // En mode réel, on obtient l'accès à l'audio de l'onglet AVANT de créer l'appel :
+    // si Chrome le refuse, rien n'est enregistré.
+    const wantsLive = options.mode === "live" && state.auth.transcription === "openai";
+    let streamId: string | null = null;
+    if (wantsLive) {
+      try {
+        streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: options.tabId });
+      } catch (e) {
+        const msg = String(e instanceof Error ? e.message : e);
+        toast(
+          /invoked|activeTab|permission/i.test(msg)
+            ? "Chrome demande un clic sur l'icône SwayCall (ou Alt+Maj+S) pour autoriser la capture de cet onglet. Démarre depuis là."
+            : "Impossible d'accéder à l'audio de l'onglet. Vérifie qu'aucune autre capture n'est en cours.",
+        );
+        return;
+      }
+    }
+
+    demoEngine.current = new DemoSuggestionEngine();
+    setState((s) => ({ ...s, ui: { ...s.ui, overlay: s.ui.overlay === "hidden" || s.ui.overlay === "minimized" ? "open" : s.ui.overlay } }));
+    const prep = state.context?.preparations.find((p) => p.id === options.preparationId);
+    setState({
+      segments: [],
+      suggestions: [],
+      call: {
+        id: "",
+        title: prep?.title ?? "Nouvel appel",
+        tabId: options.tabId,
+        startedAt: Date.now(),
+        phase: "starting",
+        transcription: wantsLive ? "openai" : "demo",
+        suggestions: "demo",
+        capture: { mic: "off", tab: "off" },
+        transcriptionStatus: { user: "idle", prospect: "idle" },
+        notice: null,
+        error: null,
+      },
+    });
+
+    let created: StartCallResponse;
+    try {
+      created = await api<StartCallResponse>("/api/extension/calls", {
+        body: {
+          platform: "google_meet",
+          mode: wantsLive ? "live" : "demo",
+          preparationId: options.preparationId,
+          copilotProfileId: options.copilotProfileId,
+          offerId: options.offerId,
+          consentAcknowledged: true,
+          consentNoticeVersion: CONSENT_NOTICE_VERSION,
+        },
+      });
+    } catch (e) {
+      patchCall({ phase: "error", error: e instanceof Error ? e.message : "Impossible de démarrer l'appel." });
+      return;
+    }
+
+    const startedAt = Date.now();
+    patchCall({
+      id: created.callId,
+      phase: "live",
+      startedAt,
+      transcription: created.transcription,
+      suggestions: created.suggestions,
+      notice:
+        created.transcription === "demo"
+          ? "Mode démonstration : aucune écoute réelle. La conversation et les suggestions sont simulées."
+          : null,
+    });
+    startUploader();
+
+    if (created.transcription === "openai" && streamId) {
+      patchCall({ capture: { mic: "starting", tab: "starting" }, transcriptionStatus: { user: "connecting", prospect: "connecting" } });
+      try {
+        await ensureOffscreen();
+        await chrome.runtime.sendMessage({ type: "offscreen/start", target: "offscreen", streamId, startedAt } satisfies RuntimeMessage);
+      } catch {
+        patchCall({ error: "La capture audio n'a pas pu démarrer.", capture: { mic: "error", tab: "error" } });
+      }
+    } else {
+      runDemoScript(startedAt);
+    }
+  }
+
+  function runDemoScript(startedAt: number) {
+    let at = 0;
+    DEMO_SCRIPT.forEach((line, i) => {
+      at += line.delayMs;
+      const words = line.text.split(" ");
+      const id = `demo-${i}`;
+      // Un résultat partiel puis le résultat final, comme une vraie transcription.
+      demoTimers.push(
+        setTimeout(() => onTranscript({ source: line.source, itemId: id, text: words.slice(0, Math.ceil(words.length / 2)).join(" "), final: false, offsetMs: Date.now() - startedAt }), at),
+        setTimeout(() => onTranscript({ source: line.source, itemId: id, text: line.text, final: true, offsetMs: Date.now() - startedAt }), at + 1100),
+      );
+    });
+  }
+
+  async function stopCall(status: "completed" | "interrupted" | "failed" = "completed") {
+    const call = state.call;
+    if (!call || (call.phase !== "live" && call.phase !== "starting")) return;
+    patchCall({ phase: "ending" });
+    demoTimers.forEach(clearTimeout);
+    demoTimers = [];
+    try {
+      await chrome.runtime.sendMessage({ type: "offscreen/stop", target: "offscreen" } satisfies RuntimeMessage);
+    } catch {
+      /* pas de document hors écran (mode démo) */
+    }
+    await closeOffscreen();
+    await flushUploads(true);
+    stopUploader();
+    if (call.id) {
+      try {
+        await api(`/api/extension/calls/${call.id}/end`, {
+          body: { status, durationSeconds: Math.max(0, Math.round((Date.now() - call.startedAt) / 1000)) },
+        });
+      } catch {
+        /* le serveur clôture les appels orphelins automatiquement */
+      }
+    }
+    patchCall({
+      phase: "ended",
+      endedAt: Date.now(),
+      capture: { mic: "off", tab: "off" },
+      transcriptionStatus: { user: "stopped", prospect: "stopped" },
+    });
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Transcription -> suggestions -> sauvegarde
+  // ---------------------------------------------------------------------------------------
+  function onTranscript(t: { source: "user" | "prospect"; itemId: string; text: string; final: boolean; offsetMs: number }) {
+    const call = state.call;
+    if (!call || call.phase !== "live") return;
+    const text = t.text.trim();
+    if (!text) return;
+    const seg: UiSegment = { id: `${t.source}:${t.itemId}`, source: t.source, text, offsetMs: t.offsetMs, final: t.final };
+    setState((s) => {
+      const idx = s.segments.findIndex((x) => x.id === seg.id);
+      const segments = idx >= 0 ? s.segments.map((x, i) => (i === idx ? { ...seg, offsetMs: x.offsetMs } : x)) : [...s.segments, seg];
+      return { ...s, segments: segments.slice(-300) };
+    });
+    if (!t.final) return;
+    pendingSegments.push({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs });
+    void runSuggestions({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs, final: true });
+  }
+
+  async function runSuggestions(latest: TranscriptSegment) {
+    const call = state.call;
+    if (!call) return;
+    const recent: TranscriptSegment[] = state.segments
+      .filter((s) => s.final)
+      .slice(-12)
+      .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
+    let produced: Suggestion[] = [];
+    if (call.suggestions === "openai") {
+      if (latest.source !== "prospect" || openaiSuggestBusy) return;
+      openaiSuggestBusy = true;
+      try {
+        const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
+          body: { recent: recent.map(({ source, text, offsetMs }) => ({ source, text, offsetMs })), previousTitles: state.suggestions.slice(-10).map((s) => s.title) },
+        });
+        produced = r.suggestions;
+      } catch {
+        produced = [];
+      } finally {
+        openaiSuggestBusy = false;
+      }
+      // Repli sur le moteur de démonstration si le moteur expérimental ne répond rien.
+      if (produced.length === 0) produced = await demoEngine.current.suggest(contextFor(recent), latest);
+    } else {
+      produced = await demoEngine.current.suggest(contextFor(recent), latest);
+    }
+    if (produced.length === 0 || state.call?.phase !== "live") return;
+    pendingSuggestions.push(...produced);
+    setState((s) => ({ ...s, suggestions: [...s.suggestions, ...produced].slice(-40) }));
+  }
+
+  function contextFor(recent: TranscriptSegment[]) {
+    return {
+      recentSegments: recent,
+      previous: state.suggestions.slice(-10).map((s) => ({ kind: s.kind, title: s.title })),
+    };
+  }
+
+  function startUploader() {
+    stopUploader();
+    uploadTimer = setInterval(() => void flushUploads(false), UPLOAD_INTERVAL_MS);
+  }
+  function stopUploader() {
+    if (uploadTimer) clearInterval(uploadTimer);
+    uploadTimer = null;
+  }
+  let flushing = false;
+  async function flushUploads(force: boolean) {
+    const callId = state.call?.id;
+    if (!callId || (flushing && !force)) return;
+    flushing = true;
+    try {
+      while (pendingSegments.length > 0) {
+        const batch = pendingSegments.slice(0, UPLOAD_BATCH);
+        await api(`/api/extension/calls/${callId}/segments`, { body: { segments: batch } });
+        pendingSegments.splice(0, batch.length);
+      }
+      while (pendingSuggestions.length > 0) {
+        const batch = pendingSuggestions.slice(0, UPLOAD_BATCH);
+        await api(`/api/extension/calls/${callId}/suggestions`, {
+          body: { suggestions: batch.map(({ clientId, kind, title, body, triggerText, offsetMs, engine }) => ({ clientId, kind, title, body, triggerText, offsetMs, engine })) },
+        });
+        pendingSuggestions.splice(0, batch.length);
+      }
+    } catch {
+      // Les envois sont idempotents (identifiants client) : on réessaiera au prochain cycle.
+    } finally {
+      flushing = false;
+    }
+  }
+
+  async function requestGrant(source: "user" | "prospect"): Promise<GrantResponse> {
+    const call = state.call;
+    if (!call?.id || call.phase !== "live") return { ok: false, code: "no_call", message: "Aucun appel en cours." };
+    try {
+      const grant = await api<TranscriptionGrant>(`/api/extension/calls/${call.id}/transcription-token`, { body: { source } });
+      return { ok: true, grant };
+    } catch (e) {
+      const err = e instanceof ApiError ? e : new ApiError(0, "error", "Erreur inconnue.");
+      if (err.code === "session_limit" || err.code === "daily_limit") patchCall({ notice: err.message });
+      return { ok: false, code: err.code, message: err.message };
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Panneau latéral et overlay
+  // ---------------------------------------------------------------------------------------
+  async function openSidePanel(tabId: number) {
+    try {
+      await chrome.sidePanel.setOptions({ tabId, path: "sidepanel.html", enabled: true });
+      await chrome.sidePanel.open({ tabId });
+      setState((s) => ({ ...s, ui: { ...s.ui, mode: "sidepanel" } }));
+    } catch {
+      toast("Ouvre le panneau latéral depuis l'icône SwayCall de la barre d'outils.");
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Connexions des interfaces
+  // ---------------------------------------------------------------------------------------
+  chrome.runtime.onConnect.addListener((port) => {
+    if (port.name !== "ui" || port.sender?.id !== chrome.runtime.id) return;
+    ports.add(port);
+    let surface: string | null = null;
+    // Onglet de l'interface (overlay Meet) : les commandes avec tabId < 0 visent cet onglet.
+    const senderTabId = port.sender?.tab?.id ?? null;
+    port.postMessage({ type: "tab", tabId: senderTabId } satisfies UiEvent);
+    port.postMessage({ type: "state", state } satisfies UiEvent);
+    port.onDisconnect.addListener(() => {
+      ports.delete(port);
+      if (surface === "sidepanel") setState((s) => ({ ...s, ui: { ...s.ui, sidePanelOpen: false, mode: "overlay" } }));
+    });
+    port.onMessage.addListener((cmd: UiCommand) => {
+      switch (cmd.type) {
+        case "hello":
+          surface = cmd.surface;
+          if (cmd.surface === "sidepanel") setState((s) => ({ ...s, ui: { ...s.ui, sidePanelOpen: true, mode: "sidepanel" } }));
+          if (state.auth.status === "signed_in" && cmd.surface !== "overlay") void loadContext();
+          break;
+        case "ping":
+          break;
+        case "pair":
+          void startPairing();
+          break;
+        case "signOut":
+          void signOut();
+          break;
+        case "refreshContext":
+          void loadContext();
+          break;
+        case "start":
+          void startCall(cmd.options.tabId < 0 && senderTabId != null ? { ...cmd.options, tabId: senderTabId } : cmd.options);
+          break;
+        case "stop":
+          void stopCall("completed");
+          break;
+        case "overlay":
+          setState((s) => ({ ...s, ui: { ...s.ui, overlay: cmd.view } }));
+          break;
+        case "openSidePanel":
+          void openSidePanel(cmd.tabId < 0 && senderTabId != null ? senderTabId : cmd.tabId);
+          break;
+        case "useOverlay":
+          setState((s) => ({ ...s, ui: { ...s.ui, mode: "overlay", overlay: "open" } }));
+          break;
+        case "feedback": {
+          setState((s) => ({ ...s, suggestions: s.suggestions.map((x) => (x.clientId === cmd.clientId ? { ...x, feedback: cmd.value } : x)) }));
+          const callId = state.call?.id;
+          if (callId) {
+            // La suggestion doit d'abord être enregistrée (envoi groupé), puis on note le retour.
+            void flushUploads(true)
+              .then(() => api(`/api/extension/calls/${callId}/suggestions`, { method: "PATCH", body: { clientId: cmd.clientId, feedback: cmd.value } }))
+              .catch(() => undefined);
+          }
+          break;
+        }
+        case "openMicPermission":
+          void chrome.tabs.create({ url: chrome.runtime.getURL("/permission.html") });
+          break;
+        case "openApp":
+          if (cmd.path.startsWith("/")) void chrome.tabs.create({ url: `${APP_URL}${cmd.path}` });
+          break;
+      }
+    });
+  });
+
+  chrome.runtime.onMessage.addListener((msg: RuntimeMessage, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id) return false;
+    switch (msg.type) {
+      case "bridge/presence":
+        sendResponse({ version: EXTENSION_VERSION, connected: state.auth.status === "signed_in" });
+        return false;
+      case "bridge/connect":
+        void startPairing();
+        sendResponse({ ok: true });
+        return false;
+      case "bridge/authCode":
+        void completePairing(msg.code, msg.state).then(sendResponse);
+        return true;
+      case "offscreen/grant":
+        void requestGrant(msg.source).then(sendResponse);
+        return true;
+      case "offscreen/transcript":
+        onTranscript(msg);
+        return false;
+      case "offscreen/capture": {
+        const call = state.call;
+        if (call) {
+          patchCall({ capture: { ...call.capture, [msg.source]: msg.state } });
+          if (msg.source === "mic" && msg.state === "denied") {
+            setState({ micPermission: "denied" });
+            patchCall({ notice: "Micro non autorisé : seule la voix du prospect est transcrite. Autorise le micro pour transcrire ta voix." });
+          }
+          if (msg.source === "mic" && msg.state === "on") setState({ micPermission: "granted" });
+          if (msg.source === "tab" && msg.state === "error") patchCall({ error: msg.detail ?? "La capture de l'onglet s'est arrêtée." });
+        }
+        return false;
+      }
+      case "offscreen/status": {
+        const call = state.call;
+        if (call) patchCall({ transcriptionStatus: { ...call.transcriptionStatus, [msg.source]: msg.status } });
+        return false;
+      }
+      case "offscreen/keepalive":
+        return false;
+      case "mic/result":
+        setState({ micPermission: msg.granted ? "granted" : "denied" });
+        return false;
+      default:
+        return false;
+    }
+  });
+
+  // Fermeture ou navigation de l'onglet de réunion : on termine proprement l'appel.
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    if (state.call?.tabId === tabId && state.call.phase === "live") void stopCall("interrupted");
+  });
+  chrome.tabs.onUpdated.addListener((tabId, info) => {
+    if (state.call?.tabId !== tabId || state.call.phase !== "live" || !info.url) return;
+    if (!platformFor(info.url)?.isInMeeting(info.url)) void stopCall("interrupted");
+  });
+
+  // Raccourci clavier : il « invoque » l'extension sur l'onglet, ce qui autorise la capture.
+  chrome.commands.onCommand.addListener(async (command, tab) => {
+    if (command !== "start-copilot" || !tab?.id) return;
+    if (platformFor(tab.url)?.isInMeeting(tab.url ?? "")) setState((s) => ({ ...s, ui: { ...s.ui, overlay: "open", mode: "overlay" } }));
+  });
+
+  // Le panneau latéral n'est proposé que sur Google Meet.
+  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => undefined);
+
+  // Restauration après redémarrage du service worker.
+  void (async () => {
+    const { snapshot } = (await chrome.storage.session.get("snapshot")) as {
+      snapshot?: Pick<AppState, "call" | "segments" | "suggestions" | "ui">;
+    };
+    if (snapshot) {
+      state = { ...state, ...snapshot };
+      if (state.call?.phase === "live") startUploader();
+    }
+    await loadAccount();
+  })();
+});
