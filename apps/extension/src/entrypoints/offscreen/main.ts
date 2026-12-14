@@ -21,6 +21,7 @@ let playback: AudioContext | null = null;
 const pipelines: Pipeline[] = [];
 let keepalive: ReturnType<typeof setInterval> | null = null;
 let startedAt = 0;
+let paused = false;
 
 async function buildPipeline(stream: MediaStream, source: AudioSource): Promise<Pipeline> {
   // L'AudioContext à 24 kHz rééchantillonne lui-même le flux d'entrée.
@@ -41,7 +42,10 @@ async function buildPipeline(stream: MediaStream, source: AudioSource): Promise<
     },
     onStatus: (status, detail) => void send({ type: "offscreen/status", source, status, detail }),
   });
-  node.port.onmessage = (e: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => transcriber.pushAudio(e.data.pcm, e.data.rms);
+  // En pause, l'audio n'est plus envoyé : rien n'est transcrit ni facturé.
+  node.port.onmessage = (e: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => {
+    if (!paused) transcriber.pushAudio(e.data.pcm, e.data.rms);
+  };
   void transcriber.open();
   return { stream, ctx, node, transcriber };
 }
@@ -69,12 +73,20 @@ async function start(streamId: string, at: number) {
   }
 
   // 2) Micro (toi). Une permission accordée une fois via la page dédiée de l'extension est requise.
+  await startMic();
+  navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
+}
+
+let micDeviceId: string | null = null;
+async function startMic() {
   try {
     const mic = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
       video: false,
     });
-    mic.getAudioTracks()[0]?.addEventListener("ended", () => void send({ type: "offscreen/capture", source: "mic", state: "error", detail: "Le micro a été déconnecté." }));
+    const track = mic.getAudioTracks()[0];
+    micDeviceId = track?.getSettings().deviceId ?? null;
+    track?.addEventListener("ended", () => void restartMic("Le micro a été déconnecté."));
     pipelines.push(await buildPipeline(mic, "user"));
     void send({ type: "offscreen/capture", source: "mic", state: "on" });
   } catch (e) {
@@ -83,7 +95,30 @@ async function start(streamId: string, at: number) {
   }
 }
 
+/** Changement de périphérique (casque branché, micro débranché…) : on reprend le micro par défaut. */
+async function onDeviceChange() {
+  const mic = pipelines.find((p) => p.transcriber.source === "user");
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const stillThere = devices.some((d) => d.kind === "audioinput" && d.deviceId === micDeviceId);
+  const track = mic?.stream.getAudioTracks()[0];
+  if (!mic || !stillThere || track?.readyState === "ended") await restartMic();
+}
+
+async function restartMic(reason?: string) {
+  const idx = pipelines.findIndex((p) => p.transcriber.source === "user");
+  if (idx >= 0) {
+    const [p] = pipelines.splice(idx, 1);
+    p!.transcriber.close();
+    p!.stream.getTracks().forEach((t) => t.stop());
+    await p!.ctx.close().catch(() => undefined);
+  }
+  if (!keepalive) return; // capture arrêtée entre-temps
+  if (reason) void send({ type: "offscreen/capture", source: "mic", state: "starting", detail: reason });
+  await startMic();
+}
+
 async function stop() {
+  navigator.mediaDevices.removeEventListener("devicechange", onDeviceChange);
   if (keepalive) clearInterval(keepalive);
   keepalive = null;
   for (const p of pipelines.splice(0)) {
@@ -101,6 +136,11 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage & { target?: string },
   if (msg.type === "offscreen/start") {
     void start(msg.streamId, msg.startedAt).then(() => sendResponse({ ok: true }));
     return true;
+  }
+  if (msg.type === "offscreen/pause") {
+    paused = msg.paused;
+    sendResponse({ ok: true });
+    return false;
   }
   if (msg.type === "offscreen/stop") {
     void stop().then(() => sendResponse({ ok: true }));

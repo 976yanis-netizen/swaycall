@@ -26,6 +26,10 @@ export interface CallState {
   transcriptionStatus: { user: TranscriptionStatus; prospect: TranscriptionStatus };
   notice: string | null;
   error: string | null;
+  /** Assistance suspendue : rien n'est transcrit ni suggéré, la capture reste prête. */
+  paused: boolean;
+  copilotName: string | null;
+  offerName: string | null;
   endedAt?: number;
 }
 
@@ -58,5 +62,6 @@ export interface StartOptions {
   preparationId: string | null;
   copilotProfileId: string | null;
   offerId: string | null;
+  prospectName: string | null;
   consentAcknowledged: true;
 }

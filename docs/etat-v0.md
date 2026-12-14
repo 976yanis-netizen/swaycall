@@ -1,0 +1,105 @@
+# État de la V0
+
+Mis à jour le 14 décembre 2026.
+
+## Fonctionnalités livrées
+
+**Accès et compte**
+- Inscription sur invitation (e-mail prouvant la possession de l'adresse, puis choix du mot de passe), connexion e-mail/mot de passe, connexion Google (configuration requise), mot de passe oublié, déconnexion, redirection vers la page demandée après connexion.
+- Bêta privée appliquée côté serveur (hook Supabase), pour Google comme pour l'e-mail. Script `pnpm invite` pour gérer la liste.
+- Onboarding en 6 étapes (toi, activité, domaine, offre, objectif, extension) : progression visible, retour arrière sans perte, étapes facultatives passables, reprise là où on s'était arrêté.
+
+**Espace client**
+- Sidebar rétractable (logo, sections, état actif, badge bêta, statut de l'extension, compteur de notifications, accès au compte).
+- Accueil centré sur le copilote : salutation, orbe, actions rapides, statut de configuration et d'extension, derniers appels, checklist de prise en main masquable, état vide.
+- Mes appels : liste, recherche, filtres, détail (infos, transcription, suggestions affichées), renommage, suppression. Les analyses futures sont signalées comme telles.
+- Préparation d'appel : création, modification, suppression, tous les champs facultatifs ; récupérée par l'extension.
+- Mon copilote : profils multiples (modèles closing, découverte, négociation, démo, personnalisé), création, modification, duplication, suppression, profil par défaut, ton, comportements, instructions, méthodologie libre, offres et connaissances associées. Onglet « Mon activité » (personnalisation niveau 2).
+- Mes offres : création, modification, duplication, suppression, objections et réponses.
+- Base de connaissances : texte, notes, scripts, objections, présentations, études de cas, témoignages, fichiers (PDF, texte, Word…, 20 Mo, stockage privé), liens ; recherche, catégories, renommage, association à une offre et à des copilotes, statut « Enregistrée, pas encore analysée ».
+- Notifications en base (bienvenue, extension connectée, appel terminé, document importé…), lecture et « tout marquer comme lu ».
+- Paramètres : profil, entreprise, e-mail et mot de passe, copilote par défaut, préférences de notifications, durée de conservation des transcriptions, sessions de l'extension (révocation), déconnexion, suppression du compte.
+- Aide et feedback (enregistré en base).
+- Performances et Coaching : pages « Bientôt disponible » avec aperçus explicitement marqués comme illustratifs.
+
+**Extension Chrome**
+- Association au compte sans mot de passe (code temporaire + PKCE), renouvellement automatique, déconnexion, révocation.
+- Popup, overlay Meet (déplacer, réduire, agrandir, masquer, rouvrir), panneau latéral natif ; même session partout.
+- Sélection de la préparation, du copilote, de l'offre, saisie rapide du prospect.
+- Écran de consentement avant toute capture réelle (case obligatoire, mention « pas une garantie de conformité »).
+- Capture micro + onglet séparées, son de la réunion conservé, indicateurs de capture, pause/reprise, arrêt, fermeture d'onglet, refus du micro, changement de périphérique.
+- Transcription OpenAI en temps réel (partiels et finaux, par source, reconnexion, limites) ; segments sauvegardés et visibles dans l'app.
+- Mode démonstration clairement identifié ; six types de cartes de suggestions ; retour utile / pas utile enregistré.
+
+## Fonctionnalités expérimentales
+
+- **Moteur de suggestions OpenAI** (`SUGGESTIONS_ENGINE=openai`), désactivé par défaut, signalé « expérimental » dans l'extension.
+- **Transcription réelle** : codée selon la documentation OpenAI Realtime, mais pas encore validée sur un vrai appel (voir tests restants).
+
+## Limites connues
+
+- La transcription utilise une connexion WebSocket authentifiée par clé éphémère (sous-protocole `openai-insecure-api-key`), méthode navigateur prévue par OpenAI mais à confirmer lors du premier test réel. Repli possible : WebRTC, même clé éphémère.
+- Démarrage d'une écoute réelle depuis l'overlay : Chrome exige un clic sur l'icône de l'extension (ou Alt+Maj+S) avant de pouvoir capter l'onglet. L'interface le dit clairement si besoin.
+- Le micro doit être autorisé une fois sur une page dédiée de l'extension.
+- Un seul interlocuteur « Prospect » : plusieurs participants distants ne sont pas distingués.
+- Le moteur de démo repose sur des mots-clés ; il ne comprend pas la conversation.
+- L'analyse de site internet et l'analyse des documents ne sont pas encore développées (statut affiché « pas encore analysée »).
+- Si le service worker de Chrome redémarre pendant une démonstration, la suite du scénario simulé peut s'interrompre (l'appel reste enregistré). Sans effet sur l'écoute réelle.
+- Le logo est une approximation en attendant le SVG officiel.
+- Fuseau horaire d'affichage fixé à Europe/Paris.
+- Le service d'e-mails intégré de Supabase hébergé est très limité : un SMTP est nécessaire pour la bêta.
+
+## Validation des 20 scénarios
+
+Légende : **Testé** = exécuté automatiquement dans un vrai Chrome (headless) contre Supabase local ; **Partiel** = une partie testée ; **À tester** = nécessite un service externe ou ton matériel.
+
+| # | Scénario | Statut |
+| --- | --- | --- |
+| 1 | Un utilisateur invité peut créer un compte | Testé (invitation, e-mail, mot de passe) ; refus d'une adresse non invitée testé |
+| 2 | Connexion Google ou e-mail | E-mail testé ; Google **à tester** (identifiants OAuth requis) |
+| 3 | Terminer ou reprendre l'onboarding | Testé (retour arrière sans perte inclus) |
+| 4 | Accès à l'espace personnel | Testé (19 pages, aucune erreur console) |
+| 5 | Créer et modifier plusieurs offres | Testé via l'interface (voir ci-dessous) |
+| 6 | Plusieurs profils de copilote | Testé via l'interface |
+| 7 | Enrichir la base de connaissances | Testé via l'interface |
+| 8 | Importer et retrouver un document privé | Testé : dépôt, lecture par le propriétaire, refus pour un autre compte et en accès public |
+| 9 | Préparer un rendez-vous | Testé via l'interface |
+| 10 | Installer et associer l'extension | Testé (chargement non empaqueté, association complète) |
+| 11 | Ouvrir le copilote pendant un appel Meet | Partiel : testé sur une page Meet simulée ; **à tester** sur une vraie réunion |
+| 12 | Basculer overlay / panneau latéral sans perdre la session | Partiel : même session vérifiée dans les deux interfaces ; ouverture du panneau par Chrome **à tester** à la main |
+| 13 | Démarrer / arrêter une capture autorisée | Partiel : démarrage, pause, arrêt testés en mode démo ; capture micro + onglet **à tester** |
+| 14 | Transcription en temps réel | **À tester** avec ta clé OpenAI (non joignable depuis mon environnement) |
+| 15 | Suggestions simulées | Testé |
+| 16 | Terminer le rendez-vous | Testé |
+| 17 | Retrouver l'appel et sa transcription | Testé |
+| 18 | Données conservées après reconnexion | Testé (nouvelle session, appel retrouvé) |
+| 19 | Un autre utilisateur ne peut pas accéder aux données | Testé (`pnpm test:rls` : 25 contrôles) |
+| 20 | Futur clairement distingué du disponible | Vérifié visuellement (Performances, Coaching, analyses d'appel, statut des connaissances) |
+
+## Tests manuels restants (ton côté)
+
+1. **Google OAuth** : connexion avec une adresse invitée, puis avec une adresse non invitée (message de refus).
+2. **Vraie réunion Meet** avec un participant prévenu et d'accord :
+   - démarrer l'écoute depuis l'icône SwayCall, autoriser le micro à la première utilisation ;
+   - vérifier que tu entends toujours ton interlocuteur ;
+   - vérifier la transcription des deux voix (« Toi » / « Prospect »), les partiels puis les finaux ;
+   - fermer le popup, basculer overlay ↔ panneau latéral : la transcription continue ;
+   - couper le Wi-Fi quelques secondes : reconnexion ;
+   - débrancher / changer de casque ;
+   - terminer, puis retrouver l'appel et la transcription dans l'app.
+3. **Refus du micro** : refuser l'autorisation, vérifier que le prospect reste transcrit et que le message s'affiche.
+4. **Limites** : baisser `TRANSCRIPTION_MAX_SESSION_MINUTES` à 1 et vérifier l'arrêt propre.
+5. **Moteur expérimental** : `SUGGESTIONS_ENGINE=openai`, vérifier la pertinence et le repli en cas d'erreur.
+6. **Supabase hébergé** : migrations poussées, hook activé, e-mails reçus via SMTP.
+
+## Prochaines étapes techniques
+
+1. Valider la transcription réelle sur Meet et ajuster (latence, VAD, qualité en français).
+2. Configurer Google OAuth et un SMTP, puis pousser les migrations sur le projet hébergé.
+3. Logo SVG officiel et icônes de l'extension.
+4. Extraction du contenu des documents et liens, puis embeddings (pgvector) et recherche pour alimenter les suggestions (RAG simple).
+5. Faire évoluer le moteur de suggestions : contexte complet (offre, préparation, connaissances), résumé glissant de la conversation, évaluation sur des transcriptions de test.
+6. Compte rendu automatique après l'appel (`calls.analysis`), puis premiers indicateurs de Performances.
+7. Processus de consentement définitif (information des participants, mentions, durée de conservation validée) avant toute ouverture à de vrais clients.
+8. Publication de l'extension sur le Chrome Web Store (identifiant fixe dans `EXTENSION_ALLOWED_IDS`), puis Teams et Zoom via `lib/platforms.ts`.
+9. Déploiement Vercel sur `app.swaycall.fr`, monitoring des erreurs.

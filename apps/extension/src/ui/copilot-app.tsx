@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AUDIO_SOURCE_LABELS, type TranscriptionStatus } from "@swaycall/shared";
-import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, Link2, LogOut, Mic, MicOff, MonitorSpeaker, ShieldCheck, Square, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, Link2, LogOut, Mic, MicOff, MonitorSpeaker, Pause, Play, ShieldCheck, Sparkles, Square, Video } from "lucide-react";
 import type { UiCommand } from "@/lib/messages";
 import type { AppState, CaptureState } from "@/lib/state";
 import { Orb, Pill, SuggestionCard, cn } from "./components";
@@ -101,6 +101,7 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
   const [prep, setPrep] = useState("");
   const [copilot, setCopilot] = useState(defaultCopilot);
   const [offer, setOffer] = useState("");
+  const [prospect, setProspect] = useState("");
   const [mode, setMode] = useState<"live" | "demo">(realAvailable ? "live" : "demo");
   const [agreed, setAgreed] = useState(false);
 
@@ -180,7 +181,15 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
             onClick={() =>
               send({
                 type: "start",
-                options: { tabId, mode, preparationId: prep || null, copilotProfileId: copilot || null, offerId: offer || null, consentAcknowledged: true },
+                options: {
+                  tabId,
+                  mode,
+                  preparationId: prep || null,
+                  copilotProfileId: copilot || null,
+                  offerId: offer || null,
+                  prospectName: prospect.trim() || null,
+                  consentAcknowledged: true,
+                },
               })
             }
           >
@@ -218,6 +227,11 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
           ))}
         </select>
       </Field>
+      {!prep && (
+        <Field label="Prospect (facultatif)">
+          <input className="sc-select" placeholder="Nom ou entreprise du prospect" maxLength={160} value={prospect} onChange={(e) => setProspect(e.target.value)} />
+        </Field>
+      )}
       <Field label="Profil de copilote">
         <select className="sc-select" value={copilot} onChange={(e) => setCopilot(e.target.value)}>
           <option value="">{ctx?.copilots.length ? "Aucun" : "Aucun profil créé"}</option>
@@ -343,7 +357,14 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
           </>
         )}
         {call.suggestions === "openai" && <Pill tone="brand">Suggestions IA (expérimental)</Pill>}
+        {call.paused && <Pill tone="muted">En pause</Pill>}
       </div>
+      {(call.copilotName || call.offerName) && (
+        <p className="flex items-center gap-1.5 px-4 pt-2 text-[12px] text-[var(--muted-foreground)]">
+          <Sparkles className="size-3.5 text-[var(--brand-600)]" />
+          <span className="truncate">{[call.copilotName, call.offerName].filter(Boolean).join(" · ")}</span>
+        </p>
+      )}
       {(call.notice || call.error) && (
         <div className="px-4 pt-2.5">
           <p className={cn("flex items-start gap-2 rounded-xl p-2.5 text-[12px] leading-relaxed", call.error ? "bg-[#fdecee] text-[var(--destructive)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]")}>
@@ -375,7 +396,7 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
           suggestions.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-10 text-center">
               <Orb size={36} state="live" />
-              <p className="mt-3 text-[13px] font-semibold">Ton copilote écoute</p>
+              <p className="mt-3 text-[13px] font-semibold">{call.paused ? "Assistance en pause" : "Ton copilote écoute"}</p>
               <p className="mt-1 text-[12.5px] text-[var(--muted-foreground)]">Les suggestions apparaîtront ici dès que ton interlocuteur s&apos;exprimera.</p>
             </div>
           ) : (
@@ -398,6 +419,14 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
         )}
       </div>
       <div className="flex items-center gap-2 border-t bg-white/70 px-4 py-3">
+        <button
+          className="sc-btn-ghost"
+          onClick={() => send({ type: "pause", paused: !call.paused })}
+          title={call.paused ? "Reprendre l'assistance" : "Suspendre l'assistance"}
+        >
+          {call.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+          {call.paused ? "Reprendre" : "Pause"}
+        </button>
         <button className="sc-btn-primary flex-1 !bg-[#c42b3f] hover:!bg-[#a92335]" onClick={() => send({ type: "stop" })}>
           <Square className="size-3.5 fill-current" /> Terminer
         </button>

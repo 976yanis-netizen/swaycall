@@ -220,6 +220,9 @@ export default defineBackground(() => {
         transcriptionStatus: { user: "idle", prospect: "idle" },
         notice: null,
         error: null,
+        paused: false,
+        copilotName: state.context?.copilots.find((c) => c.id === (options.copilotProfileId ?? prep?.copilot_profile_id))?.name ?? state.context?.copilots.find((c) => c.is_default)?.name ?? null,
+        offerName: state.context?.offers.find((o) => o.id === (options.offerId ?? prep?.offer_id))?.name ?? null,
       },
     });
 
@@ -232,6 +235,7 @@ export default defineBackground(() => {
           preparationId: options.preparationId,
           copilotProfileId: options.copilotProfileId,
           offerId: options.offerId,
+          prospectName: options.prospectName,
           consentAcknowledged: true,
           consentNoticeVersion: CONSENT_NOTICE_VERSION,
         },
@@ -318,7 +322,7 @@ export default defineBackground(() => {
   // ---------------------------------------------------------------------------------------
   function onTranscript(t: { source: "user" | "prospect"; itemId: string; text: string; final: boolean; offsetMs: number }) {
     const call = state.call;
-    if (!call || call.phase !== "live") return;
+    if (!call || call.phase !== "live" || call.paused) return;
     const text = t.text.trim();
     if (!text) return;
     const seg: UiSegment = { id: `${t.source}:${t.itemId}`, source: t.source, text, offsetMs: t.offsetMs, final: t.final };
@@ -467,6 +471,12 @@ export default defineBackground(() => {
           break;
         case "stop":
           void stopCall("completed");
+          break;
+        case "pause":
+          if (state.call?.phase === "live") {
+            patchCall({ paused: cmd.paused });
+            void chrome.runtime.sendMessage({ type: "offscreen/pause", target: "offscreen", paused: cmd.paused } satisfies RuntimeMessage).catch(() => undefined);
+          }
           break;
         case "overlay":
           setState((s) => ({ ...s, ui: { ...s.ui, overlay: cmd.view } }));

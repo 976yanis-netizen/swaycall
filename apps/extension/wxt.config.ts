@@ -1,11 +1,13 @@
 import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
+import { loadEnv } from "vite";
 
 /**
  * URL de l'application web SwayCall. Le script de contenu "pont" n'est injecté que sur cette origine.
  * Modifiable via WXT_APP_URL (ex. https://app.swaycall.fr).
  */
-const APP_URL = (process.env.WXT_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const env = { ...loadEnv(process.env.NODE_ENV === "production" ? "production" : "development", process.cwd(), "WXT_"), ...process.env };
+const APP_URL = (env.WXT_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const appOrigin = new URL(APP_URL).origin;
 
 export default defineConfig({

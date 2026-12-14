@@ -10,6 +10,7 @@ export type UiCommand =
   | { type: "refreshContext" }
   | { type: "start"; options: StartOptions }
   | { type: "stop" }
+  | { type: "pause"; paused: boolean }
   | { type: "overlay"; view: OverlayView }
   | { type: "openSidePanel"; tabId: number }
   | { type: "useOverlay" }
@@ -28,12 +29,13 @@ export type RuntimeMessage =
   // Document hors écran -> service worker
   | { type: "offscreen/grant"; source: "user" | "prospect" }
   | { type: "offscreen/transcript"; source: "user" | "prospect"; itemId: string; text: string; final: boolean; offsetMs: number }
-  | { type: "offscreen/capture"; source: "mic" | "tab"; state: "on" | "denied" | "error" | "off"; detail?: string }
+  | { type: "offscreen/capture"; source: "mic" | "tab"; state: "on" | "starting" | "denied" | "error" | "off"; detail?: string }
   | { type: "offscreen/status"; source: "user" | "prospect"; status: import("@swaycall/shared").TranscriptionStatus; detail?: string }
   | { type: "offscreen/keepalive" }
   // Service worker -> document hors écran
   | { type: "offscreen/start"; target: "offscreen"; streamId: string; startedAt: number }
   | { type: "offscreen/stop"; target: "offscreen" }
+  | { type: "offscreen/pause"; target: "offscreen"; paused: boolean }
   // Page d'autorisation du micro
   | { type: "mic/result"; granted: boolean };
 

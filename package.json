@@ -2,7 +2,9 @@
   "name": "swaycall",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "turbo run dev",
     "dev:web": "turbo run dev --filter=@swaycall/web",
@@ -15,7 +17,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
-    "invite": "node --env-file=apps/web/.env.local scripts/invite.mjs"
+    "invite": "node --env-file=apps/web/.env.local scripts/invite.mjs",
+    "test:rls": "pnpm --filter @swaycall/web test:rls"
   },
   "devDependencies": {
     "supabase": "^3.6.0",
