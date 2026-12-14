@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { extensionAlive, safeChrome } from "@/lib/ext-context";
 
 /**
  * Thème de l'extension (clair par défaut, sombre au choix). Simple préférence d'interface,
@@ -10,17 +11,24 @@ const KEY = "theme";
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>("light");
   useEffect(() => {
-    void chrome.storage.local.get(KEY).then((r) => r[KEY] === "dark" && setTheme("dark"));
+    void safeChrome(() => chrome.storage.local.get(KEY)).then((r) => r?.[KEY] === "dark" && setTheme("dark"));
+    if (!extensionAlive()) return;
     const onChange = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area === "local" && KEY in changes) setTheme(changes[KEY]!.newValue === "dark" ? "dark" : "light");
     };
     chrome.storage.onChanged.addListener(onChange);
-    return () => chrome.storage.onChanged.removeListener(onChange);
+    return () => {
+      try {
+        chrome.storage.onChanged.removeListener(onChange);
+      } catch {
+        /* extension rechargée */
+      }
+    };
   }, []);
   const toggle = useCallback(() => {
     setTheme((t) => {
       const next: Theme = t === "dark" ? "light" : "dark";
-      void chrome.storage.local.set({ [KEY]: next });
+      void safeChrome(() => chrome.storage.local.set({ [KEY]: next }));
       return next;
     });
   }, []);

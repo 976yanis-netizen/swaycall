@@ -3,6 +3,7 @@ import { AUDIO_SOURCE_LABELS, type TranscriptionStatus } from "@swaycall/shared"
 import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, LifeBuoy, Link2, LogOut, Mic, MicOff, MonitorSpeaker, Pause, Pin, Play, ShieldCheck, Sparkles, Square, Video, Zap } from "lucide-react";
 import type { UiCommand } from "@/lib/messages";
 import { openSidePanelNow } from "@/lib/side-panel";
+import { safeChrome } from "@/lib/ext-context";
 import type { AppState, CaptureState } from "@/lib/state";
 import { Orb, Pill, SuggestionCard, cn } from "./components";
 
@@ -115,7 +116,7 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
   const [agreed, setAgreed] = useState(false);
   const [last, setLast] = useState<LastStart | null>(null);
   useEffect(() => {
-    void chrome.storage.local.get(LAST_START_KEY).then((r) => setLast((r[LAST_START_KEY] as LastStart | undefined) ?? null));
+    void safeChrome(() => chrome.storage.local.get(LAST_START_KEY)).then((r) => setLast((r?.[LAST_START_KEY] as LastStart | undefined) ?? null));
   }, []);
 
   const startWith = (o: { mode: "live" | "demo"; prep: string; copilot: string; offer: string; prospect: string }) => {
@@ -123,7 +124,7 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
     // Seuls des identifiants de réglages sont gardés localement, comme préférence d'interface.
     // Vue par défaut : panneau latéral à droite + prompteur en haut de la réunion.
     openSidePanelNow(surface, tabId);
-    void chrome.storage.local.set({ [LAST_START_KEY]: { copilot: o.copilot, offer: o.offer, mode: o.mode } satisfies LastStart });
+    void safeChrome(() => chrome.storage.local.set({ [LAST_START_KEY]: { copilot: o.copilot, offer: o.offer, mode: o.mode } satisfies LastStart }));
     send({
       type: "start",
       options: {

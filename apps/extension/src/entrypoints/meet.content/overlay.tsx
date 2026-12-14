@@ -7,6 +7,7 @@ import { useTheme } from "@/ui/use-theme";
 import { useAppState } from "@/ui/use-app-state";
 import { PrompterBar } from "./prompter";
 import { openSidePanelNow } from "@/lib/side-panel";
+import { safeChrome } from "@/lib/ext-context";
 
 interface Pos {
   right: number;
@@ -41,7 +42,7 @@ function useInMeeting() {
 
 export function Overlay() {
   const inMeeting = useInMeeting();
-  const { state, send, toast, ownTabId, dismissToast } = useAppState("overlay");
+  const { state, send, toast, ownTabId, orphaned, dismissToast } = useAppState("overlay");
   const [pos, setPos] = useState<Pos>({ right: 16, top: 72 });
   const cardRef = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{ x: number; y: number; start: Pos } | null>(null);
@@ -50,7 +51,8 @@ export function Overlay() {
   const { theme, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
-    void chrome.storage.local.get([POS_KEY, SIZE_KEY]).then((r) => {
+    void safeChrome(() => chrome.storage.local.get([POS_KEY, SIZE_KEY])).then((r) => {
+      if (!r) return;
       if (r[POS_KEY]) setPos(r[POS_KEY] as Pos);
       if (r[SIZE_KEY]) setSize(clampSize(r[SIZE_KEY] as Size));
     });
@@ -70,7 +72,7 @@ export function Overlay() {
   const onResizeUp = () => {
     if (!resize.current) return;
     resize.current = null;
-    void chrome.storage.local.set({ [SIZE_KEY]: size });
+    void safeChrome(() => chrome.storage.local.set({ [SIZE_KEY]: size }));
   };
 
   const onPointerDown = useCallback(
@@ -90,7 +92,7 @@ export function Overlay() {
   const onPointerUp = () => {
     if (!drag.current) return;
     drag.current = null;
-    void chrome.storage.local.set({ [POS_KEY]: pos });
+    void safeChrome(() => chrome.storage.local.set({ [POS_KEY]: pos }));
   };
 
   const call = state.call;
@@ -102,6 +104,22 @@ export function Overlay() {
   const reopenView = useRef<"open" | "prompter">("open");
   if (view === "prompter") reopenView.current = "prompter";
   else if (view !== "hidden") reopenView.current = "open";
+
+  // Extension mise à jour ou rechargée : ce script ne peut plus rien faire, on le dit simplement.
+  if (orphaned) {
+    if (!inMeeting) return null;
+    return (
+      <div className="sc-root fixed top-2.5 left-1/2 z-[2147483646] -translate-x-1/2" role="status">
+        <div className="flex items-center gap-3 rounded-full border bg-white py-1.5 pr-1.5 pl-3 text-[13px] shadow-lg">
+          <LogoMark size={16} />
+          <span>SwayCall a été mis à jour.</span>
+          <button className="sc-btn-primary !h-8 !px-3 !text-[12.5px]" onClick={() => location.reload()}>
+            Recharge la page Meet
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Le prompteur cohabite avec le panneau latéral ; la carte, elle, laisse la place au panneau.
   if (!inMeeting || callElsewhere || (inSidePanel && view !== "prompter")) return null;
