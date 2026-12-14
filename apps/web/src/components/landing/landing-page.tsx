@@ -176,7 +176,7 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
         <HeroBackdrop />
         <Header signedIn={signedIn} primary={primary} />
 
-        {/* Mesures calées sur le modèle de référence : conteneur 960 px, titre clamp(40 px → 72 px), sous-titre 20 px */}
+        {/* Mesures calées sur le modèle de référence : conteneur 960 px, titre 38 → 68 px et sous-titre 18 px comme Trendtrack et Limova */}
         <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
           <span className="sc-appear inline-flex h-8.5 items-center gap-2 rounded-full bg-white/[0.05] pr-3 pl-3 text-[13px] leading-none font-medium text-white/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur [animation-delay:80ms] sm:pl-1.5">
             <span className="hidden h-5.5 items-center gap-1.5 rounded-full bg-brand-500/20 px-2 text-[12px] font-bold text-brand-300 ring-1 ring-brand-400/30 sm:inline-flex">
@@ -186,11 +186,11 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
             La plateforme de développement commercial
           </span>
 
-          <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[clamp(2.5rem,5.6vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
-            Tout ce dont tu as besoin pour transformer tes rendez-vous en clients.
+          <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[68px] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
+            Fais de tes rendez-vous ton meilleur levier de croissance.
           </h1>
 
-          <p className="sc-appear mt-6 max-w-[620px] text-[17px] leading-[1.55] text-pretty text-white/65 [animation-delay:240ms] sm:text-xl sm:leading-[1.5]">
+          <p className="sc-appear mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-pretty text-white/[0.73] [animation-delay:240ms]">
             Prépare tes rendez-vous, trouve les bons mots face aux objections et progresse après chaque appel.
           </p>
 
