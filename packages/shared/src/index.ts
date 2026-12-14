@@ -6,3 +6,5 @@ export * from "./suggestions/demo-engine";
 export * from "./suggestions/demo-script";
 export * from "./extension-protocol";
 export type { Database, Json } from "./database.types";
+export * from "./assistant/types";
+export * from "./assistant/demo-engine";

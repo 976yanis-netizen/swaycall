@@ -35,7 +35,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/paramet
   return (
     <PageContainer>
       <PageHeader title="Paramètres" description="Gère ton profil, ta connexion, tes préférences et tes données." />
-      <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid gap-8 @2xl:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Sections des paramètres" className="md:sticky md:top-8 md:self-start">
           <ul className="flex gap-1 overflow-x-auto md:flex-col">
             {SECTIONS.map((s) => (

@@ -45,7 +45,7 @@ export default async function OffersPage() {
           }
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-4 @lg:grid-cols-2 @5xl:grid-cols-3">
           {offers.map((o) => {
             const objectionCount = Array.isArray(o.objections) ? o.objections.length : 0;
             const copilotCount = o.copilot_profile_offers?.length ?? 0;

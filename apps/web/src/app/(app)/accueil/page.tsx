@@ -112,11 +112,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid min-w-0 content-start gap-6">
           <section>
             <h2 className="mb-3 text-[15px] font-bold">Actions rapides</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
               {quickActions.map((a) => (
                 <Link
                   key={a.href + a.label}

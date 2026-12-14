@@ -20,6 +20,7 @@ Mis à jour le 14 décembre 2026.
 - Notifications en base (bienvenue, extension connectée, appel terminé, document importé…), lecture et « tout marquer comme lu ».
 - Paramètres : profil, entreprise, e-mail et mot de passe, copilote par défaut, préférences de notifications, durée de conservation des transcriptions, sessions de l'extension (révocation), déconnexion, suppression du compte.
 - Aide et feedback (enregistré en base).
+- **Assistant intégré** (panneau à droite, bouton « Assistant » de la barre latérale ou ⌘J / Ctrl+J) : conversations enregistrées (« Récents »), agrandir, fermer, propositions de départ selon la page. Il lit tes offres, copilotes, préparations et connaissances, et **propose** des actions (créer une préparation, un brouillon d'offre, une source de connaissances, ajouter une instruction au copilote, ouvrir une page) que tu confirmes d'un clic ; rien n'est modifié sans confirmation. Moteur OpenAI dès que `OPENAI_API_KEY` est renseignée, sinon mode démonstration affiché comme tel (mots-clés + tes données, sans IA). Limites : 20 messages / 5 min, 200 / jour (`ASSISTANT_MAX_DAILY`).
 - Performances et Coaching : pages « Bientôt disponible » avec aperçus explicitement marqués comme illustratifs.
 
 **Extension Chrome**
@@ -47,6 +48,7 @@ Mis à jour le 14 décembre 2026.
 - Si le service worker de Chrome redémarre pendant une démonstration, la suite du scénario simulé peut s'interrompre (l'appel reste enregistré). Sans effet sur l'écoute réelle.
 - Le logo est une approximation en attendant le SVG officiel.
 - Fuseau horaire d'affichage fixé à Europe/Paris.
+- Assistant : réponses non diffusées en continu (affichées d'un bloc), pas de lecture du contenu des fichiers importés (titres et textes saisis seulement). Le moteur OpenAI a été testé contre un faux serveur local, **pas encore avec la vraie API** (à tester avec ta clé).
 - Le service d'e-mails intégré de Supabase hébergé est très limité : un SMTP est nécessaire pour la bêta.
 
 ## Validation des 20 scénarios

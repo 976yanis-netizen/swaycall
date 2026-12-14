@@ -35,7 +35,7 @@ export default function HelpPage() {
   return (
     <PageContainer>
       <PageHeader title="Aide et feedback" description="Une question, une idée, un problème ? Tes retours façonnent SwayCall pendant la bêta." />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_400px]">
         <Section title="Questions fréquentes">
           <div className="divide-y">
             {FAQ.map((f) => (

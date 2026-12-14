@@ -70,7 +70,7 @@ export function BusinessForm({ initial }: { initial: BusinessValues }) {
       </div>
       <Section title="L'essentiel">
         <div className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             <Field label="Entreprise ou activité" htmlFor="company_name" optional error={errors.company_name}>
               <Input id="company_name" value={values.company_name} onChange={(e) => set("company_name", e.target.value)} />
             </Field>
@@ -88,7 +88,7 @@ export function BusinessForm({ initial }: { initial: BusinessValues }) {
               <Input id="website" inputMode="url" placeholder="monsite.fr" value={values.website} onChange={(e) => set("website", e.target.value)} />
             </Field>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             <Field label="Domaine d'activité" htmlFor="activity_type" optional>
               <Select value={values.activity_type || "unset"} onValueChange={(v) => set("activity_type", v === "unset" ? "" : v)}>
                 <SelectTrigger id="activity_type" className="w-full">

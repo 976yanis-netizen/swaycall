@@ -87,6 +87,20 @@ try {
   const cross = await b.from("call_preparations").insert({ workspace_id: wsB.id, title: "x", offer_id: offer.id });
   check("B ne peut pas référencer une offre de A", Boolean(cross.error));
 
+  // Assistant : conversations personnelles, messages rattachés à une conversation du même compte.
+  const { data: conv, error: convErr } = await a.from("assistant_conversations").insert({ workspace_id: wsA.id, title: "Conv A" }).select("id").single();
+  check("A peut créer une conversation avec l'assistant", !convErr && conv);
+  const msgA = await a.from("assistant_messages").insert({ conversation_id: conv.id, workspace_id: wsA.id, role: "user", content: "question privée" });
+  check("A peut écrire dans sa conversation", !msgA.error);
+  for (const table of ["assistant_conversations", "assistant_messages"]) {
+    const { data } = await b.from(table).select("*").eq("workspace_id", wsA.id);
+    check(`B ne voit rien de A dans ${table}`, (data ?? []).length === 0);
+  }
+  const intrusion = await b.from("assistant_messages").insert({ conversation_id: conv.id, workspace_id: wsB.id, role: "assistant", content: "intrus" });
+  check("B ne peut pas écrire dans une conversation de A", Boolean(intrusion.error));
+  const spoof = await b.from("assistant_conversations").insert({ workspace_id: wsB.id, user_id: userA, title: "usurpée" });
+  check("B ne peut pas créer une conversation au nom de A", Boolean(spoof.error));
+
   const inv = await a.from("beta_invitations").select("*");
   check("la liste bêta n'est pas lisible par les utilisateurs", (inv.data ?? []).length === 0);
 
