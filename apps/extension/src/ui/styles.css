@@ -137,13 +137,31 @@
 
 .sc-scroll { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 
-/* Mode prompteur : barre sombre en haut de la réunion, lisible sur n'importe quelle vidéo. */
+/* Mode prompteur : barre en haut de la réunion, claire ou sombre selon le thème. */
 .sc-prompter {
-  background: color-mix(in oklab, var(--foreground) 92%, transparent);
-  border: 1px solid color-mix(in oklab, var(--brand-400) 32%, transparent);
-  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.25), 0 -6px 28px -10px color-mix(in oklab, var(--brand-400) 45%, transparent) inset;
+  --pr-fg: var(--foreground);
+  --pr-soft: var(--secondary-foreground);
+  --pr-muted: var(--muted-foreground);
+  --pr-accent: var(--brand-700);
+  --sc-strong: var(--foreground);
+  color: var(--pr-fg);
+  background: color-mix(in oklab, #fff 96%, transparent);
+  border: 1px solid color-mix(in oklab, var(--brand-400) 55%, transparent);
+  box-shadow: 0 12px 32px -14px rgb(12 26 21 / 0.45), 0 0 0 4px color-mix(in oklab, var(--brand-300) 22%, transparent);
   backdrop-filter: blur(16px);
 }
+.sc-root.dark .sc-prompter {
+  --pr-fg: #fff;
+  --pr-soft: rgb(255 255 255 / 0.78);
+  --pr-muted: rgb(255 255 255 / 0.58);
+  --pr-accent: var(--brand-300);
+  --sc-strong: var(--brand-300);
+  background: color-mix(in oklab, #0c1a15 92%, transparent);
+  border-color: color-mix(in oklab, var(--brand-400) 32%, transparent);
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.25), 0 -6px 28px -10px color-mix(in oklab, var(--brand-400) 45%, transparent) inset;
+}
+.sc-prompter-kind { color: var(--kind); }
+.sc-root.dark .sc-prompter-kind { color: color-mix(in oklab, var(--kind) 55%, white); }
 .sc-prompter-status {
   display: inline-flex;
   align-items: center;
@@ -155,18 +173,94 @@
   white-space: nowrap;
 }
 .sc-prompter-status > span { background: currentColor; }
-.sc-prompter-status[data-tone="idle"] { background: rgb(255 255 255 / 0.08); color: rgb(255 255 255 / 0.7); }
-.sc-prompter-status[data-tone="live"] { background: color-mix(in oklab, var(--brand-400) 18%, transparent); color: var(--brand-300); }
-.sc-prompter-status[data-tone="demo"] { background: rgb(255 190 60 / 0.16); color: #ffc75a; }
-.sc-prompter-status[data-tone="paused"] { background: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.75); }
+.sc-prompter-status[data-tone="idle"],
+.sc-prompter-status[data-tone="paused"] { background: var(--secondary); color: var(--muted-foreground); }
+.sc-prompter-status[data-tone="live"] { background: var(--brand-50); color: var(--brand-700); }
+.sc-prompter-status[data-tone="demo"] { background: #fff6e5; color: #9a5b00; }
+.sc-root.dark .sc-prompter-status[data-tone="idle"],
+.sc-root.dark .sc-prompter-status[data-tone="paused"] { background: rgb(255 255 255 / 0.09); color: rgb(255 255 255 / 0.72); }
+.sc-root.dark .sc-prompter-status[data-tone="live"] { background: color-mix(in oklab, var(--brand-400) 18%, transparent); color: var(--brand-300); }
+.sc-root.dark .sc-prompter-status[data-tone="demo"] { background: rgb(255 190 60 / 0.16); color: #ffc75a; }
 .sc-prompter-btn {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  color: rgb(255 255 255 / 0.7);
+  color: var(--pr-muted);
   transition: background 0.15s, color 0.15s;
 }
-.sc-prompter-btn:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
-.sc-prompter-btn:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 1px; }
+.sc-prompter-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--pr-fg) 9%, transparent); color: var(--pr-fg); }
+.sc-prompter-btn:focus-visible, .sc-prompter-help:focus-visible { outline: 2px solid var(--brand-400); outline-offset: 1px; }
+.sc-prompter-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  margin-right: 4px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  border: 1px solid color-mix(in oklab, var(--brand-400) 45%, transparent);
+}
+.sc-root.dark .sc-prompter-help { background: color-mix(in oklab, var(--brand-400) 16%, transparent); color: var(--brand-300); }
+
+/* Démarrage rapide */
+.sc-quick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, var(--brand-400) 45%, transparent);
+  background: linear-gradient(120deg, var(--brand-50), color-mix(in oklab, var(--card) 80%, var(--brand-100)));
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.sc-quick:hover { box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--brand-500) 60%, transparent); }
+
+/* Thème sombre de l'extension (DA SwayCall : noir-vert et menthe). Les utilitaires « blancs »
+   sont redirigés vers les surfaces sombres pour ne pas dupliquer chaque composant. */
+.sc-root.dark {
+  --background: #0a110f;
+  --foreground: #e9f2ee;
+  --card: #111a17;
+  --secondary: #18241f;
+  --secondary-foreground: #cfdcd6;
+  --muted: #18241f;
+  --muted-foreground: #8da197;
+  --border: #23322c;
+  --input: #2c3d36;
+  --primary: var(--brand-600);
+  --brand-50: rgb(31 174 122 / 0.14);
+  --brand-700: #6fdcb0;
+  --brand-800: var(--brand-500);
+  color-scheme: dark;
+}
+.sc-root.dark .bg-white { background-color: var(--card); }
+.sc-root.dark .bg-white\/95 { background-color: color-mix(in oklab, var(--card) 95%, transparent); }
+.sc-root.dark .bg-white\/70 { background-color: color-mix(in oklab, var(--card) 70%, transparent); }
+.sc-root.dark .sc-btn-ghost,
+.sc-root.dark .sc-select { background: var(--card); }
+
+/* Messages courts (toasts) lisibles dans les deux thèmes. */
+.sc-toast { background: #0c1a15; color: #fff; }
+.sc-root.dark .sc-toast { background: #213029; }
+
+/* Poignée de redimensionnement de la carte (coin bas gauche, la carte est ancrée à droite). */
+.sc-resize {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  cursor: nesw-resize;
+  touch-action: none;
+  background: linear-gradient(225deg, transparent 50%, var(--muted-foreground) 50% 58%, transparent 58% 70%, var(--muted-foreground) 70% 78%, transparent 78%);
+  opacity: 0.5;
+  border-bottom-left-radius: 20px;
+}
+.sc-resize:hover { opacity: 0.9; }

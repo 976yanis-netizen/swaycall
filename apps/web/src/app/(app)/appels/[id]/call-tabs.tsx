@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { CircleHelp, Lightbulb, MessageSquareReply, ShieldAlert, Target, ThumbsDown, ThumbsUp, TrendingUp, type LucideIcon } from "lucide-react";
-import { AUDIO_SOURCE_LABELS, SUGGESTION_KINDS, type SuggestionKind } from "@swaycall/shared";
+import { AUDIO_SOURCE_LABELS, SUGGESTION_KINDS, emphasisParts, type SuggestionKind } from "@swaycall/shared";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatOffset } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -94,7 +94,9 @@ function SuggestionItem({ s }: { s: Suggestion }) {
         </span>
       </div>
       <p className="mt-1.5 text-[14.5px] font-bold">{s.title}</p>
-      <p className="mt-0.5 text-[14px] leading-relaxed text-foreground/85">{s.body}</p>
+      <p className="mt-0.5 text-[14px] leading-relaxed text-foreground/85">
+        {emphasisParts(s.body).map((part, i) => (part.bold ? <strong key={i} className="font-bold text-foreground">{part.text}</strong> : part.text))}
+      </p>
       {s.trigger_text && <p className="mt-2 border-l-2 pl-3 text-[13px] text-muted-foreground italic">« {s.trigger_text} »</p>}
       <div className="mt-3 flex items-center gap-1">
         <span className="mr-1 text-[12px] text-muted-foreground">Utile ?</span>

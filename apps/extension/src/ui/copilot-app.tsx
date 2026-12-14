@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { AUDIO_SOURCE_LABELS, type TranscriptionStatus } from "@swaycall/shared";
-import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, Link2, LogOut, Mic, MicOff, MonitorSpeaker, Pause, Play, ShieldCheck, Sparkles, Square, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, LifeBuoy, Link2, LogOut, Mic, MicOff, MonitorSpeaker, Pause, Pin, Play, ShieldCheck, Sparkles, Square, Video, Zap } from "lucide-react";
 import type { UiCommand } from "@/lib/messages";
 import type { AppState, CaptureState } from "@/lib/state";
 import { Orb, Pill, SuggestionCard, cn } from "./components";
 
 type Surface = "overlay" | "sidepanel" | "popup";
+
+/** Derniers réglages de démarrage (préférence d'interface, chrome.storage.local). */
+const LAST_START_KEY = "lastStart";
+interface LastStart {
+  copilot: string;
+  offer: string;
+  mode: "live" | "demo";
+}
 
 interface Props {
   surface: Surface;
@@ -104,6 +112,45 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
   const [prospect, setProspect] = useState("");
   const [mode, setMode] = useState<"live" | "demo">(realAvailable ? "live" : "demo");
   const [agreed, setAgreed] = useState(false);
+  const [last, setLast] = useState<LastStart | null>(null);
+  useEffect(() => {
+    void chrome.storage.local.get(LAST_START_KEY).then((r) => setLast((r[LAST_START_KEY] as LastStart | undefined) ?? null));
+  }, []);
+
+  const startWith = (o: { mode: "live" | "demo"; prep: string; copilot: string; offer: string; prospect: string }) => {
+    if (tabId == null) return;
+    // Seuls des identifiants de réglages sont gardés localement, comme préférence d'interface.
+    void chrome.storage.local.set({ [LAST_START_KEY]: { copilot: o.copilot, offer: o.offer, mode: o.mode } satisfies LastStart });
+    send({
+      type: "start",
+      options: {
+        tabId,
+        mode: o.mode,
+        preparationId: o.prep || null,
+        copilotProfileId: o.copilot || null,
+        offerId: o.offer || null,
+        prospectName: o.prospect.trim() || null,
+        consentAcknowledged: true,
+      },
+    });
+  };
+  // Démarrage rapide : derniers réglages (ou copilote par défaut). En écoute réelle, l'écran de consentement reste obligatoire.
+  const quick = {
+    copilot: last?.copilot && ctx?.copilots.some((c) => c.id === last.copilot) ? last.copilot : defaultCopilot,
+    offer: last?.offer && ctx?.offers.some((o) => o.id === last.offer) ? last.offer : "",
+    mode: (realAvailable && (last?.mode ?? "live") === "live" ? "live" : "demo") as "live" | "demo",
+  };
+  const quickLabel = [ctx?.copilots.find((c) => c.id === quick.copilot)?.name, ctx?.offers.find((o) => o.id === quick.offer)?.name, quick.mode === "live" ? "écoute réelle" : "démonstration"]
+    .filter(Boolean)
+    .join(" · ");
+  const quickStart = () => {
+    setPrep("");
+    setCopilot(quick.copilot);
+    setOffer(quick.offer);
+    setMode(quick.mode);
+    if (quick.mode === "demo") startWith({ ...quick, prep: "", prospect: "" });
+    else setStep("consent");
+  };
 
   useEffect(() => setCopilot((c) => c || defaultCopilot), [defaultCopilot]);
   useEffect(() => setMode(realAvailable ? "live" : "demo"), [realAvailable]);
@@ -178,20 +225,7 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
           <button
             className="sc-btn-primary w-full"
             disabled={mode === "live" && !agreed}
-            onClick={() =>
-              send({
-                type: "start",
-                options: {
-                  tabId,
-                  mode,
-                  preparationId: prep || null,
-                  copilotProfileId: copilot || null,
-                  offerId: offer || null,
-                  prospectName: prospect.trim() || null,
-                  consentAcknowledged: true,
-                },
-              })
-            }
+            onClick={() => startWith({ mode, prep, copilot, offer, prospect })}
           >
             {mode === "live" ? "Démarrer l'écoute" : "Lancer la démonstration"} <ArrowRight className="size-4" />
           </button>
@@ -212,6 +246,16 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
           <p className="text-[12.5px] text-[var(--muted-foreground)]">Tout est facultatif : choisis ce qui t&apos;aide.</p>
         </div>
       </div>
+      <button className="sc-quick sc-in" onClick={quickStart} title={quick.mode === "live" ? "Passe directement à l'écran de consentement" : "Lance la démonstration tout de suite"}>
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-white">
+          <Zap className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1 text-left">
+          <span className="block text-[13.5px] font-bold">Démarrage rapide</span>
+          <span className="block truncate text-[12px] text-[var(--muted-foreground)]">{quickLabel}</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-[var(--brand-700)]" />
+      </button>
       {errorMessage && (
         <p className="flex items-start gap-2 rounded-xl bg-[#fdecee] p-3 text-[12.5px] text-[var(--destructive)]">
           <CircleAlert className="mt-0.5 size-4 shrink-0" /> {errorMessage}
@@ -342,6 +386,7 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
   const call = state.call!;
   const [tab, setTab] = useState<"suggestions" | "transcript">("suggestions");
   const suggestions = useMemo(() => [...state.suggestions].reverse(), [state.suggestions]);
+  const pinned = useMemo(() => state.suggestions.filter((s) => s.pinned), [state.suggestions]);
   const latestId = suggestions[0]?.clientId;
   const isDemo = call.transcription === "demo";
 
@@ -401,6 +446,16 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
             </div>
           ) : (
             <div className="grid gap-2.5">
+              {pinned.length > 0 && (
+                <section className="grid gap-2 rounded-2xl bg-[var(--brand-50)] p-2.5" aria-label="Informations épinglées">
+                  <p className="flex items-center gap-1.5 px-1 text-[11.5px] font-bold tracking-wide text-[var(--brand-700)] uppercase">
+                    <Pin className="size-3.5" /> Épinglé
+                  </p>
+                  {pinned.map((s) => (
+                    <SuggestionCard key={`pin-${s.clientId}`} kind={s.kind} title={s.title} body={s.body} compact pinned onPin={(v) => send({ type: "pin", clientId: s.clientId, pinned: v })} />
+                  ))}
+                </section>
+              )}
               {suggestions.map((s) => (
                 <SuggestionCard
                   key={s.clientId}
@@ -410,6 +465,8 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
                   fresh={s.clientId === latestId}
                   feedback={s.feedback}
                   onFeedback={(value) => send({ type: "feedback", clientId: s.clientId, value })}
+                  pinned={s.pinned}
+                  onPin={(v) => send({ type: "pin", clientId: s.clientId, pinned: v })}
                 />
               ))}
             </div>
@@ -418,30 +475,51 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
           <Transcript segments={state.segments} />
         )}
       </div>
-      <div className="flex items-center gap-2 border-t bg-white/70 px-4 py-3">
-        <button
-          className="sc-btn-ghost"
-          onClick={() => send({ type: "pause", paused: !call.paused })}
-          title={call.paused ? "Reprendre l'assistance" : "Suspendre l'assistance"}
-        >
-          {call.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-          {call.paused ? "Reprendre" : "Pause"}
-        </button>
-        <button className="sc-btn-primary flex-1 !bg-[#c42b3f] hover:!bg-[#a92335]" onClick={() => send({ type: "stop" })}>
-          <Square className="size-3.5 fill-current" /> Terminer
-        </button>
+      <div className="grid gap-2 border-t bg-white/70 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <button
+            className="sc-btn-ghost"
+            onClick={() => send({ type: "pause", paused: !call.paused })}
+            title={call.paused ? "Reprendre l'assistance" : "Suspendre l'assistance"}
+          >
+            {call.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
+            {call.paused ? "Reprendre" : "Pause"}
+          </button>
+          <HelpButton state={state} send={send} />
+          <button className="sc-btn-primary flex-1 !bg-[#c42b3f] hover:!bg-[#a92335]" onClick={() => send({ type: "stop" })}>
+            <Square className="size-3.5 fill-current" /> Terminer
+          </button>
+        </div>
         {surface === "sidepanel" && (
-          <>
-            <button className="sc-btn-ghost" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
+          <div className="flex items-center gap-2">
+            <button className="sc-btn-ghost flex-1" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
               Overlay
             </button>
-            <button className="sc-btn-ghost" onClick={() => send({ type: "useOverlay", view: "prompter" })} title="Afficher en prompteur en haut de la réunion">
+            <button className="sc-btn-ghost flex-1" onClick={() => send({ type: "useOverlay", view: "prompter" })} title="Afficher en prompteur en haut de la réunion">
               Prompteur
             </button>
-          </>
+          </div>
         )}
       </div>
     </div>
+  );
+}
+
+/** Demande une suggestion tout de suite (pas de question libre : un clic, une piste). */
+export function HelpButton({ state, send, className }: { state: AppState; send: (cmd: UiCommand) => void; className?: string }) {
+  const call = state.call;
+  const disabled = !call || call.phase !== "live" || call.paused || state.helpPending;
+  return (
+    <button
+      className={className ?? "sc-btn-ghost"}
+      disabled={disabled}
+      onClick={() => send({ type: "help" })}
+      title={call?.paused ? "Reprends l'assistance pour demander de l'aide" : "Obtenir une suggestion maintenant"}
+      aria-label="Demander de l'aide maintenant"
+    >
+      <LifeBuoy className={cn("size-3.5", state.helpPending && "animate-spin")} />
+      Aide
+    </button>
   );
 }
 

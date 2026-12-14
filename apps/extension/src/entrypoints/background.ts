@@ -15,7 +15,7 @@ import type { GrantResponse, RuntimeMessage, UiCommand, UiEvent } from "@/lib/me
 import { challengeFor, randomString } from "@/lib/pkce";
 import { platformFor } from "@/lib/platforms";
 import { clearTokens, readRefresh } from "@/lib/secure-store";
-import { initialState, type AppState, type CallState, type StartOptions, type UiSegment } from "@/lib/state";
+import { initialState, type AppState, type CallState, type OverlayView, type StartOptions, type UiSegment } from "@/lib/state";
 
 /**
  * Service worker : source de vérité de la session.
@@ -30,6 +30,8 @@ export default defineBackground(() => {
   let state: AppState = structuredClone(initialState);
   const ports = new Set<chrome.runtime.Port>();
   const demoEngine = { current: new DemoSuggestionEngine() };
+  /** Dernier affichage visible de l'overlay, rétabli par le raccourci afficher / masquer. */
+  let lastVisibleView: Exclude<OverlayView, "hidden"> = "open";
   const pendingSegments: { clientId: string; source: "user" | "prospect"; text: string; offsetMs: number }[] = [];
   const pendingSuggestions: Suggestion[] = [];
   let uploadTimer: ReturnType<typeof setInterval> | null = null;
@@ -53,7 +55,7 @@ export default defineBackground(() => {
     persistTimer ??= setTimeout(() => {
       persistTimer = null;
       void chrome.storage.session.set({
-        snapshot: { call: state.call, segments: state.segments.slice(-80), suggestions: state.suggestions.slice(-30), ui: state.ui },
+        snapshot: { call: state.call, segments: state.segments.slice(-80), suggestions: state.suggestions.filter((x, i, all) => x.pinned || i >= all.length - 30), ui: state.ui },
       });
     }, 500);
   }
@@ -363,8 +365,41 @@ export default defineBackground(() => {
       produced = await demoEngine.current.suggest(contextFor(recent), latest);
     }
     if (produced.length === 0 || state.call?.phase !== "live") return;
+    addSuggestions(produced);
+  }
+
+  /** Garde les 40 dernières suggestions, plus toutes celles épinglées. */
+  function addSuggestions(produced: Suggestion[]) {
     pendingSuggestions.push(...produced);
-    setState((s) => ({ ...s, suggestions: [...s.suggestions, ...produced].slice(-40) }));
+    setState((s) => {
+      const all: AppState["suggestions"] = [...s.suggestions, ...produced];
+      const keep = new Set(all.slice(-40).map((x) => x.clientId));
+      return { ...s, suggestions: all.filter((x) => x.pinned || keep.has(x.clientId)) };
+    });
+  }
+
+  /** Bouton « Aide » : une suggestion à la demande, à partir des derniers échanges. */
+  async function requestHelp() {
+    const call = state.call;
+    if (!call || call.phase !== "live" || call.paused || state.helpPending) return;
+    setState({ helpPending: true });
+    const recent: TranscriptSegment[] = state.segments
+      .filter((s) => s.final)
+      .slice(-12)
+      .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
+    let produced: Suggestion[] = [];
+    try {
+      if (call.suggestions === "openai" && recent.length > 0) {
+        const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
+          body: { recent: recent.map(({ source, text, offsetMs }) => ({ source, text, offsetMs })), previousTitles: state.suggestions.slice(-10).map((s) => s.title), manual: true },
+        }).catch(() => ({ suggestions: [] as Suggestion[] }));
+        produced = r.suggestions.slice(0, 1);
+      }
+      if (produced.length === 0) produced = [demoEngine.current.help(contextFor(recent))];
+      if (state.call?.phase === "live") addSuggestions(produced);
+    } finally {
+      setState({ helpPending: false });
+    }
   }
 
   function contextFor(recent: TranscriptSegment[]) {
@@ -479,13 +514,21 @@ export default defineBackground(() => {
           }
           break;
         case "overlay":
+          if (cmd.view !== "hidden") lastVisibleView = cmd.view;
           setState((s) => ({ ...s, ui: { ...s.ui, overlay: cmd.view } }));
           break;
         case "openSidePanel":
           void openSidePanel(cmd.tabId < 0 && senderTabId != null ? senderTabId : cmd.tabId);
           break;
         case "useOverlay":
-          setState((s) => ({ ...s, ui: { ...s.ui, mode: "overlay", overlay: cmd.view ?? "open" } }));
+          lastVisibleView = cmd.view ?? "open";
+          setState((s) => ({ ...s, ui: { ...s.ui, mode: "overlay", overlay: lastVisibleView } }));
+          break;
+        case "pin":
+          setState((s) => ({ ...s, suggestions: s.suggestions.map((x) => (x.clientId === cmd.clientId ? { ...x, pinned: cmd.pinned } : x)) }));
+          break;
+        case "help":
+          void requestHelp();
           break;
         case "feedback": {
           setState((s) => ({ ...s, suggestions: s.suggestions.map((x) => (x.clientId === cmd.clientId ? { ...x, feedback: cmd.value } : x)) }));
@@ -566,6 +609,14 @@ export default defineBackground(() => {
 
   // Raccourci clavier : il « invoque » l'extension sur l'onglet, ce qui autorise la capture.
   chrome.commands.onCommand.addListener(async (command, tab) => {
+    // Afficher / masquer SwayCall sur la réunion, en revenant au dernier affichage choisi.
+    if (command === "toggle-overlay") {
+      setState((s) => {
+        const visible = s.ui.mode === "overlay" && s.ui.overlay !== "hidden";
+        return { ...s, ui: { ...s.ui, mode: "overlay", overlay: visible ? "hidden" : lastVisibleView } };
+      });
+      return;
+    }
     if (command !== "start-copilot" || !tab?.id) return;
     if (platformFor(tab.url)?.isInMeeting(tab.url ?? "")) setState((s) => ({ ...s, ui: { ...s.ui, overlay: s.ui.overlay === "prompter" ? "prompter" : "open", mode: "overlay" } }));
   });

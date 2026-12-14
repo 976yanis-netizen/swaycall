@@ -42,7 +42,10 @@ export interface AppState {
   context: ExtensionContextPayload | null;
   call: CallState | null;
   segments: UiSegment[];
-  suggestions: (Suggestion & { feedback?: "useful" | "not_useful" })[];
+  /** pinned : information épinglée par le vendeur, gardée en tête de liste pendant l'appel. */
+  suggestions: (Suggestion & { feedback?: "useful" | "not_useful"; pinned?: boolean })[];
+  /** Demande d'aide manuelle en cours (bouton « Aide »). */
+  helpPending?: boolean;
   ui: { mode: SurfaceMode; overlay: OverlayView; sidePanelOpen: boolean };
   micPermission: "unknown" | "granted" | "denied";
 }

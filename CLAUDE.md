@@ -27,7 +27,7 @@ pnpm invite ajouter|retirer|liste <email>
 
 - Toute l'interface en **français**, au **tutoiement**, ton moderne et rassurant. Police Manrope, thème clair (sombre préparé, pas activé).
 - **Pas de fausses fonctionnalités** : aucun bouton inactif, aucune statistique inventée, aucune analyse IA simulée présentée comme réelle. Ce qui est futur est marqué « Bientôt disponible » et les aperçus sont étiquetés illustratifs.
-- Pas d'emoji comme icône, pas de chat IA généraliste, **pas de chronomètre visible pendant l'appel**, pas de questions manuelles au copilote.
+- Pas d'emoji comme icône, pas de chat IA généraliste, **pas de chronomètre visible pendant l'appel**, pas de questions libres au copilote pendant l'appel (seul le bouton « Aide » demande une suggestion, sans texte saisi). Aucun son.
 - Le mode démonstration doit toujours être clairement identifié.
 - Hors périmètre V0 : paiement, Stripe, crédits, back-office, équipes et rôles, CRM, calendrier, apps natives, coaching avancé, détection automatique des réunions, RAG complexe, vidéo.
 

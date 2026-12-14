@@ -15,6 +15,8 @@ export type UiCommand =
   | { type: "openSidePanel"; tabId: number }
   | { type: "useOverlay"; view?: "open" | "prompter" }
   | { type: "feedback"; clientId: string; value: "useful" | "not_useful" }
+  | { type: "pin"; clientId: string; pinned: boolean }
+  | { type: "help" }
   | { type: "openMicPermission" }
   | { type: "openApp"; path: string };
 

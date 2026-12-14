@@ -16,6 +16,7 @@ Ta mission : proposer au maximum 2 suggestions très courtes, utiles immédiatem
 Règles impératives :
 - Ne propose une suggestion que si le dernier échange du prospect le justifie. Sinon, renvoie une liste vide.
 - Chaque suggestion : un titre de 2 à 6 mots et un texte d'une phrase (25 mots maximum), lisible en 3 secondes.
+- Dans le texte, entoure 1 à 3 mots importants de **doubles astérisques** (aucun autre formatage).
 - N'invente jamais de faits, de chiffres, de références clients ou de caractéristiques absentes du contexte.
 - Ne promets jamais de résultat ni de garantie qui ne figure pas explicitement dans le contexte fourni.
 - N'encourage aucune technique trompeuse, manipulatrice ou de pression abusive.
@@ -81,7 +82,10 @@ ${(c.instructions ?? []).map((i) => `- ${clip(i, 300)}`).join("\n") || "- aucune
   const businessInstructions = b?.instructions ? `Instructions générales du vendeur : ${clip(b.instructions, 1000)}` : "";
 
   const transcript = req.recent.map((s) => `${s.source === "user" ? "VENDEUR" : "PROSPECT"} : ${s.text.slice(0, 1000)}`).join("\n");
-  const input = `<contexte>\n${context || "Aucun contexte commercial renseigné."}\n</contexte>\n\n<transcription>\n${transcript}\n</transcription>\n\nSuggestions déjà affichées (ne pas répéter) : ${req.previousTitles.join(" | ") || "aucune"}.`;
+  const manual = req.manual
+    ? "\n\nLe vendeur vient de cliquer sur « Aide » : propose exactement 1 suggestion utile pour faire avancer l'échange maintenant (relance, question ou reformulation), même sans déclencheur particulier."
+    : "";
+  const input = `<contexte>\n${context || "Aucun contexte commercial renseigné."}\n</contexte>\n\n<transcription>\n${transcript}\n</transcription>\n\nSuggestions déjà affichées (ne pas répéter) : ${req.previousTitles.join(" | ") || "aucune"}.${manual}`;
 
   const result = await createStructuredResponse<{ suggestions: { kind: SuggestionKind; title: string; body: string }[] }>({
     instructions: `${SYSTEM_RULES}\n\n${copilotRules}\n${businessInstructions}`,

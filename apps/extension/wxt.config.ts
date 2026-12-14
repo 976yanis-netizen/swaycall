@@ -31,6 +31,10 @@ export default defineConfig({
         suggested_key: { default: "Alt+Shift+S" },
         description: "Démarrer ou afficher le copilote sur l'onglet Google Meet",
       },
+      "toggle-overlay": {
+        suggested_key: { default: "Alt+Shift+H" },
+        description: "Afficher ou masquer SwayCall sur la réunion",
+      },
     },
   },
 });
