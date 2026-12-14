@@ -13,15 +13,11 @@ export default async function OnboardingPage() {
 
   const { data: business } = await ctx.supabase
     .from("business_profiles")
-    .select(
-      "company_name, website, activity_type, activity_other, offer_summary, main_goal, main_goal_other",
-    )
+    .select("company_name, website, activity_type, activity_other, offer_summary, main_goal, main_goal_other")
     .eq("workspace_id", ctx.workspaceId)
     .single();
 
-  const step = (ONBOARDING_STEPS as readonly string[]).includes(
-    ctx.profile.onboarding_step,
-  )
+  const step = (ONBOARDING_STEPS as readonly string[]).includes(ctx.profile.onboarding_step)
     ? (ctx.profile.onboarding_step as OnboardingStep)
     : "identity";
 

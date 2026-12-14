@@ -26,11 +26,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import {
-  ACTIVITY_TYPES,
-  MAIN_GOALS,
-  type OnboardingStep,
-} from "@swaycall/shared";
+import { ACTIVITY_TYPES, MAIN_GOALS, type OnboardingStep } from "@swaycall/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -115,14 +111,11 @@ export function OnboardingFlow({
   const step = STEPS[index]!;
 
   useEffect(() => {
-    const el = firstFieldRef.current?.querySelector<HTMLElement>(
-      "input, textarea, button[role='radio']",
-    );
+    const el = firstFieldRef.current?.querySelector<HTMLElement>("input, textarea, button[role='radio']");
     el?.focus({ preventScroll: true });
   }, [index]);
 
-  const set = <K extends keyof Values>(key: K, value: Values[K]) =>
-    setValues((v) => ({ ...v, [key]: value }));
+  const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
 
   const payload = (): Record<string, unknown> => {
     switch (step.key) {
@@ -133,16 +126,14 @@ export function OnboardingFlow({
       case "activity":
         return {
           activity_type: values.activity_type,
-          activity_other:
-            values.activity_type === "other" ? values.activity_other : "",
+          activity_other: values.activity_type === "other" ? values.activity_other : "",
         };
       case "offer":
         return { offer_summary: values.offer_summary };
       case "goal":
         return {
           main_goal: values.main_goal,
-          main_goal_other:
-            values.main_goal === "other" ? values.main_goal_other : "",
+          main_goal_other: values.main_goal === "other" ? values.main_goal_other : "",
         };
       default:
         return {};
@@ -201,18 +192,11 @@ export function OnboardingFlow({
             aria-label="Progression de la configuration"
           >
             {STEPS.map((s, i) => (
-              <span
-                key={s.key}
-                className="h-1 flex-1 overflow-hidden rounded-full bg-secondary"
-              >
+              <span key={s.key} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
                 <span
                   className={cn(
                     "block h-full rounded-full transition-[width,background-color] duration-500 ease-out",
-                    i < index
-                      ? "w-full bg-brand-900"
-                      : i === index
-                        ? "w-full bg-brand-400"
-                        : "w-0",
+                    i < index ? "w-full bg-brand-900" : i === index ? "w-full bg-brand-400" : "w-0",
                   )}
                 />
               </span>
@@ -226,20 +210,14 @@ export function OnboardingFlow({
             <span className="inline-flex items-center gap-1.5">
               <StepIcon className="size-3.5" /> {step.label}
             </span>
-            {step.optional && step.key !== "extension" && (
-              <span className="font-medium text-muted-foreground/70">
-                (facultatif)
-              </span>
-            )}
+            {step.optional && step.key !== "extension" && <span className="font-medium text-muted-foreground/70">(facultatif)</span>}
           </p>
 
           <form
             key={step.key}
             className={cn(
               "flex flex-1 flex-col",
-              direction === 1
-                ? "animate-in fade-in slide-in-from-right-4"
-                : "animate-in fade-in slide-in-from-left-4",
+              direction === 1 ? "animate-in fade-in slide-in-from-right-4" : "animate-in fade-in slide-in-from-left-4",
               "duration-300",
             )}
             onSubmit={(e) => {
@@ -254,16 +232,9 @@ export function OnboardingFlow({
                 </div>
               )}
               {step.key === "identity" && (
-                <StepShell
-                  title="Faisons connaissance"
-                  subtitle="Ton copilote s'adressera à toi par ton prénom."
-                >
+                <StepShell title="Faisons connaissance" subtitle="Ton copilote s'adressera à toi par ton prénom.">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field
-                      label="Prénom"
-                      htmlFor="first_name"
-                      error={errors.first_name}
-                    >
+                    <Field label="Prénom" htmlFor="first_name" error={errors.first_name}>
                       <Input
                         id="first_name"
                         autoComplete="given-name"
@@ -273,12 +244,7 @@ export function OnboardingFlow({
                         aria-invalid={!!errors.first_name}
                       />
                     </Field>
-                    <Field
-                      label="Nom"
-                      htmlFor="last_name"
-                      optional
-                      error={errors.last_name}
-                    >
+                    <Field label="Nom" htmlFor="last_name" optional error={errors.last_name}>
                       <Input
                         id="last_name"
                         autoComplete="family-name"
@@ -292,17 +258,9 @@ export function OnboardingFlow({
               )}
 
               {step.key === "company" && (
-                <StepShell
-                  title="Parle-nous de ton activité"
-                  subtitle="Le nom de ton entreprise ou de ton activité, et ton site si tu en as un."
-                >
+                <StepShell title="Parle-nous de ton activité" subtitle="Le nom de ton entreprise ou de ton activité, et ton site si tu en as un.">
                   <div className="grid gap-4">
-                    <Field
-                      label="Entreprise ou activité"
-                      htmlFor="company_name"
-                      optional
-                      error={errors.company_name}
-                    >
+                    <Field label="Entreprise ou activité" htmlFor="company_name" optional error={errors.company_name}>
                       <Input
                         id="company_name"
                         autoComplete="organization"
@@ -312,12 +270,7 @@ export function OnboardingFlow({
                         onChange={(e) => set("company_name", e.target.value)}
                       />
                     </Field>
-                    <Field
-                      label="Site internet"
-                      htmlFor="website"
-                      optional
-                      error={errors.website}
-                    >
+                    <Field label="Site internet" htmlFor="website" optional error={errors.website}>
                       <Input
                         id="website"
                         inputMode="url"
@@ -333,10 +286,7 @@ export function OnboardingFlow({
               )}
 
               {step.key === "activity" && (
-                <StepShell
-                  title="Quel est ton domaine d'activité ?"
-                  subtitle="Ça nous aide à adapter le vocabulaire de ton copilote."
-                >
+                <StepShell title="Quel est ton domaine d'activité ?" subtitle="Ça nous aide à adapter le vocabulaire de ton copilote.">
                   <ChoiceGrid
                     name="Domaine d'activité"
                     variant="tile"
@@ -350,18 +300,12 @@ export function OnboardingFlow({
                   />
                   {values.activity_type === "other" && (
                     <div className="mt-4 animate-in fade-in">
-                      <Field
-                        label="Précise ton activité"
-                        htmlFor="activity_other"
-                        error={errors.activity_other}
-                      >
+                      <Field label="Précise ton activité" htmlFor="activity_other" error={errors.activity_other}>
                         <Input
                           id="activity_other"
                           className="h-12 rounded-xl px-4 text-[15px]"
                           value={values.activity_other}
-                          onChange={(e) =>
-                            set("activity_other", e.target.value)
-                          }
+                          onChange={(e) => set("activity_other", e.target.value)}
                         />
                       </Field>
                     </div>
@@ -374,12 +318,7 @@ export function OnboardingFlow({
                   title="Que vends-tu, en quelques mots ?"
                   subtitle="Une ou deux phrases suffisent. Tu pourras détailler tes offres plus tard."
                 >
-                  <Field
-                    label="Ce que tu vends"
-                    htmlFor="offer_summary"
-                    optional
-                    error={errors.offer_summary}
-                  >
+                  <Field label="Ce que tu vends" htmlFor="offer_summary" optional error={errors.offer_summary}>
                     <Textarea
                       id="offer_summary"
                       rows={5}
@@ -393,10 +332,7 @@ export function OnboardingFlow({
               )}
 
               {step.key === "goal" && (
-                <StepShell
-                  title="Qu'attends-tu avant tout de SwayCall ?"
-                  subtitle="Ton copilote mettra l'accent sur ce qui compte pour toi."
-                >
+                <StepShell title="Qu'attends-tu avant tout de SwayCall ?" subtitle="Ton copilote mettra l'accent sur ce qui compte pour toi.">
                   <ChoiceGrid
                     name="Objectif principal"
                     variant="row"
@@ -410,18 +346,12 @@ export function OnboardingFlow({
                   />
                   {values.main_goal === "other" && (
                     <div className="mt-4 animate-in fade-in">
-                      <Field
-                        label="Dis-nous en plus"
-                        htmlFor="main_goal_other"
-                        error={errors.main_goal_other}
-                      >
+                      <Field label="Dis-nous en plus" htmlFor="main_goal_other" error={errors.main_goal_other}>
                         <Input
                           id="main_goal_other"
                           className="h-12 rounded-xl px-4 text-[15px]"
                           value={values.main_goal_other}
-                          onChange={(e) =>
-                            set("main_goal_other", e.target.value)
-                          }
+                          onChange={(e) => set("main_goal_other", e.target.value)}
                         />
                       </Field>
                     </div>
@@ -435,21 +365,9 @@ export function OnboardingFlow({
                   subtitle="L'extension Chrome affiche tes suggestions en temps réel pendant tes rendez-vous."
                 >
                   <ul className="mb-6 grid gap-2.5 sm:grid-cols-3">
-                    <Feature
-                      icon={Mic}
-                      title="Tu le démarres toi-même"
-                      text="Rien n'est capté avant que tu lances ton copilote."
-                    />
-                    <Feature
-                      icon={MessageSquareQuote}
-                      title="Des suggestions courtes"
-                      text="Objections, questions à poser, signaux d'achat."
-                    />
-                    <Feature
-                      icon={Check}
-                      title="Tout est retrouvé"
-                      text="La transcription est enregistrée dans ton espace."
-                    />
+                    <Feature icon={Mic} title="Tu le démarres toi-même" text="Rien n'est capté avant que tu lances ton copilote." />
+                    <Feature icon={MessageSquareQuote} title="Des suggestions courtes" text="Objections, questions à poser, signaux d'achat." />
+                    <Feature icon={Check} title="Tout est retrouvé" text="La transcription est enregistrée dans ton espace." />
                   </ul>
                   <ExtensionSetup storeUrl={extensionStoreUrl} compact />
                 </StepShell>
@@ -458,39 +376,19 @@ export function OnboardingFlow({
 
             <div className="mt-10 flex items-center gap-3 border-t pt-6">
               {index > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="h-11 rounded-full px-5"
-                  onClick={back}
-                  disabled={pending}
-                >
+                <Button type="button" variant="outline" size="lg" className="h-11 rounded-full px-5" onClick={back} disabled={pending}>
                   <ArrowLeft /> <span className="sr-only sm:not-sr-only">Retour</span>
                 </Button>
               )}
               <div className="flex-1" />
               {step.optional && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="text-muted-foreground"
-                  onClick={() => go(true)}
-                  disabled={pending}
-                >
+                <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => go(true)} disabled={pending}>
                   {step.key === "extension" ? "Plus tard" : "Passer"}
                 </Button>
               )}
-              <Button
-                type="submit"
-                size="lg"
-                className="h-11 rounded-full px-5 sm:min-w-40 sm:px-6 font-semibold"
-                disabled={pending}
-              >
+              <Button type="submit" size="lg" className="h-11 rounded-full px-5 sm:min-w-40 sm:px-6 font-semibold" disabled={pending}>
                 {pending ? <Loader2 className="animate-spin" /> : null}
-                {step.key === "extension"
-                  ? "Accéder à mon espace"
-                  : "Continuer"}
+                {step.key === "extension" ? "Accéder à mon espace" : "Continuer"}
                 {!pending && <ArrowRight />}
               </Button>
             </div>
@@ -502,46 +400,24 @@ export function OnboardingFlow({
   );
 }
 
-function StepShell({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}) {
+function StepShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <div>
-      <h1 className="mt-8 text-[32px] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance sm:text-[36px]">
-        {title}
-      </h1>
-      <p className="mt-3 mb-9 max-w-[480px] text-[15px] leading-relaxed text-muted-foreground">
-        {subtitle}
-      </p>
+      <h1 className="mt-8 text-[32px] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance sm:text-[36px]">{title}</h1>
+      <p className="mt-3 mb-9 max-w-[480px] text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>
       {children}
     </div>
   );
 }
 
-function Feature({
-  icon: Icon,
-  title,
-  text,
-}: {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-}) {
+function Feature({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
     <li className="rounded-2xl border bg-secondary/40 p-4">
       <span className="grid size-8 place-items-center rounded-lg bg-brand-900 text-brand-300">
         <Icon className="size-4" />
       </span>
       <span className="mt-3 block text-[13.5px] font-bold">{title}</span>
-      <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">
-        {text}
-      </span>
+      <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">{text}</span>
     </li>
   );
 }
@@ -561,14 +437,7 @@ function ChoiceGrid({
   variant: "tile" | "row";
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={name}
-      className={cn(
-        "grid gap-2.5",
-        variant === "tile" ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2",
-      )}
-    >
+    <div role="radiogroup" aria-label={name} className={cn("grid gap-2.5", variant === "tile" ? "grid-cols-2 sm:grid-cols-3" : "sm:grid-cols-2")}>
       {options.map((o, i) => {
         const checked = value === o.value;
         const Icon = o.icon;
@@ -581,31 +450,18 @@ function ChoiceGrid({
             tabIndex={checked || (!value && i === 0) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => {
-              if (
-                ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(
-                  e.key,
-                )
-              ) {
+              if (["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(e.key)) {
                 e.preventDefault();
-                const delta =
-                  e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
-                const nextOpt =
-                  options[(i + delta + options.length) % options.length]!;
+                const delta = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+                const nextOpt = options[(i + delta + options.length) % options.length]!;
                 onChange(nextOpt.value);
-                const siblings =
-                  e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-                    "button[role='radio']",
-                  );
-                siblings?.[
-                  (i + delta + options.length) % options.length
-                ]?.focus();
+                const siblings = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("button[role='radio']");
+                siblings?.[(i + delta + options.length) % options.length]?.focus();
               }
             }}
             className={cn(
               "group relative flex rounded-2xl border bg-card text-left outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              variant === "tile"
-                ? "h-[118px] flex-col justify-between p-4"
-                : "min-h-[68px] items-center gap-3.5 px-4 py-3 pr-11",
+              variant === "tile" ? "h-[118px] flex-col justify-between p-4" : "min-h-[68px] items-center gap-3.5 px-4 py-3 pr-11",
               checked
                 ? "border-brand-900 bg-brand-900 text-white shadow-[0_14px_30px_-12px_rgb(12_58_43/0.55)]"
                 : "hover:-translate-y-px hover:border-brand-300 hover:shadow-[0_10px_24px_-14px_rgb(12_58_43/0.35)]",
@@ -614,25 +470,17 @@ function ChoiceGrid({
             <span
               className={cn(
                 "grid size-9 shrink-0 place-items-center rounded-xl transition-colors",
-                checked
-                  ? "bg-white/10 text-brand-300"
-                  : "bg-brand-50 text-brand-700 group-hover:bg-brand-100",
+                checked ? "bg-white/10 text-brand-300" : "bg-brand-50 text-brand-700 group-hover:bg-brand-100",
               )}
             >
               <Icon className="size-[18px]" />
             </span>
-            <span className="text-[14.5px] leading-snug font-bold tracking-[-0.01em]">
-              {o.label}
-            </span>
+            <span className="text-[14.5px] leading-snug font-bold tracking-[-0.01em]">{o.label}</span>
             <span
               className={cn(
                 "absolute grid size-5 place-items-center rounded-full transition-all",
-                variant === "tile"
-                  ? "top-3.5 right-3.5"
-                  : "top-1/2 right-4 -translate-y-1/2",
-                checked
-                  ? "scale-100 bg-brand-400 text-brand-900"
-                  : "scale-90 border border-input",
+                variant === "tile" ? "top-3.5 right-3.5" : "top-1/2 right-4 -translate-y-1/2",
+                checked ? "scale-100 bg-brand-400 text-brand-900" : "scale-90 border border-input",
               )}
             >
               {checked && <Check className="size-3" strokeWidth={3} />}
