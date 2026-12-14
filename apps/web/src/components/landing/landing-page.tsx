@@ -130,14 +130,14 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
 /** Barre de navigation posée en haut du hero : logo, liens regroupés dans une pilule en verre, bouton à droite. */
 function Header({ signedIn, primary }: { signedIn: boolean; primary: { href: string; label: string } }) {
   return (
-    <header className="relative z-20 mx-auto flex max-w-[1180px] items-center gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
+    <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-[1180px] items-center gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
       <Link href="/" aria-label="SwayCall, accueil" className="shrink-0">
         <Logo onDark />
       </Link>
 
       <nav
         aria-label="Sections"
-        className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-md md:flex"
+        className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-md lg:flex"
       >
         <a href="#" className="rounded-full bg-white/[0.09] px-4 py-1.5 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]">
           Accueil
@@ -170,36 +170,37 @@ function Header({ signedIn, primary }: { signedIn: boolean; primary: { href: str
 
 function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: string; label: string } }) {
   return (
-    <section className="p-2 sm:p-3">
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#06100c] text-white sm:rounded-[36px]">
+    <section className="px-2 pt-2 sm:px-3 sm:pt-3">
+      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#06100c] text-white sm:rounded-[36px] lg:rounded-[40px]">
         <HeroBackdrop />
         <Header signedIn={signedIn} primary={primary} />
 
-        <div className="relative mx-auto flex max-w-[1180px] flex-col items-center px-5 pt-16 text-center sm:px-8 sm:pt-24">
-          <span className="sc-fade-up inline-flex items-center gap-2 rounded-full bg-white/[0.05] py-1 pr-3.5 pl-3.5 text-[12.5px] font-medium text-white/75 sm:pl-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur">
-            <span className="hidden items-center gap-1.5 rounded-full bg-brand-500/20 px-2 py-0.5 text-[11px] font-bold text-brand-300 ring-1 ring-brand-400/30 sm:inline-flex">
+        {/* Mesures calées sur le modèle de référence : conteneur 960 px, titre clamp(40 px → 72 px), sous-titre 20 px */}
+        <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
+          <span className="sc-appear inline-flex h-8.5 items-center gap-2 rounded-full bg-white/[0.05] pr-3 pl-3 text-[13px] leading-none font-medium text-white/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur [animation-delay:80ms] sm:pl-1.5">
+            <span className="hidden h-5.5 items-center gap-1.5 rounded-full bg-brand-500/20 px-2 text-[12px] font-bold text-brand-300 ring-1 ring-brand-400/30 sm:inline-flex">
               <span className="size-1.5 rounded-full bg-brand-400" />
               Bêta privée
             </span>
             La plateforme de développement commercial
           </span>
 
-          <h1 className="sc-fade-up mt-7 max-w-[1040px] bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.66))] bg-clip-text text-[34px] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance text-transparent sm:text-[46px] lg:text-[56px]">
+          <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[clamp(2.5rem,5.6vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
             Tout ce dont tu as besoin pour transformer tes rendez-vous en clients.
           </h1>
 
-          <p className="sc-fade-up mt-6 max-w-[560px] text-[15.5px] leading-relaxed text-balance text-white/60 sm:text-[17px]">
+          <p className="sc-appear mt-6 max-w-[620px] text-[17px] leading-[1.55] text-pretty text-white/65 [animation-delay:240ms] sm:text-xl sm:leading-[1.5]">
             Prépare tes rendez-vous, trouve les bons mots face aux objections et progresse après chaque appel.
           </p>
 
-          <div className="sc-fade-up mt-9 flex flex-col items-center gap-3 sm:flex-row">
+          <div className="sc-appear mt-8 flex flex-col items-center gap-3 [animation-delay:320ms] sm:flex-row">
             <CtaButton href={primary.href} size="lg" variant="light">
               {primary.label}
               <ArrowRight className="size-4" />
             </CtaButton>
             <a
               href="#piliers"
-              className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-6 py-3.5 text-[15px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.1] hover:text-white"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-white/[0.06] px-6 text-[15px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.1] hover:text-white"
             >
               <Play className="size-3.5 fill-current" />
               Voir comment ça marche
@@ -207,7 +208,8 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
           </div>
         </div>
 
-        <div className="relative mt-14 px-3 sm:mt-20 sm:px-10">
+        {/* Visuel : hauteur visible 300 / 380 / 420 px, la fenêtre file sous le bord du hero */}
+        <div className="sc-appear relative mx-auto mt-12 h-[300px] max-w-[1136px] px-3 [--appear-y:48px] [animation-delay:420ms] sm:mt-14 sm:h-[380px] sm:px-6 lg:h-[420px]">
           <HeroPreview />
         </div>
       </div>
@@ -215,25 +217,19 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
   );
 }
 
-/**
- * Fond du hero : quadrillage qui s'efface dans l'ombre, faisceaux de lumière verts depuis le haut,
- * halo derrière l'aperçu et grain léger pour donner de la matière.
- */
+/** Fond du hero : base sombre, champ de lumière verte qui monte du bas en ondulant, quadrillage qui s'efface vers le haut, grain. */
 function HeroBackdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      {/* Lumière principale */}
-      <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_0%,rgb(31_174_122/0.55),transparent_70%),radial-gradient(45%_35%_at_50%_62%,rgb(31_174_122/0.28),transparent_70%)]" />
-      {/* Quadrillage, visible au centre et fondu dans l'ombre */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.07)_1px,transparent_1px)] bg-[size:72px_72px] bg-[position:center_top] [mask-image:radial-gradient(ellipse_55%_50%_at_50%_30%,black_10%,transparent_75%)]" />
-      {/* Faisceaux verticaux */}
-      <div className="sc-beam absolute top-0 left-[30%] h-[70%] w-[180px] -translate-x-1/2 bg-[linear-gradient(180deg,rgb(95_227_201/0.22),transparent)] blur-2xl" />
-      <div className="sc-beam absolute top-0 left-1/2 h-[80%] w-[260px] -translate-x-1/2 bg-[linear-gradient(180deg,rgb(63_197_148/0.3),transparent)] blur-3xl [animation-delay:-3s]" />
-      <div className="sc-beam absolute top-0 left-[70%] h-[70%] w-[180px] -translate-x-1/2 bg-[linear-gradient(180deg,rgb(95_227_201/0.18),transparent)] blur-2xl [animation-delay:-6s]" />
-      {/* Ombres sur les bords */}
-      <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_20%,transparent_40%,rgb(3_8_6/0.85)_100%)]" />
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [--field-ceiling:490px] sm:[--field-ceiling:590px] lg:[--field-ceiling:640px]">
+      {/* Champ lumineux : dégradé plein en bas, bord supérieur ondulant (nappes floues qui dérivent lentement) */}
+      <div className="absolute inset-x-0 bottom-0 h-(--field-ceiling) bg-[linear-gradient(to_top,rgb(31_174_122/0.95),rgb(22_120_86/0.45)_45%,transparent)]" />
+      <div className="sc-field absolute bottom-[calc(var(--field-ceiling)*0.3)] left-[-20%] h-[calc(var(--field-ceiling)*0.55)] w-[75%] rounded-[50%] bg-[rgb(31_174_122/0.45)] blur-[90px]" />
+      <div className="sc-field absolute right-[-15%] bottom-[calc(var(--field-ceiling)*0.25)] h-[calc(var(--field-ceiling)*0.6)] w-[70%] rounded-[50%] bg-[rgb(63_197_148/0.4)] blur-[100px] [animation-delay:-7s] [animation-direction:reverse]" />
+      <div className="sc-field absolute bottom-[calc(var(--field-ceiling)*0.1)] left-[20%] h-[calc(var(--field-ceiling)*0.5)] w-[60%] rounded-[50%] bg-[rgb(95_227_201/0.3)] blur-[90px] [animation-delay:-13s]" />
+      {/* Quadrillage 28 px, visible en bas, effacé vers le haut */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.08)_1px,transparent_1px)] bg-size-[28px_28px] bg-top [mask-image:linear-gradient(to_top,black_18%,transparent_82%)]" />
       {/* Grain */}
-      <svg className="absolute inset-0 size-full opacity-[0.18] mix-blend-overlay">
+      <svg className="absolute inset-0 size-full opacity-[0.2] mix-blend-overlay">
         <filter id="hero-grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
           <feColorMatrix type="saturate" values="0" />

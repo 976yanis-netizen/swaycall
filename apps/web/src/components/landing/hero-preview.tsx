@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronLeft,
@@ -274,14 +274,29 @@ export function HeroPreview() {
 
   const line = LINES[index];
 
-  return (
-    <figure className="relative mx-auto w-full max-w-[1180px]">
-      {/* Halo vert derrière le cadre */}
-      <div aria-hidden="true" className="absolute inset-x-[8%] -top-10 bottom-0 -z-10 rounded-[50%] bg-[radial-gradient(60%_60%_at_50%_30%,rgb(63_197_148/0.35),transparent_70%)] blur-2xl" />
+  // Léger effet de parallaxe au défilement (comme le modèle de référence).
+  const parallax = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (parallax.current) parallax.current.style.transform = `translateY(${-Math.min(window.scrollY, 1200) * 0.078}px)`;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
+  return (
+    <figure ref={parallax} className="relative mx-auto w-full">
       {/* Cadre en verre, qui file sous le bord du hero */}
-      <div className="rounded-t-[26px] bg-white/[0.07] p-2 pb-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_-20px_80px_-30px_rgb(63_197_148/0.5)] ring-1 ring-white/20 backdrop-blur-md sm:rounded-t-[32px] sm:p-3 sm:pb-0">
-        <div className="overflow-hidden rounded-t-[18px] bg-[#f1f4f2] sm:rounded-t-[22px]">
+      <div className="rounded-[26px] bg-white/[0.06] p-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_-20px_80px_-30px_rgb(63_197_148/0.5)] ring-1 ring-white/20 backdrop-blur-md sm:rounded-[30px] sm:p-3">
+        <div className="overflow-hidden rounded-[18px] bg-[#f1f4f2]">
           {/* Barre du navigateur */}
           <div className="flex items-center gap-3 border-b border-black/[0.06] px-3 py-2.5 sm:px-4">
             <span className="hidden gap-1.5 sm:flex" aria-hidden="true">
@@ -304,10 +319,10 @@ export function HeroPreview() {
           </div>
 
           {/* Réunion + panneau SwayCall */}
-          <div className="grid h-[540px] sm:h-[580px] lg:h-[640px] lg:grid-cols-[1fr_340px]">
+          <div className="grid h-[515px] lg:grid-cols-[1fr_340px]">
             <div className="relative flex min-h-0 flex-col bg-[#121714] p-2.5 sm:p-3">
               {/* Haut de la réunion */}
-              <div className="flex items-center gap-2 px-1.5 pt-1 pb-2.5 text-white/85">
+              <div className="hidden items-center gap-2 px-1.5 pt-1 pb-2.5 text-white/85 sm:flex">
                 <span className="text-[13px] font-semibold">Rendez-vous découverte</span>
                 <Info className="size-3.5 text-white/50" />
                 <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] font-semibold">
@@ -319,7 +334,7 @@ export function HeroPreview() {
               <div className="relative min-h-0 flex-1 overflow-hidden rounded-[16px] bg-[radial-gradient(70%_70%_at_50%_55%,#1d5a43,#0e2c21_75%)] ring-2 ring-brand-400/70">
                 <Prompter line={line} index={index} />
 
-                <div className="absolute inset-0 grid place-items-center pt-60 sm:pt-28">
+                <div className="absolute inset-x-0 top-[262px] flex justify-center sm:top-[232px]">
                   <span className="relative grid size-20 place-items-center rounded-full bg-brand-600 text-[34px] font-semibold text-white sm:size-28 sm:text-[46px]">
                     <span className="absolute -inset-2.5 animate-pulse rounded-full ring-4 ring-brand-300/30 motion-reduce:animate-none" />P
                   </span>
