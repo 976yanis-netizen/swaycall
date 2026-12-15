@@ -10,18 +10,19 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
 import { HeroPreview } from "./hero-preview";
 import { BentoGrid } from "./bento-grid";
-import { BeforeAfter, PromiseTable } from "./landing-visuals";
+import { PromiseTable } from "./landing-visuals";
 import { ProductFacts } from "./product-facts";
 import { PersonaGallery, type Persona } from "./persona-gallery";
-import { DeepGreen, Medallion, SoundWave, type PortraitKey } from "./scene-bits";
+import { DeepGreen, SoundWave } from "./scene-bits";
 import { StepsShowcase } from "./steps-showcase";
-import { WorkflowTabs } from "./workflow-tabs";
+import { FeatureShowcase } from "./feature-showcase";
+import { PlatformShowcase } from "./platform-showcase";
 
 /*
  * Page d'accueil publique de SwayCall, alignée sur le positionnement validé par Ires :
@@ -39,19 +40,6 @@ const NAV = [
   { href: "#faq", label: "FAQ" },
 ];
 
-const AUDIENCES = [
-  "Freelances",
-  "Fondateurs d'agences",
-  "Création de sites",
-  "Branding",
-  "Marketing",
-  "E-commerce",
-  "Coachs",
-  "Consultants",
-  "Formations high ticket",
-  "Accompagnements",
-];
-
 export function LandingPage({ signedIn }: { signedIn: boolean }) {
   const primary = signedIn ? { href: "/accueil", label: "Ouvrir mon espace" } : { href: "/liste-attente", label: "Rejoindre la liste d'attente" };
 
@@ -59,26 +47,26 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
     <div className="sc-landing min-h-svh bg-card">
       <main>
         <Hero signedIn={signedIn} primary={primary} />
-        <AudienceStrip />
+        <Audiences />
 
-        <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
-          <SectionHeading eyebrow="Le constat" title="Arrête de perdre des contrats que tu aurais dû signer.">
-            Décrocher un rendez-vous qualifié te coûte du temps et de l&apos;énergie. Le perdre sur une objection mal gérée
-            te coûte des milliers d&apos;euros.
-          </SectionHeading>
-          <div className="mt-10 sm:mt-12">
-            <BeforeAfter />
+        <section id="fonctionnalites" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
+          <div className="px-3 sm:px-4 lg:px-6">
+            <FeatureShowcase heading={<SectionHeading eyebrow="Fonctionnalités" title="Arrête de perdre des contrats que tu aurais dû signer." align="left" />} />
           </div>
         </section>
 
-        <section id="piliers" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
-          <div className="mx-auto max-w-[1280px] px-4 pb-8 sm:px-10 sm:pb-10">
-            <SectionHeading eyebrow="La plateforme" title="Une plateforme, quatre leviers pour signer plus." align="left" wide>
-              Prépare, convaincs, analyse, progresse. Tout ce qu&apos;il faut pour transformer tes rendez-vous en clients.
-            </SectionHeading>
-          </div>
-          <div className="mx-auto max-w-[1280px]">
-            <WorkflowTabs />
+        <section id="piliers" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
+          <div className="px-3 sm:px-4 lg:px-6">
+            <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-14">
+              <SectionHeading eyebrow="La plateforme" title="Une plateforme, deux leviers pour signer plus." align="left" />
+              <p className="px-3 text-[16px] leading-relaxed text-pretty text-muted-foreground sm:px-0 lg:max-w-[520px] lg:justify-self-end">
+                Prépare tes rendez-vous et retrouve tes échanges dans l&apos;app web. Pendant tes appels Google Meet, l&apos;extension Chrome affiche le
+                prompteur et la transcription dans ton navigateur.
+              </p>
+            </div>
+            <div className="mt-8 sm:mt-10">
+              <PlatformShowcase />
+            </div>
           </div>
           <SectionCta primary={primary} />
         </section>
@@ -111,11 +99,10 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         </section>
 
         <Steps />
-        <Audiences />
         <Privacy />
         <Upcoming />
-        <Faq />
         <FinalCta primary={primary} />
+        <Faq signedIn={signedIn} />
       </main>
 
       <Footer signedIn={signedIn} />
@@ -246,40 +233,6 @@ function HeroBackdrop() {
         <rect width="100%" height="100%" filter="url(#hero-grain)" />
       </svg>
     </div>
-  );
-}
-
-/* --- Bandeau défilant ---------------------------------------------------------- */
-
-const STRIP_FACES: PortraitKey[] = ["freelance", "founder", "provider", "consultant", "trainer"];
-
-function AudienceStrip() {
-  const items = [...AUDIENCES, ...AUDIENCES];
-  return (
-    <section aria-label="Pensé pour" className="mx-auto mt-8 max-w-[1304px] px-2 sm:mt-10 sm:px-3">
-      <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-        <span className="flex -space-x-2.5" aria-hidden="true">
-          {STRIP_FACES.map((f) => (
-            <Medallion key={f} who={f} className="size-8" />
-          ))}
-        </span>
-        <p className="text-center text-[13px] font-semibold text-muted-foreground">Conçu pour les entrepreneurs qui vendent leur expertise</p>
-      </div>
-      <div className="relative mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-        <ul className="sc-marquee flex w-max gap-3">
-          {items.map((a, i) => (
-            <li
-              key={`${a}-${i}`}
-              aria-hidden={i >= AUDIENCES.length}
-              className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-[14px] font-semibold whitespace-nowrap text-secondary-foreground ring-1 ring-border"
-            >
-              <LogoMark className="size-3.5" />
-              {a}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
   );
 }
 
@@ -568,52 +521,69 @@ function SimulationArt() {
 
 /* --- FAQ ----------------------------------------------------------------------- */
 
-const FAQ = [
-  {
-    q: "Qu'est-ce que SwayCall ?",
-    a: "Une plateforme de développement commercial pour les entrepreneurs qui vendent des prestations à forte valeur. Tu y prépares tes rendez-vous, tu es accompagné en direct pendant l'appel pour trouver les bons mots, et tu retrouves ensuite tout ce qui s'est dit.",
-  },
-  {
-    q: "C'est encore un outil d'IA ?",
-    a: "L'IA est le moyen, pas la promesse. Ce qui compte, c'est que tu arrives préparé, que tu répondes mieux aux objections et que tu signes plus de contrats.",
-  },
-  {
-    q: "Avec quels outils de visio ça fonctionne ?",
-    a: "Google Meet, dans Google Chrome, grâce à une extension. D'autres plateformes pourront suivre, mais rien n'est encore annoncé.",
-  },
-  {
-    q: "Mon prospect voit-il le copilote ?",
-    a: "Non. Le copilote s'affiche uniquement dans ton navigateur, par-dessus ta réunion. Il n'apparaît pas dans la réunion de tes interlocuteurs. Évite simplement de partager l'onglet de la réunion à l'écran.",
-  },
-  {
-    q: "Est-ce que mes appels sont enregistrés ?",
-    a: "L'audio brut n'est jamais conservé. Seule la transcription texte est enregistrée dans ton espace, et tu choisis sa durée de conservation dans les paramètres.",
-  },
-  {
-    q: "Puis-je poser des questions au copilote pendant l'appel ?",
-    a: "Pas de chat pendant l'appel : il te distrairait. Le bouton « Aide » te propose une suggestion à la demande, sans rien taper.",
-  },
-  {
-    q: "Combien ça coûte ?",
-    a: "SwayCall est en bêta privée : on ouvre les accès progressivement aux inscrits de la liste d'attente. Les tarifs ne sont pas encore annoncés.",
-  },
-];
+const linkClass = "font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600";
 
-function Faq() {
+/** Réponses courtes, reprises de ce que le produit fait réellement (docs/etat-v0.md). */
+function faqItems(signedIn: boolean): { q: string; a: React.ReactNode }[] {
+  return [
+    {
+      q: "Comment SwayCall m'aide pendant un appel ?",
+      a: "Une fois l'écoute lancée et le consentement validé, l'extension affiche en haut de ta réunion la réplique à dire face à une objection, une question ou un signal d'achat. Le bouton « Aide » te propose une suggestion à la demande, sans rien taper.",
+    },
+    {
+      q: "Avec quels outils de visio puis-je l'utiliser ?",
+      a: "Google Meet, dans Google Chrome, grâce à l'extension SwayCall. D'autres plateformes pourront suivre, mais rien n'est encore annoncé.",
+    },
+    {
+      q: "Mon prospect voit-il le prompteur ?",
+      a: "Non. Le prompteur s'affiche uniquement dans ton navigateur, par-dessus ta réunion, pas dans celle de tes interlocuteurs. Évite simplement de partager l'onglet de la réunion à l'écran.",
+    },
+    {
+      q: "Qu'est-ce que je retrouve après l'appel ?",
+      a: "Dans l'app web, chaque rendez-vous garde sa transcription texte et les suggestions reçues. L'audio brut n'est jamais conservé. Les analyses de performance arrivent bientôt.",
+    },
+    {
+      q: "Comment rejoindre la bêta ?",
+      a: signedIn ? (
+        <>
+          Tu as déjà ton accès.{" "}
+          <Link href="/accueil" className={linkClass}>
+            Ouvre ton espace
+          </Link>{" "}
+          pour préparer ton prochain rendez-vous.
+        </>
+      ) : (
+        <>
+          Inscris-toi sur la{" "}
+          <Link href="/liste-attente" className={linkClass}>
+            liste d&apos;attente
+          </Link>
+          . Les accès sont ouverts progressivement. Déjà invité ?{" "}
+          <Link href="/connexion" className={linkClass}>
+            Connecte-toi
+          </Link>
+          .
+        </>
+      ),
+    },
+  ];
+}
+
+function Faq({ signedIn }: { signedIn: boolean }) {
   return (
-    <section id="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-12">
-        <SectionHeading eyebrow="FAQ" title="Tu te poses encore des questions ?" align="left" small />
-        <div className="grid items-start gap-2.5 md:grid-cols-2">
-          {FAQ.map((f) => (
-            <details key={f.q} className="group rounded-[18px] bg-background ring-1 ring-border open:bg-card open:shadow-[var(--shadow-md)]">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-bold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+    <section id="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-24">
+      <div className="grid gap-8 px-3 sm:px-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14 lg:px-6">
+        <SectionHeading eyebrow="FAQ" title="Tes questions, nos réponses." align="left" small />
+        <div className="divide-y divide-border border-y border-border">
+          {faqItems(signedIn).map((f) => (
+            <details key={f.q} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[16px] font-bold tracking-[-0.01em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-card ring-1 ring-border transition-transform group-open:rotate-180 group-open:bg-brand-900 group-open:text-white group-open:ring-brand-900">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full ring-1 ring-border transition-transform group-open:rotate-180">
                   <ChevronDown className="size-4" />
                 </span>
               </summary>
-              <p className="px-5 pb-5 text-[14px] leading-relaxed text-muted-foreground">{f.a}</p>
+              <p className="max-w-[62ch] pb-5 text-[15px] leading-relaxed text-muted-foreground">{f.a}</p>
             </details>
           ))}
         </div>
@@ -658,7 +628,7 @@ function FinalCta({ primary }: { primary: { href: string; label: string } }) {
 
 function Footer({ signedIn }: { signedIn: boolean }) {
   return (
-    <footer className="mx-auto max-w-[1180px] px-5 pt-16 pb-10 sm:px-8">
+    <footer className="mx-auto mt-16 max-w-[1280px] border-t border-border px-5 pt-14 pb-10 sm:mt-24 sm:px-10">
       <div className="flex flex-col gap-10 border-b border-border pb-10 md:flex-row md:items-start md:justify-between">
         <div className="max-w-[320px]">
           <Logo />
@@ -670,7 +640,7 @@ function Footer({ signedIn }: { signedIn: boolean }) {
           <div>
             <p className="font-bold">Produit</p>
             <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
-              {NAV.map((n) => (
+              {[{ href: "#fonctionnalites", label: "Fonctionnalités" }, ...NAV].map((n) => (
                 <li key={n.href}>
                   <a href={n.href} className="hover:text-foreground">
                     {n.label}
