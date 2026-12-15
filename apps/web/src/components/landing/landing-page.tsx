@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
 import { HeroPreview } from "./hero-preview";
 import { PersonaGallery, type Persona } from "./persona-gallery";
-import { StepsShowcase } from "./steps-showcase";
+import { HowItWorks } from "./how-it-works";
 import { FeatureShowcase } from "./feature-showcase";
 import { PlatformShowcase } from "./platform-showcase";
 
@@ -256,33 +256,24 @@ function SectionCta({ primary }: { primary: { href: string; label: string } }) {
 
 /* --- Étapes -------------------------------------------------------------------- */
 
-const STEPS = [
-  {
-    title: "Présente ton activité",
-    text: "Quelques questions sur ce que tu vends et à qui. Ton copilote apprend ton offre.",
-  },
-  {
-    title: "Installe l'extension",
-    text: "Ajoute-la à Chrome et connecte-la à ton compte en un clic, sans ressaisir de mot de passe.",
-  },
-  {
-    title: "Lance ton rendez-vous",
-    text: "Ouvre Google Meet, choisis ta préparation, valide le consentement. Ton copilote est là.",
-  },
-];
-
 function Steps() {
   return (
     <section id="comment-ca-marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
-      <div className="mx-auto max-w-[1280px]">
-        <StepsShowcase
-          steps={STEPS}
-          heading={
-            <SectionHeading eyebrow="Comment ça marche" title="Opérationnel en 3 étapes." dark>
-              Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall.
-            </SectionHeading>
-          }
-        />
+      <div className="relative mx-auto max-w-[1280px] rounded-[28px] bg-[#070b09] px-5 pt-12 pb-14 sm:rounded-[36px] sm:px-10 sm:pt-16 sm:pb-20 lg:px-14">
+        {/* Repères fins, comme une grille de mise en page */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-5 hidden border-l border-white/[0.06] sm:left-10 sm:block lg:left-14" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-5 hidden border-r border-white/[0.06] sm:right-10 sm:block lg:right-14" />
+        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start lg:gap-14 sm:px-3">
+          <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[40px]">
+            De ton activité à ton rendez&#8209;vous, <span className="text-white/45">étape par étape</span>
+          </h2>
+          <p className="text-[14.5px] leading-relaxed text-white/55 lg:pt-2">
+            Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall. Les aperçus sont illustratifs.
+          </p>
+        </div>
+        <div className="relative mt-12 sm:mt-16 sm:px-3">
+          <HowItWorks />
+        </div>
       </div>
     </section>
   );
