@@ -60,7 +60,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         <Hero signedIn={signedIn} primary={primary} />
         <AudienceStrip />
 
-        <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
+        <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
           <SectionHeading eyebrow="Le constat" title="Arrête de perdre des contrats que tu aurais dû signer.">
             Décrocher un rendez-vous qualifié te coûte du temps et de l&apos;énergie. Le perdre sur une objection mal gérée
             te coûte des milliers d&apos;euros.
@@ -71,7 +71,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         </section>
 
         <section id="piliers" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
-          <div className="mx-auto max-w-[1240px] px-3 pb-8 sm:px-5 sm:pb-10">
+          <div className="mx-auto max-w-[1280px] px-4 pb-8 sm:px-10 sm:pb-10">
             <SectionHeading eyebrow="La plateforme" title="Une plateforme, quatre leviers pour signer plus." align="left" wide>
               Prépare, convaincs, analyse, progresse. Tout ce qu&apos;il faut pour transformer tes rendez-vous en clients.
             </SectionHeading>
@@ -82,7 +82,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           <SectionCta primary={primary} />
         </section>
 
-        <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
+        <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
           <SectionHeading eyebrow="Au quotidien" title="Tout ton arsenal commercial, au même endroit.">
             Offres, arguments, connaissances, rendez-vous : ton copilote s&apos;appuie sur tout ce que tu lui donnes.
           </SectionHeading>
@@ -92,7 +92,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         </section>
 
         {/* Parti pris et chiffres : une seule composition claire, plus dense */}
-        <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
+        <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
           <div className="rounded-[32px] bg-background p-5 ring-1 ring-border sm:p-10">
             <div className="grid gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-10">
               <SectionHeading eyebrow="Notre parti pris" title="On ne te vend pas de l'IA. On t'aide à signer." align="left">
@@ -254,7 +254,7 @@ const STRIP_FACES: PortraitKey[] = ["freelance", "founder", "provider", "consult
 function AudienceStrip() {
   const items = [...AUDIENCES, ...AUDIENCES];
   return (
-    <section aria-label="Pensé pour" className="mx-auto mt-8 max-w-[1240px] px-5 sm:mt-10 sm:px-8">
+    <section aria-label="Pensé pour" className="mx-auto mt-8 max-w-[1304px] px-2 sm:mt-10 sm:px-3">
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <span className="flex -space-x-2.5" aria-hidden="true">
           {STRIP_FACES.map((f) => (
@@ -301,7 +301,7 @@ function SectionHeading({
   small?: boolean;
 }) {
   return (
-    <div className={cn(wide ? "max-w-[860px]" : "max-w-[720px]", align === "center" && "mx-auto text-center")}>
+    <div className={cn(wide ? "max-w-[860px]" : "max-w-[720px]", align === "center" && "mx-auto text-center", !dark && "px-3 sm:px-0")}>
       <span
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold tracking-[0.02em]",
@@ -388,7 +388,7 @@ const PERSONAS: Persona[] = [
 
 function Audiences() {
   return (
-    <section className="mx-auto max-w-[1300px] px-5 pt-12 sm:px-8 sm:pt-20">
+    <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
       <SectionHeading eyebrow="Pour qui" title="Fait pour ceux qui vendent leur expertise." wide>
         Tu excelles dans ton métier. SwayCall t&apos;aide à le vendre au prix qu&apos;il vaut.
       </SectionHeading>
@@ -480,7 +480,7 @@ function Upcoming() {
     { art: <SimulationArt />, title: "Simulation de rendez-vous", text: "T'entraîner face à un prospect avant les rendez-vous qui comptent." },
   ];
   return (
-    <section className="mx-auto max-w-[1240px] px-5 pt-12 sm:px-8 sm:pt-20">
+    <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
       <div className="mx-auto max-w-[620px] text-center">
         <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
         <h2 className="mt-5 text-[28px] leading-[1.08] font-extrabold tracking-[-0.04em] sm:text-[34px]">Et ce n&apos;est que le début.</h2>
@@ -599,7 +599,7 @@ const FAQ = [
 
 function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-[1240px] scroll-mt-24 px-5 pt-12 sm:px-8 sm:pt-20">
+    <section id="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-12">
         <SectionHeading eyebrow="FAQ" title="Tu te poses encore des questions ?" align="left" small />
         <div className="grid items-start gap-2.5 md:grid-cols-2">
