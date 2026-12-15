@@ -14,7 +14,7 @@ import {
 import { LogoMark } from "@/components/brand/logo";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { cn } from "@/lib/utils";
-import { ExampleTag, Mark, Medallion, PrompterBar, SayCard, SoundWave, STORY } from "./scene-bits";
+import { Mark, Medallion, PrompterBar, SayCard, SoundWave, STORY } from "./scene-bits";
 
 /*
  * Composants visuels de la page d'accueil (serveur, sans JavaScript côté client).
@@ -72,7 +72,6 @@ function CallPanel() {
       className="relative min-h-[420px] overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#0e3a2b,#145c43_55%,#3fae86)] sm:min-h-[480px]"
     >
       <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(70%_60%_at_0%_0%,rgb(255_255_255/0.14),transparent_60%)]" />
-      <ExampleTag dark className="absolute top-5 left-5 z-10" />
       {/* Fenêtre de visio recadrée qui déborde en bas à droite, comme une capture produit */}
       <div aria-hidden="true" className="absolute top-16 left-6 -right-10 -bottom-10 rounded-tl-[22px] bg-white/95 p-1.5 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] sm:left-12">
         <div className="flex items-center gap-1.5 px-2.5 py-2">
@@ -201,7 +200,6 @@ export function BentoGrid() {
         title="Des offres prêtes à défendre"
         text="Ajoute tes arguments et tes réponses aux objections une fois. Ton copilote les ressort au bon moment."
       >
-        <ExampleTag dark />
         <OfferFan />
       </BentoCard>
       <BentoCard
@@ -216,11 +214,9 @@ export function BentoGrid() {
         title="Bloqué ? Un clic."
         text="Un blanc, une question piège : appuie sur « Aide » et une réplique s'affiche. Rien à taper."
       >
-        <ExampleTag dark />
         <HelpGlow />
       </BentoCard>
       <BentoCard className="md:col-span-3" sceneClass="h-[300px] sm:h-full sm:min-h-[340px]" label="Exemple : une objection et sa réplique">
-        <ExampleTag dark />
         <ObjectionToReply />
       </BentoCard>
       <BentoCard
@@ -228,7 +224,6 @@ export function BentoGrid() {
         title="Ton activité, en un coup d'œil"
         text="Appels, temps en rendez-vous, suggestions reçues : suis ton rythme semaine après semaine."
       >
-        <ExampleTag dark />
         <WeekBars />
       </BentoCard>
     </div>
