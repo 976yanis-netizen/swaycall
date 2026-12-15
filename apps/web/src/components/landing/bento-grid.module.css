@@ -5,13 +5,9 @@
   --gap: 18px;
   max-width: 1280px;
   margin-inline: auto;
-  padding: 16px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--gap);
-  border-radius: 32px;
-  background: radial-gradient(100% 125% at 48% -41%, #1a2c23, #0b130f 72%);
-  box-shadow: inset 0 0 0 1px rgb(174 216 193 / 0.075);
   animation: bento-in 180ms ease-out both;
 }
 @keyframes bento-in {
@@ -125,7 +121,7 @@
   .aide .copy { align-self: center; padding: 24px 30px 24px 12px; }
 }
 @media (max-width: 767px) {
-  .bento { padding: 10px; grid-template-columns: minmax(0, 1fr); gap: 12px; border-radius: 25px; }
+  .bento { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .card { grid-column: auto; border-radius: 18px; }
   .scene { max-width: 460px; }
   .copy { padding: 8px 20px 21px; }
