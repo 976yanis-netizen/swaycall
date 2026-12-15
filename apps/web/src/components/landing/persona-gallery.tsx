@@ -42,7 +42,7 @@ export function PersonaGallery({ personas }: { personas: Persona[] }) {
     <div className="relative">
       <ul
         ref={track}
-        className="sc-noscrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-1.5 lg:overflow-visible lg:px-0"
+        className="sc-noscrollbar -mx-2 flex snap-x snap-mandatory scroll-px-2 gap-2 overflow-x-auto px-2 pb-1 sm:-mx-3 sm:scroll-px-3 sm:px-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-1.5 lg:overflow-visible lg:px-0"
         aria-label="Profils"
       >
         {personas.map((p) => (
