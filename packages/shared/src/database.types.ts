@@ -479,6 +479,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"waitlist_entries": {
+                  Row: {
+                    "activity": string | null,"created_at": string,"email": string,"first_name": string | null,"id": string,"invited_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity"?: string | null,"created_at"?: string,"email": string,"first_name"?: string | null,"id"?: string,"invited_at"?: string | null
+                  }
+                  Update: {
+                    "activity"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string | null,"id"?: string,"invited_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"workspace_members": {
                   Row: {
                     "created_at": string,"role": string,"user_id": string,"workspace_id": string

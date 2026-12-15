@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { waitlistSchema } from "@swaycall/shared";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeNext } from "@/lib/supabase/proxy";
@@ -85,6 +86,47 @@ export async function requestInvitation(_: ActionResult | null, formData: FormDa
     logError("invite", e);
   }
   return generic;
+}
+
+/**
+ * Inscription à la liste d'attente. Même réponse qu'une adresse soit nouvelle ou déjà inscrite,
+ * pour ne pas révéler qui est sur la liste.
+ */
+export async function joinWaitlist(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const parsed = waitlistSchema.safeParse({
+    email: formData.get("email"),
+    firstName: formData.get("firstName") ?? undefined,
+    activity: formData.get("activity") ?? undefined,
+    website: formData.get("website") ?? undefined,
+  });
+  const done: ActionResult = {
+    ok: true,
+    message: "C'est noté ! Tu fais partie de la liste d'attente. On t'écrit dès qu'une place se libère pour toi.",
+  };
+  if (!parsed.success) {
+    // Champ piège rempli : un robot. On fait comme si tout s'était bien passé.
+    if (parsed.error.issues.some((i) => i.path[0] === "website")) return done;
+    return fail(parsed.error.issues[0]?.message ?? "Vérifie les informations saisies.");
+  }
+  const { email, firstName, activity } = parsed.data;
+
+  const ip = await clientIp();
+  if (!(await rateLimit(`waitlist-ip:${ip}`, 10, 3600)) || !(await rateLimit(`waitlist-email:${email}`, 3, 3600))) {
+    return fail("Trop de demandes. Réessaie un peu plus tard.");
+  }
+
+  try {
+    const admin = createAdminClient();
+    // Table sans espace de travail (publique, côté serveur uniquement) ; doublon ignoré.
+    const { error } = await admin
+      .from("waitlist_entries")
+      .upsert({ email, first_name: firstName, activity }, { onConflict: "email", ignoreDuplicates: true });
+    if (error) throw error;
+  } catch (e) {
+    logError("waitlist", e);
+    return fail("Impossible d'enregistrer ton inscription pour le moment. Réessaie dans un instant.");
+  }
+  return done;
 }
 
 export async function requestPasswordReset(_: ActionResult | null, formData: FormData): Promise<ActionResult> {

@@ -8,8 +8,8 @@ export function AuthTopLink() {
   const pathname = usePathname();
   const [hint, label, href] =
     pathname === "/connexion"
-      ? ["Pas encore de compte ?", "Rejoindre la bêta", "/inscription"]
-      : pathname === "/inscription"
+      ? ["Pas encore de compte ?", "Rejoindre la liste d'attente", "/liste-attente"]
+      : pathname === "/inscription" || pathname === "/liste-attente"
         ? ["Déjà un compte ?", "Se connecter", "/connexion"]
         : pathname.startsWith("/bienvenue")
           ? [null, null, null]

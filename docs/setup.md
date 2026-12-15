@@ -73,6 +73,8 @@ Le projet `swaycall` existe déjà (région eu-west-3, référence `khblmfvirodj
 
 Inviter des bêta-testeurs sur le projet hébergé : mets l'URL et la clé secrète du projet hébergé dans `apps/web/.env.local` (ou exporte-les) puis `pnpm invite ajouter adresse@exemple.fr`. Tu peux aussi insérer une ligne dans la table `beta_invitations` depuis le Table Editor.
 
+Liste d'attente du site : `pnpm invite attente` affiche les inscrits (table `waitlist_entries`, visible aussi dans le Table Editor). Pour en faire entrer un : `pnpm invite ajouter son@email.fr`, puis préviens-le qu'il peut activer son accès sur `/inscription`.
+
 ## 3. Google OAuth
 
 1. Google Cloud Console > APIs & Services > **OAuth consent screen** : type External, nom « SwayCall », e-mail d'assistance, domaine `swaycall.fr`. Ajoute les testeurs tant que l'app n'est pas publiée.

@@ -5,6 +5,7 @@
  *   pnpm invite ajouter prenom@exemple.fr "note facultative"
  *   pnpm invite retirer prenom@exemple.fr
  *   pnpm invite liste
+ *   pnpm invite attente            (inscrits de la liste d'attente du site)
  *
  * Utilise la clé secrète Supabase (SUPABASE_SECRET_KEY), lue depuis apps/web/.env.local.
  * Une adresse ajoutée peut ensuite s'inscrire (Google ou e-mail) ; les autres sont refusées
@@ -18,7 +19,8 @@ if (!url || !key) {
 }
 const [command, rawEmail, note] = process.argv.slice(2);
 const headers = { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" };
-const rest = `${url.replace(/\/$/, "")}/rest/v1/beta_invitations`;
+const base = `${url.replace(/\/$/, "")}/rest/v1`;
+const rest = `${base}/beta_invitations`;
 const email = rawEmail?.trim().toLowerCase();
 const validEmail = (e) => typeof e === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
@@ -40,6 +42,12 @@ switch (command) {
       method: "POST",
       headers: { prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify({ email, note: note ?? null, revoked_at: null }),
+    });
+    // Si la personne venait de la liste d'attente, on la marque comme invitée.
+    await call(`${base}/waitlist_entries?email=eq.${encodeURIComponent(email)}&invited_at=is.null`, {
+      method: "PATCH",
+      headers: { prefer: "return=minimal" },
+      body: JSON.stringify({ invited_at: new Date().toISOString() }),
     });
     console.log(`✓ ${email} peut maintenant s'inscrire à la bêta.`);
     break;
@@ -65,6 +73,18 @@ switch (command) {
     }
     break;
   }
+  case "attente":
+  case "waitlist": {
+    const rows = await call(`${base}/waitlist_entries?select=email,first_name,activity,created_at,invited_at&order=created_at.asc`);
+    if (rows.length === 0) console.log("Personne sur la liste d'attente pour l'instant.");
+    for (const r of rows) {
+      const date = new Date(r.created_at).toLocaleDateString("fr-FR");
+      const status = r.invited_at ? "invitée" : "en attente";
+      console.log(`${r.email.padEnd(36)} ${status.padEnd(11)} ${date.padEnd(11)} ${(r.first_name ?? "").padEnd(16)} ${r.activity ?? ""}`);
+    }
+    console.log(`\n${rows.length} inscrit(s), dont ${rows.filter((r) => !r.invited_at).length} en attente. Pour inviter : pnpm invite ajouter <email>`);
+    break;
+  }
   default:
-    console.log('Usage : pnpm invite ajouter <email> ["note"] | retirer <email> | liste');
+    console.log('Usage : pnpm invite ajouter <email> ["note"] | retirer <email> | liste | attente');
 }

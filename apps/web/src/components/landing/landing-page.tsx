@@ -53,7 +53,7 @@ const AUDIENCES = [
 ];
 
 export function LandingPage({ signedIn }: { signedIn: boolean }) {
-  const primary = signedIn ? { href: "/accueil", label: "Ouvrir mon espace" } : { href: "/inscription", label: "Rejoindre la bêta" };
+  const primary = signedIn ? { href: "/accueil", label: "Ouvrir mon espace" } : { href: "/liste-attente", label: "Rejoindre la liste d'attente" };
 
   return (
     <div className="sc-landing min-h-svh bg-card">
@@ -157,7 +157,8 @@ function Header({ signedIn, primary }: { signedIn: boolean; primary: { href: str
           href={primary.href}
           className="rounded-full bg-white/[0.06] px-4 py-2 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.12]"
         >
-          {primary.label}
+          {/* Libellé court dans la barre : le libellé complet chevaucherait la navigation centrée. */}
+          {signedIn ? primary.label : "Liste d'attente"}
         </Link>
       </div>
     </header>
@@ -338,7 +339,7 @@ function SectionCta({ primary }: { primary: { href: string; label: string } }) {
         {primary.label}
         <ArrowRight className="size-4" />
       </CtaButton>
-      <span className="text-[12.5px] text-muted-foreground">Bêta privée, sur invitation</span>
+      <span className="text-[12.5px] text-muted-foreground">Accès ouverts progressivement</span>
     </div>
   );
 }
@@ -485,7 +486,7 @@ function Upcoming() {
       <div className="mx-auto max-w-[620px] text-center">
         <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
         <h2 className="mt-5 text-[28px] leading-[1.08] font-extrabold tracking-[-0.04em] sm:text-[34px]">Et ce n&apos;est que le début.</h2>
-        <p className="mt-3 text-[16px] leading-relaxed text-balance text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les membres de la bêta y auront accès en premier.</p>
+        <p className="mt-3 text-[16px] leading-relaxed text-balance text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les inscrits de la liste d&apos;attente y auront accès en premier.</p>
       </div>
       <ul className="mt-10 grid gap-3 sm:mt-12 md:grid-cols-3">
         {items.map((it) => (
@@ -594,7 +595,7 @@ const FAQ = [
   },
   {
     q: "Combien ça coûte ?",
-    a: "SwayCall est en bêta privée, accessible sur invitation. Les tarifs ne sont pas encore annoncés.",
+    a: "SwayCall est en bêta privée : on ouvre les accès progressivement aux inscrits de la liste d'attente. Les tarifs ne sont pas encore annoncés.",
   },
 ];
 
@@ -639,7 +640,7 @@ function FinalCta({ primary }: { primary: { href: string; label: string } }) {
             Prêt à transformer ton prochain rendez&#8209;vous en client ?
           </h2>
           <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/65">
-            Mieux répondre aujourd&apos;hui. Mieux vendre demain. Rejoins la bêta privée de SwayCall.
+            Mieux répondre aujourd&apos;hui. Mieux vendre demain. Rejoins la liste d&apos;attente de SwayCall.
           </p>
           <div className="mt-9">
             <CtaButton href={primary.href} size="lg">
@@ -695,8 +696,8 @@ function Footer({ signedIn }: { signedIn: boolean }) {
                     </Link>
                   </li>
                   <li>
-                    <Link href="/inscription" className="hover:text-foreground">
-                      Rejoindre la bêta
+                    <Link href="/liste-attente" className="hover:text-foreground">
+                      Rejoindre la liste d&apos;attente
                     </Link>
                   </li>
                 </>
