@@ -1,25 +1,11 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronDown,
-  EyeOff,
-  KeyRound,
-  Lock,
-  MicOff,
-  Play,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Play, Sparkles } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
 import { HeroPreview } from "./hero-preview";
-import { BentoGrid } from "./bento-grid";
-import { PromiseTable } from "./landing-visuals";
-import { ProductFacts } from "./product-facts";
 import { PersonaGallery, type Persona } from "./persona-gallery";
-import { DeepGreen, SoundWave } from "./scene-bits";
 import { StepsShowcase } from "./steps-showcase";
 import { FeatureShowcase } from "./feature-showcase";
 import { PlatformShowcase } from "./platform-showcase";
@@ -36,7 +22,6 @@ import { PlatformShowcase } from "./platform-showcase";
 const NAV = [
   { href: "#piliers", label: "La plateforme" },
   { href: "#comment-ca-marche", label: "Comment ça marche" },
-  { href: "#confidentialite", label: "Confidentialité" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -71,35 +56,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           <SectionCta primary={primary} />
         </section>
 
-        <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
-          <SectionHeading eyebrow="Au quotidien" title="Tout ton arsenal commercial, au même endroit.">
-            Offres, arguments, connaissances, rendez-vous : ton copilote s&apos;appuie sur tout ce que tu lui donnes.
-          </SectionHeading>
-          <div className="mt-10 sm:mt-12">
-            <BentoGrid />
-          </div>
-        </section>
-
-        {/* Parti pris et chiffres : une seule composition claire, plus dense */}
-        <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
-          <div className="rounded-[32px] bg-background p-5 ring-1 ring-border sm:p-10">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-10">
-              <SectionHeading eyebrow="Notre parti pris" title="On ne te vend pas de l'IA. On t'aide à signer." align="left">
-                L&apos;IA est le moyen, pas la promesse. Ce qui compte, c&apos;est le contrat au bout du rendez-vous.
-              </SectionHeading>
-              <PromiseTable />
-            </div>
-            <div className="mt-12 grid gap-6 border-t border-border pt-10 sm:mt-14 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-10">
-              <SectionHeading eyebrow="En chiffres" title="Pensé pour la vente, jusqu'au moindre détail." align="left" small>
-                Des faits sur le produit, pas des promesses.
-              </SectionHeading>
-              <ProductFacts />
-            </div>
-          </div>
-        </section>
-
         <Steps />
-        <Privacy />
         <Upcoming />
         <FinalCta primary={primary} />
         <Faq signedIn={signedIn} />
@@ -351,78 +308,6 @@ function Audiences() {
         <PersonaGallery personas={PERSONAS} />
       </div>
     </section>
-  );
-}
-
-/* --- Confidentialité ----------------------------------------------------------- */
-
-const PRIVACY = [
-  { icon: ShieldCheck, title: "Rien sans ton accord", text: "Aucune écoute sans ton action explicite, après un écran de consentement." },
-  { icon: MicOff, title: "Zéro audio conservé", text: "Le son sert à la transcription en direct. L'audio brut n'est jamais stocké." },
-  { icon: EyeOff, title: "Visible par toi seul", text: "Le copilote s'affiche dans ton navigateur, pas dans la réunion de ton prospect." },
-  { icon: Lock, title: "Tes données restent à toi", text: "Chaque espace est isolé : personne d'autre ne voit tes appels, tes offres ou tes documents." },
-  { icon: KeyRound, title: "Aucune clé exposée", text: "L'extension n'utilise que des accès temporaires, renouvelés automatiquement." },
-];
-
-/** Bouclier de verre posé sur l'onde de la conversation. */
-function GlassShield() {
-  return (
-    <div aria-hidden="true" className="relative mx-auto grid h-[280px] w-full max-w-[420px] place-items-center sm:h-[320px]">
-      <span className="absolute top-1/2 left-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/25 blur-3xl" />
-      {/* L'onde passe derrière le bouclier */}
-      <span className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center text-brand-300/70">
-        <SoundWave bars={44} className="h-20 gap-[5px] [&>span]:w-[4px]" />
-      </span>
-      <div
-        className="relative grid h-[250px] w-[206px] place-items-center bg-[linear-gradient(165deg,#2f5b4a,#143628)]"
-        style={{ clipPath: "path('M103 0 L206 34 C206 140 170 210 103 250 C36 210 0 140 0 34 Z')" }}
-      >
-        <span className="absolute inset-0 bg-[linear-gradient(160deg,rgb(255_255_255/0.22),transparent_45%,rgb(63_197_148/0.18))]" />
-        <CopilotOrb size={72} state="idle" />
-      </div>
-    </div>
-  );
-}
-
-function Privacy() {
-  return (
-    <section id="confidentialite" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
-      <div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-[28px] bg-[#06100c] px-5 py-12 sm:rounded-[36px] sm:px-10 sm:py-16 lg:px-14">
-        <DeepGreen glow="50% 0%" />
-        <div className="relative">
-          <SectionHeading eyebrow="Confidentialité" title="Invisible pour ton prospect. Irréprochable pour toi." dark wide>
-            Un copilote qui écoute tes rendez-vous doit être exemplaire. Nos règles, appliquées dans le produit.
-          </SectionHeading>
-          {/* Bento : le bouclier occupe un grand carré, les garanties l'entourent */}
-          <ul className="mt-10 grid gap-3 sm:mt-12 md:grid-cols-3">
-            <li className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(180deg,#132019,#0b1310)] ring-1 ring-white/[0.08] md:col-span-2 md:row-span-2">
-              <div className="flex h-full min-h-[300px] items-center justify-center p-4">
-                <GlassShield />
-              </div>
-            </li>
-            {PRIVACY.map((p) => (
-              <PrivacyCard key={p.title} {...p} />
-            ))}
-          </ul>
-          <p className="mx-auto mt-6 max-w-[520px] text-center text-[13px] leading-relaxed text-white/45">
-            L&apos;écran de consentement est une aide : pense à informer tes interlocuteurs selon les règles qui s&apos;appliquent à toi.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function PrivacyCard({ icon: Icon, title, text }: (typeof PRIVACY)[number]) {
-  return (
-    <li className="rounded-[24px] bg-[linear-gradient(180deg,#132019,#0b1310)] p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] ring-1 ring-white/[0.08]">
-      <span className="relative grid size-10 place-items-center rounded-full bg-brand-400/10 text-brand-300 ring-1 ring-brand-400/30">
-        <span aria-hidden="true" className="absolute inset-0 rounded-full shadow-[0_0_24px_2px_rgb(63_197_148/0.25)]" />
-        <Icon className="relative size-[18px]" />
-      </span>
-      <h3 className="mt-5 text-[16px] font-bold tracking-[-0.01em] text-white">{title}</h3>
-      <p className="mt-1.5 text-[14px] leading-relaxed text-white/55">{text}</p>
-    </li>
   );
 }
 
