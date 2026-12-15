@@ -169,7 +169,7 @@ export function WorkflowTabs() {
           </div>
 
           {/* Grande fenêtre recadrée : le bord droit et le bas s'effacent, un élément flotte devant */}
-          <div id="pilier-panneau" role="tabpanel" aria-labelledby={`pilier-${pillar.key}`} className="relative -mr-4 sm:-mr-10">
+          <div id="pilier-panneau" role="tabpanel" aria-labelledby={`pilier-${pillar.key}`} className="relative -mr-12 sm:-mr-24">
             <ProductWindow active={pillar.key} />
           </div>
         </div>
@@ -188,8 +188,15 @@ function ProductWindow({ active }: { active: PillarKey }) {
   ] as const;
   return (
     <div className="relative h-[400px] sm:h-[440px]">
-      <div className="absolute inset-0 overflow-hidden rounded-tl-[22px] bg-sidebar p-1.5 pb-0 ring-1 ring-white/10 [mask-image:linear-gradient(to_bottom,black_70%,transparent),linear-gradient(to_left,transparent,black_18%)] [mask-composite:intersect] sm:rounded-tl-[26px]">
-        <div className="flex h-full gap-1.5">
+      {/* Cadre blanc façon fenêtre macOS, comme dans la hero : il déborde à droite et en bas */}
+      <div className="absolute inset-0 flex flex-col overflow-hidden rounded-tl-[22px] bg-white/95 p-1.5 pb-0 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] sm:rounded-tl-[26px]">
+        <div className="flex shrink-0 items-center gap-1.5 px-2.5 py-2">
+          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="size-2.5 rounded-full bg-[#febc2e]" />
+          <span className="size-2.5 rounded-full bg-[#28c840]" />
+          <span className="ml-3 h-5 max-w-[320px] flex-1 rounded-full bg-[#f1f4f2]" />
+        </div>
+        <div className="flex min-h-0 flex-1 gap-1.5 rounded-tl-[16px] bg-sidebar p-1.5 pb-0">
           <div className="hidden w-14 shrink-0 flex-col items-center gap-2 py-3 sm:flex">
             <LogoMark className="mb-2 size-6 text-white" />
             {nav.map((n) => (
@@ -397,7 +404,7 @@ function GrowFloat() {
     <div className="rounded-[18px] bg-white p-3.5 text-foreground shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-black/5">
       <p className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: "var(--sg-opportunity)" }}>
         <Sparkles className="size-3.5" />
-        Annotation · exemple
+        Annotation
       </p>
       <p className="mt-1 text-[13px] leading-snug font-semibold">Tu as parlé prix avant de savoir ce que contient l&apos;autre devis. Pose d&apos;abord une question.</p>
     </div>

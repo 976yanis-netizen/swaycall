@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /*
  * Petites pièces de décor partagées par les scènes de la page d'accueil.
  * Fil conducteur fictif, le même partout : un devis pour la refonte d'un site.
- * Toutes les scènes sont étiquetées « Exemple » ou « Aperçu illustratif ».
+ * Les sections qui les montrent portent la mention « Aperçu illustratif, données d'exemple ».
  */
 
 export const STORY = {
@@ -59,21 +59,6 @@ export function SoundWave({ bars = 9, className, fade = false }: { bars?: number
           }}
         />
       ))}
-    </span>
-  );
-}
-
-/** Étiquette « Exemple » posée dans un coin de scène. */
-export function ExampleTag({ className, dark = false }: { className?: string; dark?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "absolute z-20 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.06em] uppercase",
-        dark ? "bg-white/[0.08] text-white/60 ring-1 ring-white/10" : "bg-card text-muted-foreground ring-1 ring-border",
-        className ?? "top-4 right-4",
-      )}
-    >
-      Exemple
     </span>
   );
 }
