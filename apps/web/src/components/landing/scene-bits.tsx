@@ -25,26 +25,6 @@ export const PORTRAITS = {
 } as const;
 export type PortraitKey = keyof typeof PORTRAITS;
 
-/** Onde sonore en barres. `fade` la fait se dissiper vers la droite. */
-export function SoundWave({ bars = 9, className, fade = false }: { bars?: number; className?: string; fade?: boolean }) {
-  const heights = [0.35, 0.7, 0.5, 0.95, 0.6, 0.85, 0.45, 0.75, 0.4, 0.65, 0.3, 0.55];
-  return (
-    <span aria-hidden="true" className={cn("inline-flex h-5 items-center gap-[3px]", className)}>
-      {Array.from({ length: bars }, (_, i) => (
-        <span
-          key={i}
-          className="sc-wave w-[3px] rounded-full bg-current"
-          style={{
-            height: `${heights[i % heights.length] * 100}%`,
-            animationDelay: `${i * -0.13}s`,
-            opacity: fade ? Math.max(0.12, 1 - i / bars) : undefined,
-          }}
-        />
-      ))}
-    </span>
-  );
-}
-
 /** Fond de scène vert profond : lueur, grille qui s'estompe, grain (même univers que le hero). */
 export function DeepGreen({ className, glow = "50% 0%" }: { className?: string; glow?: string }) {
   const grain = `dg-grain-${useId().replace(/:/g, "")}`;
