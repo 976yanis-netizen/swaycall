@@ -260,7 +260,8 @@ function Steps() {
   return (
     <section id="comment-ca-marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       {/* Même cadre que le hero : presque bord à bord, même fond et même grain */}
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#06100c] sm:rounded-[36px] lg:rounded-[40px]">
+      {/* overflow-clip et non overflow-hidden : hidden casserait le menu collant (position: sticky) */}
+      <div className="relative isolate overflow-clip rounded-[28px] bg-[#06100c] sm:rounded-[36px] lg:rounded-[40px]">
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full opacity-[0.2] mix-blend-overlay">
           <filter id="steps-grain">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
