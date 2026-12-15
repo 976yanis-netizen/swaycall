@@ -259,20 +259,30 @@ function SectionCta({ primary }: { primary: { href: string; label: string } }) {
 function Steps() {
   return (
     <section id="comment-ca-marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
-      <div className="relative mx-auto max-w-[1280px] rounded-[28px] bg-[#070b09] px-5 pt-12 pb-14 sm:rounded-[36px] sm:px-10 sm:pt-16 sm:pb-20 lg:px-14">
-        {/* Repères fins, comme une grille de mise en page */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-5 hidden border-l border-white/[0.06] sm:left-10 sm:block lg:left-14" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-5 hidden border-r border-white/[0.06] sm:right-10 sm:block lg:right-14" />
-        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start lg:gap-14 sm:px-3">
-          <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[40px]">
-            De ton activité à ton rendez&#8209;vous, <span className="text-white/45">étape par étape</span>
-          </h2>
-          <p className="text-[14.5px] leading-relaxed text-white/55 lg:pt-2">
-            Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall. Les aperçus sont illustratifs.
-          </p>
-        </div>
-        <div className="relative mt-12 sm:mt-16 sm:px-3">
-          <HowItWorks />
+      {/* Même cadre que le hero : presque bord à bord, même fond et même grain */}
+      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#06100c] sm:rounded-[36px] lg:rounded-[40px]">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full opacity-[0.2] mix-blend-overlay">
+          <filter id="steps-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#steps-grain)" />
+        </svg>
+        <div className="relative mx-auto max-w-[1280px] px-5 pt-12 pb-14 sm:px-10 sm:pt-16 sm:pb-20 lg:px-14">
+          {/* Repères fins, comme une grille de mise en page */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-5 hidden border-l border-white/[0.06] sm:left-10 sm:block lg:left-14" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-5 hidden border-r border-white/[0.06] sm:right-10 sm:block lg:right-14" />
+          <div className="relative grid gap-5 sm:px-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start lg:gap-14">
+            <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[40px]">
+              De ton activité à ton rendez&#8209;vous, <span className="text-white/45">étape par étape</span>
+            </h2>
+            <p className="text-[14.5px] leading-relaxed text-white/55 lg:pt-2">
+              Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall. Les aperçus sont illustratifs.
+            </p>
+          </div>
+          <div className="relative mt-12 sm:mt-16 sm:px-3">
+            <HowItWorks />
+          </div>
         </div>
       </div>
     </section>
