@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACTIVITY_TYPES, type ActivityType } from "./constants";
 
 /** Texte facultatif : chaîne vide → null, espaces supprimés. */
 export const optionalText = (max: number) =>
@@ -256,3 +257,15 @@ export const suggestRequestSchema = z.object({
   /** Demande explicite du vendeur (bouton « Aide ») : une suggestion est attendue même sans déclencheur. */
   manual: z.boolean().default(false),
 });
+
+/** Inscription à la liste d'attente (site public). `website` est un champ piège invisible pour les robots. */
+export const waitlistSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email("Cette adresse email ne semble pas valide.")),
+  firstName: optionalText(80),
+  activity: z.preprocess(
+    (v) => (v === "" || v === undefined ? null : v),
+    z.enum(ACTIVITY_TYPES.map((a) => a.value) as [ActivityType, ...ActivityType[]]).nullable(),
+  ),
+  website: z.string().max(0).optional(),
+});
+export type WaitlistInput = z.input<typeof waitlistSchema>;

@@ -49,7 +49,7 @@ Le guide complet (Supabase hébergé, Google OAuth, OpenAI, Vercel) est dans [do
 | `pnpm test:rls` | Contrôle de l'isolation des données entre comptes (Supabase local uniquement) |
 | `pnpm db:start` / `db:stop` / `db:reset` | Supabase local |
 | `pnpm db:types` | Régénère les types TypeScript de la base |
-| `pnpm invite ajouter\|retirer\|liste` | Liste d'accès à la bêta |
+| `pnpm invite ajouter\|retirer\|liste\|attente` | Liste d'accès à la bêta et inscrits de la liste d'attente |
 
 ## Documentation
 

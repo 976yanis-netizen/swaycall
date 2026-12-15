@@ -7,6 +7,7 @@ Mis à jour le 14 décembre 2026.
 **Accès et compte**
 - Inscription sur invitation (e-mail prouvant la possession de l'adresse, puis choix du mot de passe), connexion e-mail/mot de passe, connexion Google (configuration requise), mot de passe oublié, déconnexion, redirection vers la page demandée après connexion. Pages en deux panneaux (présentation sombre à gauche, formulaire à droite dans le cadre noir de l'app), mot de passe affichable.
 - Bêta privée appliquée côté serveur (hook Supabase), pour Google comme pour l'e-mail. Script `pnpm invite` pour gérer la liste.
+- Liste d'attente publique (`/liste-attente`, table `waitlist_entries` côté serveur uniquement) : tous les boutons du site y mènent. E-mail obligatoire, prénom et activité facultatifs, limite de débit + champ piège, même réponse pour un doublon. `pnpm invite attente` liste les inscrits ; `pnpm invite ajouter` marque l'inscrit comme invité. Testé en local (inscription, doublon, RLS). Aucun e-mail de confirmation n'est envoyé à l'inscription.
 - Onboarding en 6 étapes (toi, activité, domaine, offre, objectif, extension) : progression visible, retour arrière sans perte, étapes facultatives passables, reprise là où on s'était arrêté.
 
 **Site d'accueil public** (`/`)

@@ -71,7 +71,16 @@ try {
     const { data } = await b.from(table).select("*").eq(table === "profiles" ? "user_id" : "workspace_id", table === "profiles" ? userA : wsA.id);
     check(`B ne voit rien de A dans ${table}`, (data ?? []).length === 0);
   }
-  for (const table of ["offers", "workspaces", "beta_invitations", "extension_sessions"]) {
+  // Liste d'attente : une inscription existe, mais personne ne peut la lire ni en écrire côté client.
+  const waitProbe = `rls-attente-${stamp}@example.com`;
+  await admin.from("waitlist_entries").insert({ email: waitProbe, first_name: "Test" });
+  probes.push(waitProbe);
+  const anonWait = await anon.from("waitlist_entries").insert({ email: `intrus-${stamp}@example.com` });
+  check("un visiteur anonyme ne peut pas écrire directement dans la liste d'attente", Boolean(anonWait.error));
+  const userWait = await a.from("waitlist_entries").select("*");
+  check("la liste d'attente n'est pas lisible par les utilisateurs", (userWait.data ?? []).length === 0);
+
+  for (const table of ["offers", "workspaces", "beta_invitations", "waitlist_entries", "extension_sessions"]) {
     const { data } = await anon.from(table).select("*");
     check(`un visiteur anonyme ne lit rien dans ${table}`, (data ?? []).length === 0);
   }
@@ -125,6 +134,7 @@ try {
   if (uploaded.length) await admin.storage.from("knowledge").remove(uploaded);
   for (const id of created) await admin.auth.admin.deleteUser(id);
   await admin.from("beta_invitations").delete().in("email", [...users, ...probes]);
+  await admin.from("waitlist_entries").delete().in("email", probes);
 }
 console.log(failures === 0 ? "\nTous les contrôles d'isolation passent." : `\n${failures} contrôle(s) en échec.`);
 process.exit(failures === 0 ? 0 : 1);

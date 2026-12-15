@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DemoSuggestionEngine } from "./suggestions/demo-engine";
 import { DEMO_SCRIPT } from "./suggestions/demo-script";
-import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema } from "./schemas";
+import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema, waitlistSchema } from "./schemas";
 
 const seg = (text: string, source: "user" | "prospect" = "prospect") => ({
   clientId: "x", source, text, offsetMs: 1000, final: true,
@@ -64,5 +64,16 @@ describe("DemoSuggestionEngine.help", () => {
     expect(e.help({ recentSegments: [] }).title).toBeTruthy();
     const s = e.help({ recentSegments: [{ clientId: "1", source: "prospect", text: "C'est trop cher", offsetMs: 10, final: true }] });
     expect(s.title).toBe("Clarifie l'objection");
+  });
+});
+
+describe("waitlistSchema", () => {
+  it("normalise l'adresse et accepte les champs facultatifs vides", () => {
+    const r = waitlistSchema.parse({ email: "  Camille@Exemple.FR ", firstName: "", activity: "" });
+    expect(r).toMatchObject({ email: "camille@exemple.fr", firstName: null, activity: null });
+  });
+  it("refuse une activité inconnue et le champ piège rempli", () => {
+    expect(waitlistSchema.safeParse({ email: "a@b.fr", activity: "pirate" }).success).toBe(false);
+    expect(waitlistSchema.safeParse({ email: "a@b.fr", website: "spam" }).success).toBe(false);
   });
 });

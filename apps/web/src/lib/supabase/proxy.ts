@@ -5,6 +5,7 @@ import { publicEnv } from "@/lib/env";
 const PUBLIC_PREFIXES = [
   "/connexion",
   "/inscription",
+  "/liste-attente",
   "/mot-de-passe-oublie",
   "/auth/",
   "/api/extension/",
@@ -44,7 +45,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (signedIn && (pathname === "/connexion" || pathname === "/inscription")) {
+  if (signedIn && (pathname === "/connexion" || pathname === "/inscription" || pathname === "/liste-attente")) {
     const url = request.nextUrl.clone();
     const next = request.nextUrl.searchParams.get("next");
     url.pathname = safeNext(next) ?? "/accueil";
