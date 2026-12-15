@@ -1,6 +1,4 @@
 import { useId } from "react";
-import { LifeBuoy, Pin } from "lucide-react";
-import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 /*
@@ -27,22 +25,6 @@ export const PORTRAITS = {
 } as const;
 export type PortraitKey = keyof typeof PORTRAITS;
 
-/** Médaillon rond (tête seule), image dédiée et légère. */
-export function Medallion({ who, className }: { who: PortraitKey; className?: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- petite image statique, pas besoin de l'optimiseur
-    <img
-      src={`${PORTRAITS[who]}-avatar.webp`}
-      alt=""
-      width={96}
-      height={96}
-      loading="lazy"
-      decoding="async"
-      className={cn("shrink-0 rounded-full object-cover ring-2 ring-card", className)}
-    />
-  );
-}
-
 /** Onde sonore en barres. `fade` la fait se dissiper vers la droite. */
 export function SoundWave({ bars = 9, className, fade = false }: { bars?: number; className?: string; fade?: boolean }) {
   const heights = [0.35, 0.7, 0.5, 0.95, 0.6, 0.85, 0.45, 0.75, 0.4, 0.65, 0.3, 0.55];
@@ -61,64 +43,6 @@ export function SoundWave({ bars = 9, className, fade = false }: { bars?: number
       ))}
     </span>
   );
-}
-
-/** Réplique « À dire » du prompteur, en carte blanche (copie du prompteur de l'extension). */
-export function SayCard({
-  hint,
-  text,
-  className,
-  size = "md",
-}: {
-  hint: string;
-  text: React.ReactNode;
-  className?: string;
-  size?: "sm" | "md";
-}) {
-  return (
-    <div className={cn("rounded-[18px] bg-white p-4 text-left text-[#1c2420] shadow-[0_24px_50px_-18px_rgb(0_0_0/0.55)] ring-1 ring-black/5", className)}>
-      <p className="flex items-center gap-1.5 text-[11.5px]">
-        <span className="size-2 shrink-0 rounded-full" style={{ background: "var(--sg-question)" }} />
-        <span className="font-bold" style={{ color: "var(--sg-question)" }}>
-          À dire
-        </span>
-        <span className="truncate text-black/45">· {hint}</span>
-        <Pin className="ml-auto size-3.5 shrink-0 text-black/30" />
-      </p>
-      <p className={cn("mt-1.5 font-semibold tracking-[-0.01em]", size === "md" ? "text-[16px] sm:text-[17px]" : "text-[14px]", "leading-[1.35]")}>
-        <span className="text-brand-500">« </span>
-        {text}
-        <span className="text-brand-500"> »</span>
-      </p>
-    </div>
-  );
-}
-
-/** Barre du prompteur (logo, état, bouton Aide). */
-export function PrompterBar({ className, glowHelp = false }: { className?: string; glowHelp?: boolean }) {
-  return (
-    <div className={cn("inline-flex items-center gap-1 rounded-full bg-white/95 py-1 pr-1.5 pl-2 text-[#1c2420] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] ring-1 ring-black/5", className)}>
-      <LogoMark className="size-4" />
-      <span className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-brand-700 ring-1 ring-brand-100">
-        <span className="size-1.5 rounded-full bg-brand-500" />
-        À l&apos;écoute
-      </span>
-      <span
-        className={cn(
-          "ml-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700 ring-1 ring-brand-200",
-          glowHelp && "shadow-[0_0_24px_2px_rgb(63_197_148/0.65)]",
-        )}
-      >
-        <LifeBuoy className="size-3" />
-        Aide
-      </span>
-    </div>
-  );
-}
-
-/** Mot souligné vert, comme dans le prompteur. */
-export function Mark({ children }: { children: React.ReactNode }) {
-  return <strong className="font-extrabold underline decoration-brand-300 decoration-[3px] underline-offset-[4px]">{children}</strong>;
 }
 
 /** Fond de scène vert profond : lueur, grille qui s'estompe, grain (même univers que le hero). */
