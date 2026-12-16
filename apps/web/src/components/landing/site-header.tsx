@@ -19,7 +19,7 @@ import {
   MessageSquareQuote,
   X,
 } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { homeSection, ROUTES, type Locale, type PublicPage } from "./i18n";
 import { useLocale, useT } from "./locale-context";
@@ -101,15 +101,22 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
   // Le méga menu se pose sous toute la barre : son panneau est rendu dans le header, pas dans la pilule.
   const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
 
+  // Bouton à bord fin, comme la barre de Trendtrack ; plus compact entre 1024 et 1280 px.
+  const button =
+    "hidden h-10 items-center rounded-[12px] bg-white/[0.04] px-3.5 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/15 transition-colors hover:bg-white/[0.1] sm:inline-flex xl:px-4 xl:text-[14px]";
+
   return (
-    <header ref={setHeaderEl} className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1180px] items-center gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
-      <Link href={ROUTES.home[locale]} aria-label={t("SwayCall, accueil", "SwayCall, home")} className="shrink-0">
-        <Logo onDark />
+    // Même largeur et mêmes marges que les sections : le logo s'aligne sur leurs titres (« Fonctionnalités »…).
+    <header ref={setHeaderEl} className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1304px] items-center gap-4 px-5 pt-5 sm:px-7 sm:pt-7 lg:px-9">
+      <Link href={ROUTES.home[locale]} aria-label={t("SwayCall, accueil", "SwayCall, home")} className="inline-flex shrink-0 items-center gap-2.5">
+        <LogoMark className="size-8 text-white xl:size-9" />
+        <span className="text-[19px] font-extrabold tracking-[-0.03em] text-white xl:text-[21px]">SwayCall</span>
       </Link>
 
+      {/* Liens en texte, sans pilule : dans le flux entre 1024 et 1280 px, centrés sur la page au-delà. */}
       <nav
         aria-label={t("Navigation principale", "Main navigation")}
-        className="hidden shrink-0 items-center gap-0.5 rounded-full bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-md lg:ml-3 lg:flex xl:ml-8"
+        className="hidden shrink-0 items-center gap-4 lg:ml-6 lg:flex xl:absolute xl:left-1/2 xl:ml-0 xl:-translate-x-1/2 xl:gap-6"
       >
         <FeaturesMenu container={headerEl} />
         {links.map((n) => (
@@ -118,8 +125,8 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
             href={n.href}
             aria-current={n.current ? "page" : undefined}
             className={cn(
-              "rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-4 xl:text-[13.5px]",
-              n.current ? "bg-white/[0.09] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]" : "text-white/60 hover:text-white",
+              "py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors xl:text-[14.5px]",
+              n.current ? "text-white" : "text-white/75 hover:text-white",
             )}
           >
             {n.label}
@@ -127,19 +134,13 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
         ))}
       </nav>
 
-      <div className="ml-auto flex shrink-0 items-center gap-1 whitespace-nowrap">
+      <div className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
         {!signedIn && (
-          <Link
-            href="/connexion"
-            className="hidden rounded-full px-2.5 py-2 text-[13px] font-semibold text-white/75 xl:px-3.5 xl:text-[13.5px] transition-colors hover:text-white sm:block"
-          >
+          <Link href="/connexion" className={button}>
             {t("Se connecter", "Log in")}
           </Link>
         )}
-        <Link
-          href={primary.href}
-          className="hidden rounded-full bg-white/[0.06] px-3.5 py-2 text-[13px] xl:px-4 xl:text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.12] sm:block"
-        >
+        <Link href={primary.href} className={button}>
           {/* Libellé court dans la barre : le libellé complet chevaucherait la navigation. */}
           {primary.short}
         </Link>
@@ -211,8 +212,8 @@ function FeaturesMenu({ container }: { container: HTMLElement | null }) {
         onClick={() => (pointerType.current === "mouse" ? setOpen(true) : setOpen((o) => !o))}
         onKeyDown={() => (pointerType.current = "keyboard")}
         className={cn(
-          "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-4 xl:text-[13.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
-          open ? "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]" : "text-white/60 hover:text-white",
+          "inline-flex items-center gap-1 rounded-md py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors xl:text-[14.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
+          open ? "text-white" : "text-white/75 hover:text-white",
         )}
       >
         {t("Fonctionnalités", "Features")}
@@ -228,7 +229,7 @@ function FeaturesMenu({ container }: { container: HTMLElement | null }) {
             hidden={!open}
             onPointerEnter={hoverOpen}
             onPointerLeave={hoverClose}
-            className="absolute inset-x-5 top-full pt-3 sm:inset-x-8"
+            className="absolute inset-x-5 top-full pt-3 sm:inset-x-7 lg:inset-x-9"
           >
             <div className="sc-fade-up grid overflow-hidden rounded-[24px] bg-[#0a1410]/[0.96] p-2 text-left shadow-[0_40px_80px_-30px_rgb(0_0_0/0.85),inset_0_1px_0_rgb(255_255_255/0.06)] ring-1 ring-white/10 backdrop-blur-xl lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="flex flex-col">
@@ -348,7 +349,7 @@ function LanguageSwitch({ page }: { page: PublicPage }) {
         aria-controls={menuId}
         aria-label={t("Langue : français", "Language: English")}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1 rounded-full px-2 py-2 text-[13.5px] font-semibold text-white/75 xl:px-3 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+        className="inline-flex items-center gap-1 rounded-full px-2 py-2 text-[13.5px] font-semibold text-white/75 xl:text-[14.5px] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
       >
         {locale.toUpperCase()}
         <ChevronDown className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")} />
