@@ -28,14 +28,14 @@ export default function ConfidentialitePage() {
         <h2>Prestataires</h2>
         <p>
           Supabase (base de données, Paris), Cloudflare (hébergement du site), Resend (envoi des emails) et OpenAI (transcription et
-          suggestions, uniquement quand tu l&apos;utilises). Certains sont situés aux États-Unis et encadrés par des clauses
-          contractuelles types de la Commission européenne.
+          suggestions, uniquement quand tu l&apos;utilises). Certains sont situés aux États-Unis : les transferts sont encadrés par les garanties prévues par le RGPD
+          (Data Privacy Framework ou clauses contractuelles types, selon le prestataire).
         </p>
       </section>
       <section>
         <h2>Combien de temps</h2>
         <p>
-          Liste d&apos;attente : jusqu&apos;à ton invitation ou ta demande de suppression. Compte et transcriptions : tant que ton compte
+          Liste d&apos;attente : jusqu&apos;à ce que tu demandes sa suppression. Compte et transcriptions : tant que ton compte
           existe, ou selon la durée de conservation que tu choisis dans tes paramètres.
         </p>
       </section>
