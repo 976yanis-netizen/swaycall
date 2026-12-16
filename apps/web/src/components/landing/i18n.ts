@@ -1,5 +1,5 @@
 /*
- * Langues du site public (accueil + affiliation). L'espace connecté reste en français.
+ * Langues du site public (accueil). L'espace connecté reste en français.
  * Traductions écrites en ligne, côte à côte : `t("Texte français", "English text")`.
  * Le français reste la langue de référence ; l'anglais vit sous /en.
  */
@@ -16,7 +16,6 @@ export const tr =
 /** Pages publiques et leur adresse dans chaque langue. */
 export const ROUTES = {
   home: { fr: "/", en: "/en" },
-  affiliate: { fr: "/affiliation", en: "/en/affiliate" },
 } as const;
 
 export type PublicPage = keyof typeof ROUTES;
