@@ -61,7 +61,7 @@ SwayCall est en bêta, sur invitation. Il faut un compte SwayCall (app.swaycall.
 
 | Autorisation | Justification |
 | --- | --- |
-| `storage` | Garder la session de connexion au compte SwayCall et les préférences d'affichage (thème, vue choisie). |
+| `storage` | Garder la session de connexion et les préférences d'affichage, ainsi qu'un instantané temporaire des extraits de transcription et des suggestions pour rétablir le copilote si l'extension redémarre. |
 | `tabCapture` | Capter l'audio de l'onglet Google Meet, uniquement après un clic de l'utilisateur, pour transcrire ce que dit son interlocuteur. |
 | `offscreen` | Traiter l'audio (micro et onglet) dans un document hors écran, car le service worker MV3 ne peut pas accéder aux API audio. |
 | `sidePanel` | Afficher le copilote dans le panneau latéral de Chrome, au choix de l'utilisateur. |
