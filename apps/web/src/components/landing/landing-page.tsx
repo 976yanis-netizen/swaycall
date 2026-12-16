@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { CtaButton } from "./cta-button";
 import { ScrollSheet } from "./scroll-sheet";
+import { SheetMain } from "./sheet-main";
 import { HeroPreview } from "./hero-preview";
 import { PersonaGallery, type Persona } from "./persona-gallery";
 import { HowItWorks } from "./how-it-works";
@@ -45,8 +46,8 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
 
   return (
     <LocaleProvider locale={locale}>
-      <div lang={locale} className="sc-landing min-h-svh bg-card">
-        <main>
+      <div lang={locale} className="sc-landing min-h-svh bg-[#06100c]">
+        <SheetMain>
           <Hero signedIn={signedIn} primary={primary} t={t} />
           <ScrollSheet>
             <Audiences t={t} />
@@ -92,7 +93,7 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
           <Upcoming t={t} />
           <FinalCta primary={primary} t={t} />
           <Faq signedIn={signedIn} t={t} />
-        </main>
+        </SheetMain>
 
         <SiteFooter signedIn={signedIn} locale={locale} />
       </div>

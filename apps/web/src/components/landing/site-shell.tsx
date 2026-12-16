@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
-import { homeSection, ROUTES, tr, type Locale } from "./i18n";
+import { homeSection, ROUTES, tr, type Locale, type PublicPage } from "./i18n";
 
 /*
  * Pièces communes aux pages publiques (accueil, affiliation) : fond du hero, titres de section, pied de page.
@@ -85,88 +85,125 @@ export function SectionHeading({
 
 /* --- Pied de page -------------------------------------------------------------- */
 
-export function SiteFooter({ signedIn, locale }: { signedIn: boolean; locale: Locale }) {
+type FooterLink = { href: string; label: string; route?: boolean };
+
+/**
+ * Pied de page sombre, bord à bord, façon Trendtrack : la feuille blanche (`SheetMain`) s'arrondit au-dessus.
+ * Pas de réseaux sociaux tant que SwayCall n'a pas de comptes officiels.
+ */
+export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: boolean; locale: Locale; page?: PublicPage }) {
   const t = tr(locale);
-  const product = [
-    { href: homeSection(locale, "fonctionnalites"), label: t("Fonctionnalités", "Features") },
-    { href: homeSection(locale, "piliers"), label: t("La plateforme", "The platform") },
-    { href: homeSection(locale, "pour-qui"), label: t("Cas d'usage", "Use cases") },
-    { href: homeSection(locale, "comment-ca-marche"), label: t("Comment ça marche", "How it works") },
-    { href: homeSection(locale, "faq"), label: "FAQ" },
+  const columns: { title: string; links: FooterLink[] }[] = [
+    {
+      title: "Navigation",
+      links: [
+        { href: homeSection(locale, "pour-qui"), label: t("Cas d'usage", "Use cases") },
+        { href: homeSection(locale, "comment-ca-marche"), label: t("Comment ça marche", "How it works") },
+        { href: homeSection(locale, "piliers"), label: t("La plateforme", "The platform") },
+        { href: ROUTES.affiliate[locale], label: t("Affiliation", "Affiliate program"), route: true },
+        { href: homeSection(locale, "faq"), label: "FAQ" },
+      ],
+    },
+    {
+      title: t("Fonctionnalités", "Features"),
+      links: [
+        { href: homeSection(locale, "fonctionnalites"), label: t("Copilote en direct", "Live copilot") },
+        { href: homeSection(locale, "fonctionnalites"), label: t("Préparation d'appel", "Call preparation") },
+        { href: homeSection(locale, "comment-ca-marche"), label: t("Bouton Aide", "Help button") },
+        { href: homeSection(locale, "comment-ca-marche"), label: t("Offres et objections", "Offers and objections") },
+        { href: homeSection(locale, "piliers"), label: t("Transcription", "Transcription") },
+        { href: homeSection(locale, "fonctionnalites"), label: t("Historique des appels", "Call history") },
+      ],
+    },
+    {
+      title: t("Compte", "Account"),
+      links: signedIn
+        ? [{ href: "/accueil", label: t("Mon espace", "My workspace"), route: true }]
+        : [
+            { href: "/connexion", label: t("Se connecter", "Log in"), route: true },
+            { href: "/liste-attente", label: t("Rejoindre la liste d'attente", "Join the waitlist"), route: true },
+          ],
+    },
   ];
+  const langs: { key: Locale; label: string }[] = [
+    { key: "fr", label: "Français" },
+    { key: "en", label: "English" },
+  ];
+  const linkClass =
+    "rounded-sm text-white/55 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400";
+
   return (
-    <footer className="mx-auto mt-16 max-w-[1280px] border-t border-border px-5 pt-14 pb-10 sm:mt-24 sm:px-10">
-      <div className="flex flex-col gap-10 border-b border-border pb-10 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-[320px]">
-          <Logo />
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
-            {t(
-              "La plateforme de développement commercial des entrepreneurs. Mieux répondre aujourd'hui, mieux vendre demain.",
-              "The sales growth platform for entrepreneurs. Answer better today, sell better tomorrow.",
-            )}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-10 text-[13.5px] sm:grid-cols-3">
-          <div>
-            <p className="font-bold">{t("Produit", "Product")}</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
-              {product.map((n) => (
-                <li key={n.href}>
-                  <a href={n.href} className="hover:text-foreground">
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="font-bold">{t("Ressources", "Resources")}</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
-              <li>
-                <Link href={ROUTES.affiliate[locale]} className="hover:text-foreground">
-                  {t("Affiliation", "Affiliate program")}
-                </Link>
-              </li>
-              <li>
-                <Link href={ROUTES.home[locale === "fr" ? "en" : "fr"]} hrefLang={locale === "fr" ? "en" : "fr"} className="hover:text-foreground">
-                  {t("English version", "Version française")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-bold">{t("Compte", "Account")}</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
-              {signedIn ? (
-                <li>
-                  <Link href="/accueil" className="hover:text-foreground">
-                    {t("Mon espace", "My workspace")}
-                  </Link>
-                </li>
-              ) : (
-                <>
-                  <li>
-                    <Link href="/connexion" className="hover:text-foreground">
-                      {t("Se connecter", "Log in")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/liste-attente" className="hover:text-foreground">
-                      {t("Rejoindre la liste d'attente", "Join the waitlist")}
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-        </div>
+    <footer className="relative isolate overflow-hidden text-white">
+      {/* Halo vert discret au ras du bas, rappel du champ lumineux du hero */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute bottom-[-55%] left-1/2 h-[70%] w-[80%] -translate-x-1/2 rounded-[50%] bg-[rgb(31_174_122/0.16)] blur-[110px]" />
+        <Grain id="footer-grain" className="opacity-[0.16]" />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-6 text-[12.5px] text-muted-foreground">
-        <span>© {new Date().getFullYear()} SwayCall</span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-brand-500" />
-          {t("Bêta privée", "Private beta")}
-        </span>
+      <div className="mx-auto max-w-[1304px] px-5 pt-16 pb-10 sm:px-7 sm:pt-24 lg:px-9">
+        <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
+          <div className="flex flex-col gap-6">
+            <Link
+              href={ROUTES.home[locale]}
+              aria-label={t("SwayCall, accueil", "SwayCall, home")}
+              className="inline-flex items-center gap-2.5 self-start"
+            >
+              <LogoMark className="size-8 text-white xl:size-9" />
+              <span className="text-[19px] font-extrabold tracking-[-0.03em] text-white xl:text-[21px]">SwayCall</span>
+            </Link>
+            <p className="max-w-[300px] text-[14px] leading-relaxed text-white/55">
+              {t("Mieux répondre aujourd'hui. Mieux vendre demain.", "Answer better today. Sell better tomorrow.")}
+            </p>
+            <nav aria-label={t("Langue", "Language")} className="inline-flex self-start rounded-[12px] bg-white/[0.06] p-1 ring-1 ring-white/10">
+              {langs.map((l) => (
+                <Link
+                  key={l.key}
+                  href={ROUTES[page][l.key]}
+                  hrefLang={l.key}
+                  aria-current={l.key === locale ? "true" : undefined}
+                  className={cn(
+                    "rounded-[9px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-400",
+                    l.key === locale ? "bg-white/[0.1] text-white" : "text-white/55 hover:text-white",
+                  )}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:gap-x-20">
+            {columns.map((c) => (
+              <div key={c.title}>
+                <p className="text-[16px] font-bold tracking-[-0.01em]">{c.title}</p>
+                <ul className="mt-5 flex flex-col gap-3 text-[14.5px]">
+                  {c.links.map((l) => (
+                    <li key={l.label}>
+                      {l.route ? (
+                        <Link href={l.href} className={linkClass}>
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <a href={l.href} className={linkClass}>
+                          {l.label}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-white/15 pt-7 text-[13.5px] text-white/50 sm:mt-20">
+          <span>
+            © {new Date().getFullYear()} SwayCall. {t("Tous droits réservés.", "All rights reserved.")}
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="size-1.5 rounded-full bg-brand-400" />
+            {t("Bêta privée", "Private beta")}
+          </span>
+        </div>
       </div>
     </footer>
   );
