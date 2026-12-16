@@ -484,26 +484,42 @@ function Faq({ signedIn }: { signedIn: boolean }) {
 function FinalCta({ primary }: { primary: { href: string; label: string } }) {
   return (
     <section className="px-2 pt-12 sm:px-3 sm:pt-20">
-      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] bg-[#06100c] px-5 py-20 text-center sm:rounded-[36px] sm:py-24">
-        {/* Écho du fond du hero : champ lumineux qui monte du bas, quadrillage qui s'efface vers le haut */}
+      {/* Bloc sombre et compact : presque noir, grain du hero, fine trame de points éclairée en haut au centre */}
+      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#040806] px-5 py-14 text-center ring-1 ring-white/[0.08] sm:rounded-[36px] sm:py-16 lg:rounded-[40px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(to_top,rgb(31_174_122/0.75),rgb(22_120_86/0.3)_45%,transparent)]" />
-          <div className="sc-field absolute bottom-[20%] left-[-10%] h-[40%] w-[60%] rounded-[50%] bg-[rgb(63_197_148/0.3)] blur-[90px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.07)_1px,transparent_1px)] bg-size-[28px_28px] [mask-image:linear-gradient(to_top,black_18%,transparent_82%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.16)_1px,transparent_1.2px)] bg-size-[16px_16px] [mask-image:radial-gradient(ellipse_55%_70%_at_50%_0%,black,transparent_75%)]" />
+          <div className="absolute top-[-40%] left-1/2 h-[80%] w-[60%] -translate-x-1/2 rounded-[50%] bg-[rgb(31_174_122/0.14)] blur-[90px]" />
+          <svg className="absolute inset-0 size-full opacity-[0.2] mix-blend-overlay">
+            <filter id="cta-grain">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#cta-grain)" />
+          </svg>
         </div>
-        <div className="relative mx-auto flex max-w-[720px] flex-col items-center">
-          <CopilotOrb size={84} />
-          <h2 className="mt-8 text-[34px] leading-[1.06] font-extrabold tracking-[-0.045em] text-balance text-white sm:text-[52px]">
-            Prêt à transformer ton prochain rendez&#8209;vous en client ?
+        <div className="relative mx-auto flex max-w-[1000px] flex-col items-center">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] py-1 pr-3.5 pl-1 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
+            <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-[11.5px] font-bold text-brand-300">Bêta privée</span>
+            Liste d&apos;attente ouverte
+          </span>
+          <h2 className="mt-6 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white sm:text-[44px] lg:text-[54px]">
+            Prêt à transformer ton prochain
+            <br className="hidden sm:block" /> rendez&#8209;vous en client ?
           </h2>
-          <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/65">
-            Mieux répondre aujourd&apos;hui. Mieux vendre demain. Rejoins la liste d&apos;attente de SwayCall.
+          <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/60">
+            Mieux répondre aujourd&apos;hui. Mieux vendre demain.
           </p>
-          <div className="mt-9">
-            <CtaButton href={primary.href} size="lg">
+          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+            <CtaButton href={primary.href} size="lg" variant="light">
               {primary.label}
               <ArrowRight className="size-4" />
             </CtaButton>
+            <a
+              href="#comment-ca-marche"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-white/[0.06] px-6 text-[15px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.1]"
+            >
+              Voir comment ça marche
+            </a>
           </div>
         </div>
       </div>
