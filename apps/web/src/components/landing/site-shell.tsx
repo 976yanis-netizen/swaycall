@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { homeSection, ROUTES, tr, type Locale, type PublicPage } from "./i18n";
 
 /*
- * Pièces communes aux pages publiques (accueil, affiliation) : fond du hero, titres de section, pied de page.
+ * Pièces communes aux pages publiques (accueil et sa version anglaise) : fond du hero, titres de section, pied de page.
  */
 
 /** Grain photographique posé sur les blocs sombres. `id` unique par bloc (filtre SVG). */
@@ -100,7 +100,6 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
         { href: homeSection(locale, "pour-qui"), label: t("Cas d'usage", "Use cases") },
         { href: homeSection(locale, "comment-ca-marche"), label: t("Comment ça marche", "How it works") },
         { href: homeSection(locale, "piliers"), label: t("La plateforme", "The platform") },
-        { href: ROUTES.affiliate[locale], label: t("Affiliation", "Affiliate program"), route: true },
         { href: homeSection(locale, "faq"), label: "FAQ" },
       ],
     },

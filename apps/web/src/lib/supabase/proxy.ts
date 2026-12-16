@@ -15,8 +15,7 @@ const PUBLIC_PREFIXES = [
   "/api/extension/",
   "/confidentialite",
   "/mentions-legales",
-  "/affiliation",
-  // Version anglaise du site public (accueil, affiliation).
+  // Version anglaise du site public.
   "/en/",
 ];
 

@@ -25,7 +25,7 @@ import { homeSection, ROUTES, type Locale, type PublicPage } from "./i18n";
 import { useLocale, useT } from "./locale-context";
 
 /*
- * Barre de navigation du site public : logo, pilule en verre (méga menu « Fonctionnalités », sections, Affiliation),
+ * Barre de navigation du site public : logo, pilule en verre (méga menu « Fonctionnalités », sections),
  * connexion, liste d'attente et choix de la langue. Sous lg, un bouton ouvre un menu plein écran.
  * Le méga menu ne liste que des fonctionnalités réelles ; l'encart de droite est un aperçu illustratif.
  */
@@ -75,7 +75,7 @@ function useFeatures() {
   ];
 }
 
-function useLinks(page: PublicPage) {
+function useLinks() {
   const t = useT();
   const locale = useLocale();
   return [
@@ -85,11 +85,6 @@ function useLinks(page: PublicPage) {
       label: t("Comment ça marche", "How it works"),
       current: false,
     },
-    {
-      href: ROUTES.affiliate[locale],
-      label: t("Affiliation", "Affiliate"),
-      current: page === "affiliate",
-    },
     { href: homeSection(locale, "faq"), label: "FAQ", current: false },
   ];
 }
@@ -97,7 +92,7 @@ function useLinks(page: PublicPage) {
 export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; signedIn: boolean; primary: Primary }) {
   const t = useT();
   const locale = useLocale();
-  const links = useLinks(page);
+  const links = useLinks();
   // Le méga menu se pose sous toute la barre : son panneau est rendu dans le header, pas dans la pilule.
   const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null);
 
@@ -388,7 +383,7 @@ function MobileMenu({ page, signedIn, primary }: { page: PublicPage; signedIn: b
   const t = useT();
   const locale = useLocale();
   const features = useFeatures();
-  const links = useLinks(page);
+  const links = useLinks();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
