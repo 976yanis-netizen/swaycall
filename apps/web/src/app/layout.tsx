@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { publicEnv } from "@/lib/env";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -11,9 +12,14 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  // Rend absolues les URL des images d'aperçu (Open Graph, Twitter) : sans ça, WhatsApp,
+  // LinkedIn ou Slack ne trouvent pas l'image quand on colle le lien.
+  metadataBase: new URL(publicEnv.appUrl),
   title: { default: "SwayCall", template: "%s · SwayCall" },
   description: "Un copilote pendant tes appels. Un coach commercial après tes rendez-vous.",
   robots: { index: false, follow: false },
+  openGraph: { type: "website", siteName: "SwayCall", locale: "fr_FR" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
