@@ -133,12 +133,26 @@ Après chaque modification du code : relance le build puis clique sur « Recharg
 
 Production : mets `WXT_APP_URL=https://app.swaycall.fr`, rebuild, puis renseigne l'identifiant définitif de l'extension dans `EXTENSION_ALLOWED_IDS` côté serveur (il refuse alors toute autre extension). `pnpm --filter @swaycall/extension zip` produit l'archive pour le Chrome Web Store.
 
-## 6. Déploiement sur Vercel (quand tu en auras besoin)
+## 6. Mise en ligne sur Cloudflare Workers (offre gratuite)
 
-L'application web se déploie telle quelle : toutes les connexions longues (transcription) passent directement de l'extension à OpenAI, aucune fonction serveur ne reste ouverte pendant l'appel.
+L'application web tourne sur Cloudflare Workers grâce à l'adaptateur OpenNext (`@opennextjs/cloudflare`, config dans `apps/web/wrangler.jsonc` et `apps/web/open-next.config.ts`). Aucune connexion longue côté serveur : la transcription passe directement de l'extension à OpenAI.
 
-1. Vercel > Add New Project > importe le dépôt GitHub.
-2. Root Directory : `apps/web`. Framework : Next.js (détecté). Install command : `pnpm install` (Vercel gère le monorepo pnpm).
-3. Variables d'environnement : toutes celles de `.env.example`, avec les valeurs du projet Supabase hébergé et `NEXT_PUBLIC_APP_URL=https://app.swaycall.fr`.
-4. Domaine : ajoute `app.swaycall.fr` dans Settings > Domains, puis le CNAME indiqué chez ton registrar.
-5. Mets à jour Supabase (Site URL, Redirect URLs) et Google OAuth (origines) avec ce domaine.
+Commandes (dans `apps/web`) :
+
+- `pnpm cf:preview` : build Cloudflare puis aperçu local dans le moteur Workers (http://localhost:8787).
+- `pnpm cf:deploy` : build puis mise en ligne sur le compte Cloudflare connecté (`npx wrangler login` la première fois).
+
+Points d'attention :
+
+- **Toujours construire depuis une copie propre**, sans `apps/web/.env.local` : OpenNext embarque les fichiers `.env*` présents au moment du build dans le worker, et Next y fige les `NEXT_PUBLIC_*`. Exemple : `git worktree add ../swaycall-deploy main`, puis dans `../swaycall-deploy/apps/web` un fichier `.env.production` avec uniquement les valeurs publiques :
+  ```
+  NEXT_PUBLIC_SUPABASE_URL=https://khblmfvirodjwtstibsr.supabase.co
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+  NEXT_PUBLIC_APP_URL=https://<url du worker ou app.swaycall.fr>
+  NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=false
+  ```
+- **Les secrets se mettent dans Cloudflare**, jamais dans un fichier du build : tableau de bord Cloudflare > Workers > `swaycall-web` > Settings > Variables and Secrets, type « Secret » : `SUPABASE_SECRET_KEY` (obligatoire), puis `OPENAI_API_KEY` et les autres variables serveur de `.env.example` au besoin.
+- Une variable `NEXT_PUBLIC_*` modifiée demande un nouveau build et un nouveau déploiement.
+- Le `proxy.ts` (rafraîchissement de session) tourne en mode Node, signalé « expérimental » par OpenNext : testé en local avec `pnpm cf:preview` (connexion, pages protégées, server actions).
+- Après la mise en ligne : Supabase > Authentication > URL Configuration, mets la Site URL sur l'adresse publique et ajoute `<adresse>/**` aux Redirect URLs. Même chose pour les origines Google OAuth quand il sera activé, et `WXT_APP_URL` pour l'extension.
+- Domaine personnalisé : Workers > `swaycall-web` > Settings > Domains & Routes > Add custom domain (le domaine doit être géré par Cloudflare), puis rebuild avec le nouveau `NEXT_PUBLIC_APP_URL`.

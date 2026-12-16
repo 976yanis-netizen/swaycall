@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { GENERIC_ERROR, UNAUTHENTICATED, fail, invalid, type ActionResult } from "@/lib/server/action-result";
 import { logError } from "@/lib/server/log";
 import { publicEnv } from "@/lib/env";
+import { createEmailLinkClient } from "@/lib/supabase/email-link";
 
 const profileSchema = z.object({
   first_name: requiredText(80, "Indique ton prénom."),
@@ -100,7 +101,7 @@ export async function changePassword(values: { password: string; confirm: string
 export async function sendPasswordResetEmail(): Promise<ActionResult> {
   const ctx = await getActionContext();
   if (!ctx || !ctx.user.email) return UNAUTHENTICATED;
-  const { error } = await ctx.supabase.auth.resetPasswordForEmail(ctx.user.email, {
+  const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(ctx.user.email, {
     redirectTo: `${publicEnv.appUrl}/reinitialiser-mot-de-passe`,
   });
   if (error) return fail(error.status === 429 ? "Un email a déjà été envoyé récemment. Patiente un peu." : "Envoi impossible pour le moment.");

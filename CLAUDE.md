@@ -61,4 +61,4 @@ pnpm invite ajouter|retirer|liste <email>
 
 - Dépôt : github.com/976yanis-netizen/swaycall (branche `main`).
 - Supabase hébergé : projet `swaycall`, réf. `khblmfvirodjwtstibsr` (eu-west-3). Ne pousser les migrations qu'après validation locale.
-- Hébergement : en local pour l'instant ; cible `app.swaycall.fr` sur Vercel.
+- Hébergement : Cloudflare Workers (offre gratuite) via OpenNext, voir `docs/setup.md` section 6 ; cible `app.swaycall.fr`.
