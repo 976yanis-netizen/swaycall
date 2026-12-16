@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { AuthShowcase } from "./auth-showcase";
 import { AuthTopLink } from "./auth-top-link";
@@ -20,7 +21,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-12">{children}</main>
         <footer className="flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-muted-foreground">
-          <span>© {new Date().getFullYear()} SwayCall</span>
+          <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>© {new Date().getFullYear()} SwayCall</span>
+            <Link href="/mentions-legales" className="hover:text-foreground">
+              Mentions légales
+            </Link>
+            <Link href="/confidentialite" className="hover:text-foreground">
+              Confidentialité
+            </Link>
+          </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-brand-500" />
             Bêta privée

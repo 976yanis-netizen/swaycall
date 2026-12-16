@@ -194,6 +194,14 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
           <span>
             © {new Date().getFullYear()} SwayCall. {t("Tous droits réservés.", "All rights reserved.")}
           </span>
+          <span className="inline-flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/mentions-legales" className={linkClass}>
+              {t("Mentions légales", "Legal notice")}
+            </Link>
+            <Link href="/confidentialite" className={linkClass}>
+              {t("Confidentialité", "Privacy")}
+            </Link>
+          </span>
           <span className="inline-flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-brand-400" />
             {t("Bêta privée", "Private beta")}
