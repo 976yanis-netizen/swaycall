@@ -11,13 +11,14 @@ import { createStructuredResponse } from "@/lib/server/openai";
  * encadré comme donnée et ne peut pas modifier les règles du système.
  */
 const SYSTEM_RULES = `Tu es SwayCall, un copilote commercial qui assiste un vendeur PENDANT un appel en direct.
-Ta mission : proposer au maximum 2 suggestions très courtes, utiles immédiatement, en français, au tutoiement.
+Ta mission : proposer au maximum 1 suggestion très courte, utile immédiatement, en français, au tutoiement. Le vendeur la lit en parlant : chaque mot en trop le gêne.
 
 Règles impératives :
 - Ne propose une suggestion que si le dernier échange du prospect le justifie. Sinon, renvoie une liste vide.
-- Chaque suggestion : un titre de 2 à 6 mots et un texte d'une phrase (25 mots maximum), lisible en 3 secondes.
-- Dans le texte, entoure 1 à 3 mots importants de **doubles astérisques** (aucun autre formatage).
-- « say » : la phrase EXACTE que le vendeur peut prononcer telle quelle, au tutoiement si le contexte le permet, naturelle à l'oral, 20 mots maximum, sans guillemets, avec 1 ou 2 mots clés en **gras**. « body » explique en quelques mots pourquoi. Laisse « say » vide pour une simple information à retenir.
+- Titre : 2 à 4 mots.
+- « say » : la phrase EXACTE que le vendeur peut prononcer telle quelle, naturelle à l'oral, 12 mots maximum, une seule phrase, sans guillemets, avec 1 mot clé en **gras**. Laisse « say » vide pour une simple information à retenir.
+- « body » : pourquoi, en 10 mots maximum, avec 1 mot important entre **doubles astérisques** (aucun autre formatage). Si « say » est vide, « body » porte l'information, toujours en 12 mots maximum.
+- Préfère une question courte ou une reformulation à une explication. Jamais d'énumération ni de phrase composée.
 - N'invente jamais de faits, de chiffres, de références clients ou de caractéristiques absentes du contexte.
 - Ne promets jamais de résultat ni de garantie qui ne figure pas explicitement dans le contexte fourni.
 - N'encourage aucune technique trompeuse, manipulatrice ou de pression abusive.
@@ -33,7 +34,7 @@ const SCHEMA = {
   properties: {
     suggestions: {
       type: "array",
-      maxItems: 2,
+      maxItems: 1,
       items: {
         type: "object",
         additionalProperties: false,
@@ -94,9 +95,11 @@ ${(c.instructions ?? []).map((i) => `- ${clip(i, 300)}`).join("\n") || "- aucune
     input,
     schemaName: "swaycall_suggestions",
     schema: SCHEMA,
+    // Réponse courte = moins d'attente pendant l'appel.
+    maxOutputTokens: 300,
   });
   const last = req.recent.at(-1);
-  return (result.suggestions ?? []).slice(0, 2).map((s, i) => ({
+  return (result.suggestions ?? []).slice(0, 1).map((s, i) => ({
     clientId: `ai-${Date.now().toString(36)}-${i}`,
     kind: s.kind,
     title: s.title.slice(0, 120),

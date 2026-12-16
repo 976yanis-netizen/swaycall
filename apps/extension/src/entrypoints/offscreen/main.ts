@@ -142,6 +142,13 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage & { target?: string },
     sendResponse({ ok: true });
     return false;
   }
+  if (msg.type === "offscreen/retryMic") {
+    // Micro autorisé en cours d'appel : on le reprend sans redémarrer l'appel.
+    const hasMic = pipelines.some((p) => p.transcriber.source === "user");
+    if (keepalive && !hasMic) void startMic();
+    sendResponse({ ok: true });
+    return false;
+  }
   if (msg.type === "offscreen/stop") {
     void stop().then(() => sendResponse({ ok: true }));
     return true;

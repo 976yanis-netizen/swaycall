@@ -605,6 +605,11 @@ export default defineBackground(() => {
         return false;
       case "mic/result":
         setState({ micPermission: msg.granted ? "granted" : "denied" });
+        // Autorisation donnée pendant un appel réel : le micro reprend tout seul.
+        if (msg.granted && state.call?.phase === "live" && state.call.capture.mic !== "on") {
+          patchCall({ notice: null, capture: { ...state.call.capture, mic: "starting" } });
+          void chrome.runtime.sendMessage({ type: "offscreen/retryMic", target: "offscreen" } satisfies RuntimeMessage).catch(() => undefined);
+        }
         return false;
       default:
         return false;
