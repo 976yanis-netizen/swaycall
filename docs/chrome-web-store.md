@@ -93,6 +93,6 @@ Cocher les trois engagements : pas de vente ni de transfert à des tiers hors us
 
 ## 5. Après l'envoi
 
-1. L'identifiant définitif apparaît dès le premier envoi (avant la validation). Mets-le dans la variable `EXTENSION_ALLOWED_IDS` (type Text) du Worker `swaycall-web` (Cloudflare > Paramètres > Variables et secrets). Ajoute aussi, séparé par une virgule, l'identifiant de ta copie de test si tu veux continuer à l'utiliser : sinon le serveur la refusera.
+1. L'identifiant définitif apparaît dès le premier envoi (avant la validation) : `jecmdhemfjjginobfgdikffjabijakjh`, enregistré sur le Worker le 16/12 avec la copie de test `hiodgmddeakemmoeanfhlpoobodmgecd`. Mets-le dans `EXTENSION_ALLOWED_IDS`, de type **Secret** (une variable Text non déclarée dans `wrangler.jsonc` serait effacée au déploiement suivant) du Worker `swaycall-web` (Cloudflare > Paramètres > Variables et secrets). Ajoute aussi, séparé par une virgule, l'identifiant de ta copie de test si tu veux continuer à l'utiliser : sinon le serveur la refusera.
 2. Une fois l'extension publiée, ajoute `NEXT_PUBLIC_EXTENSION_STORE_URL=https://chromewebstore.google.com/detail/<identifiant>` dans `.env.production` du dossier de déploiement, puis redéploie (`pnpm cf:deploy`). Le bouton « Installer depuis le Chrome Web Store » remplace alors les instructions de chargement manuel dans l'onboarding et la page Extension.
 3. La validation prend en général de quelques jours à deux semaines pour une première publication avec `tabCapture`.
