@@ -18,8 +18,8 @@ export default function ConfidentialitePage() {
           <li>Liste d&apos;attente : ton adresse email, pour te prévenir quand ton accès est prêt.</li>
           <li>Compte : ton email et les informations que tu renseignes (activité, offres, préparations), pour faire fonctionner le service.</li>
           <li>
-            Appels : la transcription, seulement quand tu lances le copilote, pour te proposer des réponses et ton historique. Aucun
-            enregistrement audio n&apos;est conservé.
+            Appels : la transcription, seulement quand tu lances le copilote, pour te proposer des réponses et ton historique.
+            SwayCall ne conserve pas d&apos;enregistrement audio.
           </li>
         </ul>
         <p className="mt-2">On ne vend pas tes données et on ne les utilise pas pour de la publicité.</p>
@@ -33,7 +33,9 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             Elle ne capte l&apos;audio de la réunion et de ton micro que lorsque tu démarres le copilote, après l&apos;écran
-            d&apos;information. L&apos;audio est envoyé à OpenAI pour être transcrit en direct, puis il n&apos;est conservé nulle part.
+            d&apos;information. L&apos;audio est envoyé à OpenAI pour être transcrit en direct. Par défaut, les journaux de
+            surveillance des abus d&apos;OpenAI peuvent contenir des données traitées et être conservés jusqu&apos;à 30 jours,
+            sauf exception décrite dans la <a href="https://developers.openai.com/api/docs/guides/your-data">documentation d&apos;OpenAI</a>.
           </li>
           <li>
             Elle enregistre dans ton espace SwayCall la transcription et les suggestions de l&apos;appel. Elle garde sur ton ordinateur
