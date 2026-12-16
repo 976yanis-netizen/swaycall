@@ -5,6 +5,8 @@ import { Briefcase, Check, History, LifeBuoy, Mic, MonitorSpeaker, Puzzle, UserR
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "./use-reduced-motion";
+import type { T } from "./i18n";
+import { useT } from "./locale-context";
 
 /*
  * « Comment ça marche » : liste d'étapes collante à gauche, grandes cartes en dégradé vert à droite.
@@ -21,58 +23,78 @@ type Step = {
   scene: React.ReactNode;
 };
 
-const STEPS: Step[] = [
+const steps = (t: T): Step[] => [
   {
     key: "activite",
-    nav: "Ton activité",
+    nav: t("Ton activité", "Your business"),
     icon: UserRound,
-    title: "Présente ton activité",
-    text: "Quelques questions sur ce que tu vends et à qui. Ton copilote apprend ton offre, et tu reprends là où tu t'étais arrêté.",
+    title: t("Présente ton activité", "Describe your business"),
+    text: t(
+      "Quelques questions sur ce que tu vends et à qui. Ton copilote apprend ton offre, et tu reprends là où tu t'étais arrêté.",
+      "A few questions about what you sell and to whom. Your copilot learns your offer, and you pick up where you left off.",
+    ),
     scene: <ActivityScene />,
   },
   {
     key: "offres",
-    nav: "Tes offres",
+    nav: t("Tes offres", "Your offers"),
     icon: Briefcase,
-    title: "Prépare tes offres et tes objections",
-    text: "Ajoute tes arguments et tes réponses aux objections une fois. Ton copilote les ressort au bon moment.",
+    title: t("Prépare tes offres et tes objections", "Prepare your offers and objections"),
+    text: t(
+      "Ajoute tes arguments et tes réponses aux objections une fois. Ton copilote les ressort au bon moment.",
+      "Add your arguments and objection responses once. Your copilot brings them up at the right moment.",
+    ),
     scene: <OfferScene />,
   },
   {
     key: "extension",
-    nav: "L'extension",
+    nav: t("L'extension", "The extension"),
     icon: Puzzle,
-    title: "Installe l'extension",
-    text: "Ajoute-la à Chrome et connecte-la à ton compte en un clic, sans ressaisir de mot de passe.",
+    title: t("Installe l'extension", "Install the extension"),
+    text: t(
+      "Ajoute-la à Chrome et connecte-la à ton compte en un clic, sans ressaisir de mot de passe.",
+      "Add it to Chrome and connect it to your account in one click, without typing your password again.",
+    ),
     scene: <ExtensionScene />,
   },
   {
     key: "rendez-vous",
-    nav: "Ton rendez-vous",
+    nav: t("Ton rendez-vous", "Your meeting"),
     icon: Video,
-    title: "Lance ton rendez-vous",
-    text: "Ouvre Google Meet, choisis ta préparation, valide le consentement. Le micro et l'onglet de la réunion sont captés séparément.",
+    title: t("Lance ton rendez-vous", "Start your meeting"),
+    text: t(
+      "Ouvre Google Meet, choisis ta préparation, valide le consentement. Le micro et l'onglet de la réunion sont captés séparément.",
+      "Open Google Meet, pick your preparation, confirm consent. Your mic and the meeting tab are captured separately.",
+    ),
     scene: <MeetingScene />,
   },
   {
     key: "aide",
-    nav: "Le copilote",
+    nav: t("Le copilote", "The copilot"),
     icon: LifeBuoy,
-    title: "Reçois la bonne réplique",
-    text: "Face à une objection, la réplique à dire s'affiche en haut de ta réunion. Bloqué ? Le bouton « Aide » en propose une, sans rien taper.",
+    title: t("Reçois la bonne réplique", "Get the right reply"),
+    text: t(
+      "Face à une objection, la réplique à dire s'affiche en haut de ta réunion. Bloqué ? Le bouton « Aide » en propose une, sans rien taper.",
+      "When an objection comes up, what to say appears at the top of your meeting. Stuck? The “Help” button suggests one, no typing needed.",
+    ),
     scene: <HelpScene />,
   },
   {
     key: "apres",
-    nav: "Après l'appel",
+    nav: t("Après l'appel", "After the call"),
     icon: History,
-    title: "Retrouve ton appel",
-    text: "La transcription et les suggestions reçues t'attendent dans ton espace. L'audio brut n'est jamais conservé.",
+    title: t("Retrouve ton appel", "Review your call"),
+    text: t(
+      "La transcription et les suggestions reçues t'attendent dans ton espace. L'audio brut n'est jamais conservé.",
+      "The transcript and the suggestions you received are waiting in your workspace. Raw audio is never stored.",
+    ),
     scene: <AfterScene />,
   },
 ];
 
 export function HowItWorks() {
+  const t = useT();
+  const STEPS = steps(t);
   const [active, setActive] = useState(0);
   const reduced = useReducedMotion();
   const cards = useRef<(HTMLElement | null)[]>([]);
@@ -98,7 +120,7 @@ export function HowItWorks() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14">
-      <nav aria-label="Étapes" className="hidden lg:block">
+      <nav aria-label={t("Étapes", "Steps")} className="hidden lg:block">
         <ul className="sticky top-28 grid gap-1">
           {STEPS.map((s, i) => {
             const on = i === active;
@@ -187,10 +209,11 @@ function Big({ value, label }: { value: string; label: string }) {
 /* --- Scènes -------------------------------------------------------------------------- */
 
 function ActivityScene() {
+  const t = useT();
   return (
-    <Panel badge={<><Check className="size-3.5 text-brand-400" /> Reprise là où tu t&apos;étais arrêté</>}>
-      <Head icon={<LogoMark className="size-3.5" />} label="Configuration du copilote" />
-      <Big value="6 étapes" label="toi, activité, domaine, offre, objectif, extension" />
+    <Panel badge={<><Check className="size-3.5 text-brand-400" /> {t("Reprise là où tu t'étais arrêté", "Picks up where you left off")}</>}>
+      <Head icon={<LogoMark className="size-3.5" />} label={t("Configuration du copilote", "Copilot setup")} />
+      <Big value={t("6 étapes", "6 steps")} label={t("toi, activité, domaine, offre, objectif, extension", "you, business, field, offer, goal, extension")} />
       <div className="mt-6 grid grid-cols-6 gap-1.5" aria-hidden="true">
         {[1, 1, 1, 1, 0, 0].map((on, i) => (
           <span key={i} className={cn("h-2 rounded-full", on ? "bg-brand-400" : "bg-white/10")} />
@@ -201,14 +224,19 @@ function ActivityScene() {
 }
 
 function OfferScene() {
+  const t = useT();
   return (
-    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> Offre principale · exemple</>}>
-      <Head icon={<Briefcase className="size-3.5" />} label="Refonte du site + suivi 3 mois" />
-      <Big value="3" label="objections préparées avec leur réponse" />
+    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> {t("Offre principale · exemple", "Main offer · example")}</>}>
+      <Head icon={<Briefcase className="size-3.5" />} label={t("Refonte du site + suivi 3 mois", "Website redesign + 3-month follow-up")} />
+      <Big value="3" label={t("objections préparées avec leur réponse", "objections prepared with their response")} />
       <ul className="mt-5 grid gap-1.5 text-[12.5px]" aria-hidden="true">
-        {["J'ai reçu un devis moins cher.", "Je dois en parler à mon associé.", "On verra après les fêtes."].map((o) => (
+        {[
+          t("J'ai reçu un devis moins cher.", "I got a cheaper quote."),
+          t("Je dois en parler à mon associé.", "I need to talk to my partner."),
+          t("On verra après les fêtes.", "Let's see after the holidays."),
+        ].map((o) => (
           <li key={o} className="truncate rounded-lg bg-white/[0.05] px-3 py-1.5 text-white/75 ring-1 ring-white/[0.06]" style={{ borderLeft: "3px solid var(--sg-objection)" }}>
-            « {o} »
+            {t(`« ${o} »`, `“${o}”`)}
           </li>
         ))}
       </ul>
@@ -217,10 +245,11 @@ function OfferScene() {
 }
 
 function ExtensionScene() {
+  const t = useT();
   return (
-    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> Sans mot de passe</>}>
-      <Head icon={<Puzzle className="size-3.5" />} label="Extension Chrome" />
-      <Big value="1 clic" label="pour la connecter à ton compte" />
+    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> {t("Sans mot de passe", "No password")}</>}>
+      <Head icon={<Puzzle className="size-3.5" />} label={t("Extension Chrome", "Chrome extension")} />
+      <Big value={t("1 clic", "1 click")} label={t("pour la connecter à ton compte", "to connect it to your account")} />
       <div className="mt-5 flex items-center gap-2 rounded-full bg-white/[0.05] py-1.5 pr-1.5 pl-3 ring-1 ring-white/[0.08]" aria-hidden="true">
         <span className="flex gap-1">
           <span className="size-1.5 rounded-full bg-white/30" />
@@ -230,7 +259,7 @@ function ExtensionScene() {
         <span className="h-1.5 flex-1 rounded-full bg-white/10" />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500/20 px-2.5 py-1 text-[11.5px] font-semibold text-brand-300 ring-1 ring-brand-400/40">
           <LogoMark className="size-3" />
-          Extension connectée
+          {t("Extension connectée", "Extension connected")}
         </span>
       </div>
     </Panel>
@@ -238,15 +267,16 @@ function ExtensionScene() {
 }
 
 function MeetingScene() {
+  const t = useT();
   return (
-    <Panel badge={<><Check className="size-3.5 text-brand-400" /> J&apos;ai informé tous les participants</>}>
+    <Panel badge={<><Check className="size-3.5 text-brand-400" /> {t("J'ai informé tous les participants", "I've informed all participants")}</>}>
       {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique */}
       <Head icon={<img src="/landing/logos/google-meet.png" alt="" width={14} height={14} className="size-3.5 object-contain" />} label="Google Meet" />
-      <Big value="2 sources" label="captées séparément, après ton accord" />
+      <Big value={t("2 sources", "2 sources")} label={t("captées séparément, après ton accord", "captured separately, after your consent")} />
       <div className="mt-5 grid grid-cols-2 gap-2" aria-hidden="true">
         {[
-          { icon: Mic, label: "Micro", who: "Toi" },
-          { icon: MonitorSpeaker, label: "Onglet", who: "Ton prospect" },
+          { icon: Mic, label: t("Micro", "Mic"), who: t("Toi", "You") },
+          { icon: MonitorSpeaker, label: t("Onglet", "Tab"), who: t("Ton prospect", "Your prospect") },
         ].map((s) => (
           <div key={s.label} className="rounded-xl bg-white/[0.05] px-3 py-2.5 ring-1 ring-white/[0.06]">
             <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-300">
@@ -262,18 +292,22 @@ function MeetingScene() {
 }
 
 function HelpScene() {
+  const t = useT();
   return (
-    <Panel badge={<><span className="size-1.5 rounded-full bg-[var(--sg-objection)]" /> Objection · exemple</>}>
-      <Head icon={<LogoMark className="size-3.5" />} label="Prompteur" />
-      <Big value="1 bouton" label="« Aide » : une suggestion, sans rien taper" />
+    <Panel badge={<><span className="size-1.5 rounded-full bg-[var(--sg-objection)]" /> {t("Objection · exemple", "Objection · example")}</>}>
+      <Head icon={<LogoMark className="size-3.5" />} label={t("Prompteur", "Prompter")} />
+      <Big value={t("1 bouton", "1 button")} label={t("« Aide » : une suggestion, sans rien taper", "“Help”: a suggestion, no typing")} />
       <div className="mt-5 rounded-xl bg-white px-3.5 py-2.5 text-[#1c2420]" aria-hidden="true">
         <p className="flex items-center gap-1.5 text-[11px]">
           <span className="size-1.5 rounded-full bg-[var(--sg-objection)]" />
-          <span className="font-bold text-[var(--sg-objection)]">À dire</span>
-          <span className="text-black/45">· Objection tarifaire</span>
+          <span className="font-bold text-[var(--sg-objection)]">{t("À dire", "Say")}</span>
+          <span className="text-black/45">· {t("Objection tarifaire", "Price objection")}</span>
         </p>
         <p className="mt-1 text-[13px] leading-snug font-semibold">
-          « Qu&apos;est-ce que cet autre devis inclut pour le suivi après la mise en ligne ? »
+          {t(
+            "« Qu'est-ce que cet autre devis inclut pour le suivi après la mise en ligne ? »",
+            "“What does that other quote include for support after launch?”",
+          )}
         </p>
       </div>
     </Panel>
@@ -281,12 +315,13 @@ function HelpScene() {
 }
 
 function AfterScene() {
+  const t = useT();
   return (
-    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> Audio brut jamais stocké</>}>
-      <Head icon={<History className="size-3.5" />} label="Rendez-vous · exemple" />
-      <Big value="2 onglets" label="la transcription et les suggestions reçues" />
+    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> {t("Audio brut jamais stocké", "Raw audio never stored")}</>}>
+      <Head icon={<History className="size-3.5" />} label={t("Rendez-vous · exemple", "Meeting · example")} />
+      <Big value={t("2 onglets", "2 tabs")} label={t("la transcription et les suggestions reçues", "the transcript and the suggestions received")} />
       <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-white/[0.06] p-1 text-[12px] font-semibold" aria-hidden="true">
-        <span className="rounded-full bg-white py-1.5 text-center text-[#0b1611]">Transcription</span>
+        <span className="rounded-full bg-white py-1.5 text-center text-[#0b1611]">{t("Transcription", "Transcript")}</span>
         <span className="py-1.5 text-center text-white/55">Suggestions</span>
       </div>
     </Panel>

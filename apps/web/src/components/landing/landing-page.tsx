@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Play, Sparkles } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
-import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
 import { HeroPreview } from "./hero-preview";
 import { PersonaGallery, type Persona } from "./persona-gallery";
 import { HowItWorks } from "./how-it-works";
 import { FeatureShowcase } from "./feature-showcase";
 import { PlatformShowcase } from "./platform-showcase";
+import { tr, type Locale, type T } from "./i18n";
+import { LocaleProvider } from "./locale-context";
+import { SiteHeader } from "./site-header";
+import { Grain, HeroBackdrop, SectionHeading, SiteFooter } from "./site-shell";
 
 /*
  * Page d'accueil publique de SwayCall, alignée sur le positionnement validé par Ires :
@@ -19,118 +21,103 @@ import { PlatformShowcase } from "./platform-showcase";
  * Aucune fausse preuve sociale : pas de logos clients, pas d'avis, pas de nombre d'utilisateurs.
  */
 
-const NAV = [
-  { href: "#piliers", label: "La plateforme" },
-  { href: "#comment-ca-marche", label: "Comment ça marche" },
-  { href: "#faq", label: "FAQ" },
-];
+type Primary = { href: string; label: string; short: string };
 
-export function LandingPage({ signedIn }: { signedIn: boolean }) {
-  const primary = signedIn ? { href: "/accueil", label: "Ouvrir mon espace" } : { href: "/liste-attente", label: "Rejoindre la liste d'attente" };
-
-  return (
-    <div className="sc-landing min-h-svh bg-card">
-      <main>
-        <Hero signedIn={signedIn} primary={primary} />
-        <Audiences />
-
-        <section id="fonctionnalites" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
-          <div className="px-3 sm:px-4 lg:px-6">
-            <FeatureShowcase heading={<SectionHeading eyebrow="Fonctionnalités" title="Arrête de perdre des contrats que tu aurais dû signer." align="left" />} />
-          </div>
-        </section>
-
-        <section id="piliers" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
-          <div className="px-3 sm:px-4 lg:px-6">
-            <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-14">
-              <SectionHeading eyebrow="La plateforme" title="Une plateforme, deux leviers pour signer plus." align="left" />
-              <p className="px-3 text-[16px] leading-relaxed text-pretty text-muted-foreground sm:px-0 lg:max-w-[520px] lg:justify-self-end">
-                Prépare tes rendez-vous et retrouve tes échanges dans l&apos;app web. Pendant tes appels Google Meet, l&apos;extension Chrome affiche le
-                prompteur et la transcription dans ton navigateur.
-              </p>
-            </div>
-            <div className="mt-8 sm:mt-10">
-              <PlatformShowcase />
-            </div>
-          </div>
-          <SectionCta primary={primary} />
-        </section>
-
-        <Steps />
-        <Upcoming />
-        <FinalCta primary={primary} />
-        <Faq signedIn={signedIn} />
-      </main>
-
-      <Footer signedIn={signedIn} />
-    </div>
-  );
+/** Appel à l'action principal : liste d'attente, ou espace si déjà connecté. */
+export function primaryCta(signedIn: boolean, t: T): Primary {
+  return signedIn
+    ? {
+        href: "/accueil",
+        label: t("Ouvrir mon espace", "Open my workspace"),
+        short: t("Ouvrir mon espace", "Open my workspace"),
+      }
+    : {
+        href: "/liste-attente",
+        label: t("Rejoindre la liste d'attente", "Join the waitlist"),
+        short: t("Liste d'attente", "Waitlist"),
+      };
 }
 
-/* --- En-tête ----------------------------------------------------------------- */
+export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; locale?: Locale }) {
+  const t = tr(locale);
+  const primary = primaryCta(signedIn, t);
 
-/** Barre de navigation posée en haut du hero : logo, liens regroupés dans une pilule en verre, bouton à droite. */
-function Header({ signedIn, primary }: { signedIn: boolean; primary: { href: string; label: string } }) {
   return (
-    <header className="absolute inset-x-0 top-0 z-20 mx-auto flex max-w-[1180px] items-center gap-4 px-5 pt-5 sm:px-8 sm:pt-7">
-      <Link href="/" aria-label="SwayCall, accueil" className="shrink-0">
-        <Logo onDark />
-      </Link>
+    <LocaleProvider locale={locale}>
+      <div lang={locale} className="sc-landing min-h-svh bg-card">
+        <main>
+          <Hero signedIn={signedIn} primary={primary} t={t} />
+          <Audiences t={t} />
 
-      <nav
-        aria-label="Sections"
-        className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-md lg:flex"
-      >
-        <a href="#" className="rounded-full bg-white/[0.09] px-4 py-1.5 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]">
-          Accueil
-        </a>
-        {NAV.map((n) => (
-          <a key={n.href} href={n.href} className="rounded-full px-4 py-1.5 text-[13.5px] font-medium text-white/60 transition-colors hover:text-white">
-            {n.label}
-          </a>
-        ))}
-      </nav>
+          <section id="fonctionnalites" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
+            <div className="px-3 sm:px-4 lg:px-6">
+              <FeatureShowcase
+                heading={
+                  <SectionHeading
+                    eyebrow={t("Fonctionnalités", "Features")}
+                    title={t("Arrête de perdre des contrats que tu aurais dû signer.", "Stop losing deals you should have closed.")}
+                    align="left"
+                  />
+                }
+              />
+            </div>
+          </section>
 
-      <div className="ml-auto flex items-center gap-1">
-        {!signedIn && (
-          <Link href="/connexion" className="hidden rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-white/75 transition-colors hover:text-white sm:block">
-            Se connecter
-          </Link>
-        )}
-        <Link
-          href={primary.href}
-          className="rounded-full bg-white/[0.06] px-4 py-2 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.12]"
-        >
-          {/* Libellé court dans la barre : le libellé complet chevaucherait la navigation centrée. */}
-          {signedIn ? primary.label : "Liste d'attente"}
-        </Link>
+          <section id="piliers" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
+            <div className="px-3 sm:px-4 lg:px-6">
+              <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-14">
+                <SectionHeading
+                  eyebrow={t("La plateforme", "The platform")}
+                  title={t("Une plateforme, deux leviers pour signer plus.", "One platform, two levers to close more.")}
+                  align="left"
+                />
+                <p className="px-3 text-[16px] leading-relaxed text-pretty text-muted-foreground sm:px-0 lg:max-w-[520px] lg:justify-self-end">
+                  {t(
+                    "Prépare tes rendez-vous et retrouve tes échanges dans l'app web. Pendant tes appels Google Meet, l'extension Chrome affiche le prompteur et la transcription dans ton navigateur.",
+                    "Prepare your meetings and review your conversations in the web app. During your Google Meet calls, the Chrome extension shows the prompter and the transcript in your browser.",
+                  )}
+                </p>
+              </div>
+              <div className="mt-8 sm:mt-10">
+                <PlatformShowcase />
+              </div>
+            </div>
+            <SectionCta primary={primary} t={t} />
+          </section>
+
+          <Steps t={t} />
+          <Upcoming t={t} />
+          <FinalCta primary={primary} t={t} />
+          <Faq signedIn={signedIn} t={t} />
+        </main>
+
+        <SiteFooter signedIn={signedIn} locale={locale} />
       </div>
-    </header>
+    </LocaleProvider>
   );
 }
 
 /* --- Hero -------------------------------------------------------------------- */
 
-function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: string; label: string } }) {
+function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t: T }) {
   return (
     <section className="px-2 pt-2 sm:px-3 sm:pt-3">
       <div className="relative isolate overflow-hidden rounded-[28px] bg-[#06100c] text-white sm:rounded-[36px] lg:rounded-[40px]">
         <HeroBackdrop />
-        <Header signedIn={signedIn} primary={primary} />
+        <SiteHeader page="home" signedIn={signedIn} primary={primary} />
 
         {/* Mesures calées sur le modèle de référence : conteneur 960 px, titre 38 → 68 px et sous-titre 18 px comme Trendtrack et Limova */}
         <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-30 text-center sm:pt-36 lg:pt-39">
           <span className="sc-appear inline-flex h-8.5 items-center gap-2 rounded-full bg-white/[0.05] pr-3 pl-3 text-[13px] leading-none font-medium text-white/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur [animation-delay:80ms] sm:pl-1.5">
             <span className="hidden h-5.5 items-center gap-1.5 rounded-full bg-brand-500/20 px-2 text-[12px] font-bold text-brand-300 ring-1 ring-brand-400/30 sm:inline-flex">
               <span className="size-1.5 rounded-full bg-brand-400" />
-              Bêta privée
+              {t("Bêta privée", "Private beta")}
             </span>
-            La plateforme de développement commercial
+            {t("La plateforme de développement commercial", "The sales growth platform")}
           </span>
 
           <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[68px] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
-            Fais de tes{" "}
-            {/* Logo Google Meet en tuile carrée : jamais étiré (taille fixe, object-contain) */}
+            {t("Fais de tes", "Turn your")} {/* Logo Google Meet en tuile carrée : jamais étiré (taille fixe, object-contain) */}
             <span
               aria-hidden="true"
               className="relative inline-grid size-[0.98em] translate-y-[-0.06em] place-items-center overflow-hidden rounded-[0.24em] bg-white align-middle shadow-[0_0_0_0.05em_rgb(255_255_255/0.85),0_0.18em_0.5em_-0.1em_rgb(0_0_0/0.55),0_0_0.6em_rgb(95_227_201/0.25)]"
@@ -139,11 +126,14 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
               <img src="/landing/logos/google-meet.png" alt="" width={192} height={192} className="size-full object-contain" />
             </span>{" "}
             {/* Trait d'union insécable : « rendez-vous » ne se coupe pas en fin de ligne */}
-            rendez&#8209;vous ton meilleur levier de croissance.
+            {t("rendez\u2011vous ton meilleur levier de croissance.", "meetings into your biggest growth lever.")}
           </h1>
 
           <p className="sc-appear mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-pretty text-white/[0.73] [animation-delay:240ms]">
-            Prépare tes rendez-vous, trouve les bons mots face aux objections et progresse après chaque appel.
+            {t(
+              "Prépare tes rendez-vous, trouve les bons mots face aux objections et progresse après chaque appel.",
+              "Prepare your meetings, find the right words when objections come up, and improve after every call.",
+            )}
           </p>
 
           <div className="sc-appear mt-8 flex flex-col items-center gap-3 [animation-delay:320ms] sm:flex-row">
@@ -156,7 +146,7 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white/[0.06] px-6 text-[15px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.1] hover:text-white"
             >
               <Play className="size-3.5 fill-current" />
-              Voir comment ça marche
+              {t("Voir comment ça marche", "See how it works")}
             </a>
           </div>
         </div>
@@ -170,115 +160,48 @@ function Hero({ signedIn, primary }: { signedIn: boolean; primary: { href: strin
   );
 }
 
-/** Fond du hero : base sombre, champ de lumière verte qui monte du bas en ondulant, quadrillage qui s'efface vers le haut, grain. */
-function HeroBackdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [--field-ceiling:490px] sm:[--field-ceiling:590px] lg:[--field-ceiling:640px]">
-      {/* Champ lumineux : dégradé plein en bas, bord supérieur ondulant (nappes floues qui dérivent lentement) */}
-      <div className="absolute inset-x-0 bottom-0 h-(--field-ceiling) bg-[linear-gradient(to_top,rgb(31_174_122/0.95),rgb(22_120_86/0.45)_45%,transparent)]" />
-      <div className="sc-field absolute bottom-[calc(var(--field-ceiling)*0.3)] left-[-20%] h-[calc(var(--field-ceiling)*0.55)] w-[75%] rounded-[50%] bg-[rgb(31_174_122/0.45)] blur-[90px]" />
-      <div className="sc-field absolute right-[-15%] bottom-[calc(var(--field-ceiling)*0.25)] h-[calc(var(--field-ceiling)*0.6)] w-[70%] rounded-[50%] bg-[rgb(63_197_148/0.4)] blur-[100px] [animation-delay:-7s] [animation-direction:reverse]" />
-      <div className="sc-field absolute bottom-[calc(var(--field-ceiling)*0.1)] left-[20%] h-[calc(var(--field-ceiling)*0.5)] w-[60%] rounded-[50%] bg-[rgb(95_227_201/0.3)] blur-[90px] [animation-delay:-13s]" />
-      {/* Quadrillage 28 px, visible en bas, effacé vers le haut */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.08)_1px,transparent_1px)] bg-size-[28px_28px] bg-top [mask-image:linear-gradient(to_top,black_18%,transparent_82%)]" />
-      {/* Grain */}
-      <svg className="absolute inset-0 size-full opacity-[0.2] mix-blend-overlay">
-        <filter id="hero-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#hero-grain)" />
-      </svg>
-    </div>
-  );
-}
-
-/* --- Titres de section --------------------------------------------------------- */
-
-function SectionHeading({
-  eyebrow,
-  title,
-  children,
-  align = "center",
-  dark = false,
-  wide = false,
-  small = false,
-}: {
-  eyebrow: string;
-  title: string;
-  children?: React.ReactNode;
-  align?: "center" | "left";
-  dark?: boolean;
-  wide?: boolean;
-  small?: boolean;
-}) {
-  return (
-    <div className={cn(wide ? "max-w-[860px]" : "max-w-[720px]", align === "center" && "mx-auto text-center", !dark && "px-3 sm:px-0")}>
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold tracking-[0.02em]",
-          dark ? "bg-white/[0.07] text-brand-300 ring-1 ring-white/10" : "bg-brand-50 text-brand-700 ring-1 ring-brand-100",
-        )}
-      >
-        <Sparkles className="size-3" />
-        {eyebrow}
-      </span>
-      <h2
-        className={cn(
-          "mt-5 font-extrabold tracking-[-0.04em] text-balance",
-          small ? "text-[28px] sm:text-[34px]" : "text-[32px] sm:text-[44px]",
-          // Après la taille : tailwind-merge retire un « leading-* » placé avant un « text-[…px] ».
-          "leading-[1.08]",
-          dark ? "text-white" : "text-foreground",
-        )}
-      >
-        {title}
-      </h2>
-      {children && (
-        <p className={cn("mt-4 text-[16px] leading-relaxed text-balance", dark ? "text-white/60" : "text-muted-foreground")}>{children}</p>
-      )}
-    </div>
-  );
-}
-
 /** Rappel d'appel à l'action sous une section, comme sur les sites de référence. */
-function SectionCta({ primary }: { primary: { href: string; label: string } }) {
+function SectionCta({ primary, t }: { primary: Primary; t: T }) {
   return (
     <div className="mt-8 flex flex-col items-center gap-3">
       <CtaButton href={primary.href} size="md">
         {primary.label}
         <ArrowRight className="size-4" />
       </CtaButton>
-      <span className="text-[12.5px] text-muted-foreground">Accès ouverts progressivement</span>
+      <span className="text-[12.5px] text-muted-foreground">{t("Accès ouverts progressivement", "Access opens gradually")}</span>
     </div>
   );
 }
 
 /* --- Étapes -------------------------------------------------------------------- */
 
-function Steps() {
+function Steps({ t }: { t: T }) {
   return (
     <section id="comment-ca-marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       {/* Même cadre que le hero : presque bord à bord, même fond et même grain */}
       {/* overflow-clip et non overflow-hidden : hidden casserait le menu collant (position: sticky) */}
       <div className="relative isolate overflow-clip rounded-[28px] bg-[#06100c] sm:rounded-[36px] lg:rounded-[40px]">
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full opacity-[0.2] mix-blend-overlay">
-          <filter id="steps-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#steps-grain)" />
-        </svg>
+        <Grain id="steps-grain" className="-z-10" />
         <div className="relative mx-auto max-w-[1280px] px-5 pt-12 pb-14 sm:px-10 sm:pt-16 sm:pb-20 lg:px-14">
           {/* Repères fins, comme une grille de mise en page */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-5 hidden border-l border-white/[0.06] sm:left-10 sm:block lg:left-14" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-5 hidden border-r border-white/[0.06] sm:right-10 sm:block lg:right-14" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-5 hidden border-l border-white/[0.06] sm:left-10 sm:block lg:left-14"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-5 hidden border-r border-white/[0.06] sm:right-10 sm:block lg:right-14"
+          />
           <div className="relative grid gap-5 sm:px-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start lg:gap-14">
             <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-white sm:text-[40px]">
-              De ton activité à ton rendez&#8209;vous, <span className="text-white/45">étape par étape</span>
+              {t("De ton activité à ton rendez\u2011vous,", "From your business to your meeting,")}{" "}
+              <span className="text-white/45">{t("étape par étape", "step by step")}</span>
             </h2>
             <p className="text-[14.5px] leading-relaxed text-white/55 lg:pt-2">
-              Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall. Les aperçus sont illustratifs.
+              {t(
+                "Pas de formation, pas de configuration compliquée. Ton prochain rendez-vous peut déjà se faire avec SwayCall. Les aperçus sont illustratifs.",
+                "No training, no complicated setup. Your next meeting can already run with SwayCall. Previews are illustrative.",
+              )}
             </p>
           </div>
           <div className="relative mt-12 sm:mt-16 sm:px-3">
@@ -292,22 +215,57 @@ function Steps() {
 
 /* --- Pour qui ------------------------------------------------------------------ */
 
-const PERSONAS: Persona[] = [
-  { portrait: "freelance", tint: "#dff3ea", title: "Freelances et indépendants", text: "Tu sais faire. SwayCall t'aide à le vendre." },
-  { portrait: "founder", tint: "#e1eeea", title: "Fondateurs d'agences", text: "Défends ta valeur quand on te compare au moins cher." },
-  { portrait: "provider", tint: "#f6ede1", title: "Prestataires de services", text: "Sites, branding, marketing, e-commerce : transforme tes devis en contrats." },
-  { portrait: "consultant", tint: "#e3ebf2", title: "Coachs et consultants", text: "Accompagne la décision sans forcer, avec les bons mots." },
-  { portrait: "trainer", tint: "#ece6f4", title: "Formations high ticket", text: "Garde la main sur les objections, appel après appel." },
+const personas = (t: T): Persona[] => [
+  {
+    portrait: "freelance",
+    tint: "#dff3ea",
+    title: t("Freelances et indépendants", "Freelancers and independents"),
+    text: t("Tu sais faire. SwayCall t'aide à le vendre.", "You know your craft. SwayCall helps you sell it."),
+  },
+  {
+    portrait: "founder",
+    tint: "#e1eeea",
+    title: t("Fondateurs d'agences", "Agency founders"),
+    text: t("Défends ta valeur quand on te compare au moins cher.", "Defend your value when you're compared to the cheapest."),
+  },
+  {
+    portrait: "provider",
+    tint: "#f6ede1",
+    title: t("Prestataires de services", "Service providers"),
+    text: t(
+      "Sites, branding, marketing, e-commerce : transforme tes devis en contrats.",
+      "Websites, branding, marketing, e-commerce: turn your quotes into contracts.",
+    ),
+  },
+  {
+    portrait: "consultant",
+    tint: "#e3ebf2",
+    title: t("Coachs et consultants", "Coaches and consultants"),
+    text: t("Accompagne la décision sans forcer, avec les bons mots.", "Guide the decision without pushing, with the right words."),
+  },
+  {
+    portrait: "trainer",
+    tint: "#ece6f4",
+    title: t("Formations high ticket", "High-ticket programs"),
+    text: t("Garde la main sur les objections, appel après appel.", "Stay in control of objections, call after call."),
+  },
 ];
 
-function Audiences() {
+function Audiences({ t }: { t: T }) {
   return (
     <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
-      <SectionHeading eyebrow="Pour qui" title="Fait pour ceux qui vendent leur expertise." wide>
-        Tu excelles dans ton métier. SwayCall t&apos;aide à le vendre au prix qu&apos;il vaut.
+      <SectionHeading
+        eyebrow={t("Pour qui", "Who it's for")}
+        title={t("Fait pour ceux qui vendent leur expertise.", "Built for people who sell their expertise.")}
+        wide
+      >
+        {t(
+          "Tu excelles dans ton métier. SwayCall t'aide à le vendre au prix qu'il vaut.",
+          "You excel at what you do. SwayCall helps you sell it at the price it's worth.",
+        )}
       </SectionHeading>
       <div className="mt-10 sm:mt-12">
-        <PersonaGallery personas={PERSONAS} />
+        <PersonaGallery personas={personas(t)} />
       </div>
     </section>
   );
@@ -315,18 +273,42 @@ function Audiences() {
 
 /* --- Bientôt disponible -------------------------------------------------------- */
 
-function Upcoming() {
+function Upcoming({ t }: { t: T }) {
   const items = [
-    { art: <PerformanceArt />, title: "Analyse de performance", text: "Tes points forts, tes erreurs et les opportunités manquées, appel après appel." },
-    { art: <CoachingArt />, title: "Coaching personnalisé", text: "Des pistes concrètes pour progresser, tirées de tes propres appels." },
-    { art: <SimulationArt />, title: "Simulation de rendez-vous", text: "T'entraîner face à un prospect avant les rendez-vous qui comptent." },
+    {
+      art: <PerformanceArt />,
+      title: t("Analyse de performance", "Performance analysis"),
+      text: t(
+        "Tes points forts, tes erreurs et les opportunités manquées, appel après appel.",
+        "Your strengths, your mistakes and missed opportunities, call after call.",
+      ),
+    },
+    {
+      art: <CoachingArt />,
+      title: t("Coaching personnalisé", "Personal coaching"),
+      text: t("Des pistes concrètes pour progresser, tirées de tes propres appels.", "Concrete ways to improve, drawn from your own calls."),
+    },
+    {
+      art: <SimulationArt />,
+      title: t("Simulation de rendez-vous", "Meeting simulation"),
+      text: t("T'entraîner face à un prospect avant les rendez-vous qui comptent.", "Practice with a prospect before the meetings that matter."),
+    },
   ];
   return (
     <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
       <div className="mx-auto max-w-[620px] text-center">
-        <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">Bientôt disponible</span>
-        <h2 className="mt-5 text-[28px] leading-[1.08] font-extrabold tracking-[-0.04em] sm:text-[34px]">Et ce n&apos;est que le début.</h2>
-        <p className="mt-3 text-[16px] leading-relaxed text-balance text-muted-foreground">Ces fonctionnalités ne sont pas encore disponibles. Les inscrits de la liste d&apos;attente y auront accès en premier.</p>
+        <span className="rounded-full bg-secondary px-3 py-1 text-[12px] font-bold text-muted-foreground ring-1 ring-border">
+          {t("Bientôt disponible", "Coming soon")}
+        </span>
+        <h2 className="mt-5 text-[28px] leading-[1.08] font-extrabold tracking-[-0.04em] sm:text-[34px]">
+          {t("Et ce n'est que le début.", "And this is just the beginning.")}
+        </h2>
+        <p className="mt-3 text-[16px] leading-relaxed text-balance text-muted-foreground">
+          {t(
+            "Ces fonctionnalités ne sont pas encore disponibles. Les inscrits de la liste d'attente y auront accès en premier.",
+            "These features aren't available yet. People on the waitlist will get them first.",
+          )}
+        </p>
       </div>
       <ul className="mt-10 grid gap-3 sm:mt-12 md:grid-cols-3">
         {items.map((it) => (
@@ -339,7 +321,7 @@ function Upcoming() {
             <div className="border-t border-border p-6">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-background px-2.5 py-1 text-[11px] font-bold text-muted-foreground ring-1 ring-border">
                 <span className="size-1.5 rounded-full bg-[var(--sg-opportunity)]" />
-                Bientôt disponible
+                {t("Bientôt disponible", "Coming soon")}
               </span>
               <h3 className="mt-4 text-[17px] font-bold tracking-[-0.01em]">{it.title}</h3>
               <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{it.text}</p>
@@ -411,43 +393,55 @@ function SimulationArt() {
 const linkClass = "font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-600";
 
 /** Réponses courtes, reprises de ce que le produit fait réellement (docs/etat-v0.md). */
-function faqItems(signedIn: boolean): { q: string; a: React.ReactNode }[] {
+function faqItems(signedIn: boolean, t: T): { q: string; a: React.ReactNode }[] {
   return [
     {
-      q: "Comment SwayCall m'aide pendant un appel ?",
-      a: "Une fois l'écoute lancée et le consentement validé, l'extension affiche en haut de ta réunion la réplique à dire face à une objection, une question ou un signal d'achat. Le bouton « Aide » te propose une suggestion à la demande, sans rien taper.",
+      q: t("Comment SwayCall m'aide pendant un appel ?", "How does SwayCall help me during a call?"),
+      a: t(
+        "Une fois l'écoute lancée et le consentement validé, l'extension affiche en haut de ta réunion la réplique à dire face à une objection, une question ou un signal d'achat. Le bouton « Aide » te propose une suggestion à la demande, sans rien taper.",
+        "Once listening is on and consent is confirmed, the extension shows at the top of your meeting what to say when an objection, a question or a buying signal comes up. The “Help” button gives you a suggestion on demand, without typing anything.",
+      ),
     },
     {
-      q: "Avec quels outils de visio puis-je l'utiliser ?",
-      a: "Google Meet, dans Google Chrome, grâce à l'extension SwayCall. D'autres plateformes pourront suivre, mais rien n'est encore annoncé.",
+      q: t("Avec quels outils de visio puis-je l'utiliser ?", "Which video tools does it work with?"),
+      a: t(
+        "Google Meet, dans Google Chrome, grâce à l'extension SwayCall. D'autres plateformes pourront suivre, mais rien n'est encore annoncé.",
+        "Google Meet, in Google Chrome, through the SwayCall extension. Other platforms may follow, but nothing has been announced yet.",
+      ),
     },
     {
-      q: "Mon prospect voit-il le prompteur ?",
-      a: "Non. Le prompteur s'affiche uniquement dans ton navigateur, par-dessus ta réunion, pas dans celle de tes interlocuteurs. Évite simplement de partager l'onglet de la réunion à l'écran.",
+      q: t("Mon prospect voit-il le prompteur ?", "Can my prospect see the prompter?"),
+      a: t(
+        "Non. Le prompteur s'affiche uniquement dans ton navigateur, par-dessus ta réunion, pas dans celle de tes interlocuteurs. Évite simplement de partager l'onglet de la réunion à l'écran.",
+        "No. The prompter only shows in your browser, on top of your meeting, not in anyone else's. Just avoid sharing the meeting tab on screen.",
+      ),
     },
     {
-      q: "Qu'est-ce que je retrouve après l'appel ?",
-      a: "Dans l'app web, chaque rendez-vous garde sa transcription texte et les suggestions reçues. L'audio brut n'est jamais conservé. Les analyses de performance arrivent bientôt.",
+      q: t("Qu'est-ce que je retrouve après l'appel ?", "What do I get after the call?"),
+      a: t(
+        "Dans l'app web, chaque rendez-vous garde sa transcription texte et les suggestions reçues. L'audio brut n'est jamais conservé. Les analyses de performance arrivent bientôt.",
+        "In the web app, each meeting keeps its text transcript and the suggestions you received. Raw audio is never stored. Performance analysis is coming soon.",
+      ),
     },
     {
-      q: "Comment rejoindre la bêta ?",
+      q: t("Comment rejoindre la bêta ?", "How do I join the beta?"),
       a: signedIn ? (
         <>
-          Tu as déjà ton accès.{" "}
+          {t("Tu as déjà ton accès.", "You already have access.")}{" "}
           <Link href="/accueil" className={linkClass}>
-            Ouvre ton espace
+            {t("Ouvre ton espace", "Open your workspace")}
           </Link>{" "}
-          pour préparer ton prochain rendez-vous.
+          {t("pour préparer ton prochain rendez-vous.", "to prepare your next meeting.")}
         </>
       ) : (
         <>
-          Inscris-toi sur la{" "}
+          {t("Inscris-toi sur la", "Sign up for the")}{" "}
           <Link href="/liste-attente" className={linkClass}>
-            liste d&apos;attente
+            {t("liste d'attente", "waitlist")}
           </Link>
-          . Les accès sont ouverts progressivement. Déjà invité ?{" "}
+          {t(". Les accès sont ouverts progressivement. Déjà invité ?", ". Access opens gradually. Already invited?")}{" "}
           <Link href="/connexion" className={linkClass}>
-            Connecte-toi
+            {t("Connecte-toi", "Log in")}
           </Link>
           .
         </>
@@ -456,13 +450,13 @@ function faqItems(signedIn: boolean): { q: string; a: React.ReactNode }[] {
   ];
 }
 
-function Faq({ signedIn }: { signedIn: boolean }) {
+function Faq({ signedIn, t }: { signedIn: boolean; t: T }) {
   return (
     <section id="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-24">
       <div className="grid gap-8 px-3 sm:px-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14 lg:px-6">
-        <SectionHeading eyebrow="FAQ" title="Tes questions, nos réponses." align="left" small />
+        <SectionHeading eyebrow="FAQ" title={t("Tes questions, nos réponses.", "Your questions, answered.")} align="left" small />
         <div className="divide-y divide-border border-y border-border">
-          {faqItems(signedIn).map((f) => (
+          {faqItems(signedIn, t).map((f) => (
             <details key={f.q} className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[16px] font-bold tracking-[-0.01em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 [&::-webkit-details-marker]:hidden">
                 {f.q}
@@ -481,7 +475,7 @@ function Faq({ signedIn }: { signedIn: boolean }) {
 
 /* --- Appel final --------------------------------------------------------------- */
 
-function FinalCta({ primary }: { primary: { href: string; label: string } }) {
+function FinalCta({ primary, t }: { primary: Primary; t: T }) {
   return (
     <section className="px-2 pt-12 sm:px-3 sm:pt-20">
       {/* Bloc sombre et compact : presque noir, grain du hero, fine trame de points éclairée en haut au centre */}
@@ -489,25 +483,19 @@ function FinalCta({ primary }: { primary: { href: string; label: string } }) {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.16)_1px,transparent_1.2px)] bg-size-[16px_16px] [mask-image:radial-gradient(ellipse_55%_70%_at_50%_0%,black,transparent_75%)]" />
           <div className="absolute top-[-40%] left-1/2 h-[80%] w-[60%] -translate-x-1/2 rounded-[50%] bg-[rgb(31_174_122/0.14)] blur-[90px]" />
-          <svg className="absolute inset-0 size-full opacity-[0.2] mix-blend-overlay">
-            <filter id="cta-grain">
-              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-              <feColorMatrix type="saturate" values="0" />
-            </filter>
-            <rect width="100%" height="100%" filter="url(#cta-grain)" />
-          </svg>
+          <Grain id="cta-grain" />
         </div>
         <div className="relative mx-auto flex max-w-[1000px] flex-col items-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] py-1 pr-3.5 pl-1 text-[13px] font-medium text-white/75 ring-1 ring-white/10">
-            <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-[11.5px] font-bold text-brand-300">Bêta privée</span>
-            Liste d&apos;attente ouverte
+            <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-[11.5px] font-bold text-brand-300">{t("Bêta privée", "Private beta")}</span>
+            {t("Liste d'attente ouverte", "Waitlist open")}
           </span>
           <h2 className="mt-6 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-white sm:text-[44px] lg:text-[54px]">
-            Prêt à transformer ton prochain
-            <br className="hidden sm:block" /> rendez&#8209;vous en client ?
+            {t("Prêt à transformer ton prochain", "Ready to turn your next")}
+            <br className="hidden sm:block" /> {t("rendez\u2011vous en client ?", "meeting into a client?")}
           </h2>
           <p className="mt-4 max-w-[520px] text-[16px] leading-relaxed text-balance text-white/60">
-            Mieux répondre aujourd&apos;hui. Mieux vendre demain.
+            {t("Mieux répondre aujourd'hui. Mieux vendre demain.", "Answer better today. Sell better tomorrow.")}
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
             <CtaButton href={primary.href} size="lg" variant="light">
@@ -518,74 +506,11 @@ function FinalCta({ primary }: { primary: { href: string; label: string } }) {
               href="#comment-ca-marche"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white/[0.06] px-6 text-[15px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.1]"
             >
-              Voir comment ça marche
+              {t("Voir comment ça marche", "See how it works")}
             </a>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-/* --- Pied de page -------------------------------------------------------------- */
-
-function Footer({ signedIn }: { signedIn: boolean }) {
-  return (
-    <footer className="mx-auto mt-16 max-w-[1280px] border-t border-border px-5 pt-14 pb-10 sm:mt-24 sm:px-10">
-      <div className="flex flex-col gap-10 border-b border-border pb-10 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-[320px]">
-          <Logo />
-          <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
-            La plateforme de développement commercial des entrepreneurs. Mieux répondre aujourd&apos;hui, mieux vendre demain.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-10 text-[13.5px]">
-          <div>
-            <p className="font-bold">Produit</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
-              {[{ href: "#fonctionnalites", label: "Fonctionnalités" }, ...NAV].map((n) => (
-                <li key={n.href}>
-                  <a href={n.href} className="hover:text-foreground">
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="font-bold">Compte</p>
-            <ul className="mt-3 flex flex-col gap-2 text-muted-foreground">
-              {signedIn ? (
-                <li>
-                  <Link href="/accueil" className="hover:text-foreground">
-                    Mon espace
-                  </Link>
-                </li>
-              ) : (
-                <>
-                  <li>
-                    <Link href="/connexion" className="hover:text-foreground">
-                      Se connecter
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/liste-attente" className="hover:text-foreground">
-                      Rejoindre la liste d&apos;attente
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-6 text-[12.5px] text-muted-foreground">
-        <span>© {new Date().getFullYear()} SwayCall</span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-brand-500" />
-          Bêta privée
-        </span>
-      </div>
-    </footer>
   );
 }
