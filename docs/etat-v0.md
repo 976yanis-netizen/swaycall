@@ -122,5 +122,5 @@ Légende : **Testé** = exécuté automatiquement dans un vrai Chrome (headless)
 5. Faire évoluer le moteur de suggestions : contexte complet (offre, préparation, connaissances), résumé glissant de la conversation, évaluation sur des transcriptions de test.
 6. Compte rendu automatique après l'appel (`calls.analysis`), puis premiers indicateurs de Performances.
 7. Processus de consentement définitif (information des participants, mentions, durée de conservation validée) avant toute ouverture à de vrais clients.
-8. Publication de l'extension sur le Chrome Web Store (identifiant fixe dans `EXTENSION_ALLOWED_IDS`), puis Teams et Zoom via `lib/platforms.ts`.
+8. Publication de l'extension sur le Chrome Web Store : dossier prêt dans [chrome-web-store.md](chrome-web-store.md) (fiche, captures, permissions, politique de confidentialité complétée), reste l'envoi et l'identifiant dans `EXTENSION_ALLOWED_IDS`. Puis Teams et Zoom via `lib/platforms.ts`.
 9. Déploiement Cloudflare Workers (`pnpm cf:deploy`, voir setup.md section 6), domaine `app.swaycall.fr`, monitoring des erreurs.

@@ -131,7 +131,7 @@ pnpm --filter @swaycall/extension build
 
 Après chaque modification du code : relance le build puis clique sur « Recharger » dans `chrome://extensions`. En développement, `pnpm dev:extension` recharge tout seul (il ouvre un Chrome séparé).
 
-Production : mets `WXT_APP_URL=https://app.swaycall.fr`, rebuild, puis renseigne l'identifiant définitif de l'extension dans `EXTENSION_ALLOWED_IDS` côté serveur (il refuse alors toute autre extension). `pnpm --filter @swaycall/extension zip` produit l'archive pour le Chrome Web Store.
+Production : `pnpm --filter @swaycall/extension zip:store` produit l'archive pour le Chrome Web Store, déjà réglée sur `https://app.swaycall.fr`. La publication (fiche, permissions, identifiant définitif dans `EXTENSION_ALLOWED_IDS`, lien d'installation dans l'app) est décrite dans [chrome-web-store.md](chrome-web-store.md).
 
 ## 6. Mise en ligne sur Cloudflare Workers (offre gratuite)
 

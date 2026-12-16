@@ -24,6 +24,30 @@ export default function ConfidentialitePage() {
         </ul>
         <p className="mt-2">On ne vend pas tes données et on ne les utilise pas pour de la publicité.</p>
       </section>
+      <section id="extension">
+        <h2>Extension Chrome</h2>
+        <ul className="list-disc pl-5">
+          <li>
+            Elle ne fonctionne que sur Google Meet et sur app.swaycall.fr. Elle ne lit pas ton historique de navigation ni les autres
+            sites que tu visites.
+          </li>
+          <li>
+            Elle ne capte l&apos;audio de la réunion et de ton micro que lorsque tu démarres le copilote, après l&apos;écran
+            d&apos;information. L&apos;audio est envoyé à OpenAI pour être transcrit en direct, puis il n&apos;est conservé nulle part.
+          </li>
+          <li>
+            Elle enregistre dans ton espace SwayCall la transcription et les suggestions de l&apos;appel. Elle garde sur ton ordinateur
+            uniquement ses jetons de connexion et tes préférences d&apos;affichage.
+          </li>
+          <li>
+            Les données obtenues par l&apos;extension servent seulement à te fournir le copilote. Elles ne sont ni vendues, ni
+            transmises à des tiers en dehors des prestataires ci-dessous, ni utilisées pour de la publicité ou pour évaluer ta
+            solvabilité, conformément au Règlement des développeurs du Chrome Web Store, exigences d&apos;utilisation limitée
+            comprises.
+          </li>
+          <li>Tu peux la déconnecter à tout moment depuis l&apos;extension ou dans tes paramètres (section Extension Chrome).</li>
+        </ul>
+      </section>
       <section>
         <h2>Prestataires</h2>
         <p>
