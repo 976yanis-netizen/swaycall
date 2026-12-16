@@ -17,6 +17,27 @@ export const serverEnv = {
   get openaiApiKey() {
     return process.env.OPENAI_API_KEY ?? "";
   },
+  get elevenlabsApiKey() {
+    return process.env.ELEVENLABS_API_KEY ?? "";
+  },
+  /**
+   * Fournisseur de transcription en direct. Par défaut ElevenLabs (texte final en ~80 ms) dès que sa clé
+   * est configurée, sinon OpenAI. TRANSCRIPTION_PROVIDER=openai force le repli.
+   */
+  get transcriptionProvider(): "elevenlabs" | "openai" | null {
+    const wanted = process.env.TRANSCRIPTION_PROVIDER;
+    const hasEleven = (process.env.ELEVENLABS_API_KEY ?? "").length > 0;
+    const hasOpenai = (process.env.OPENAI_API_KEY ?? "").length > 0;
+    if (wanted === "openai") return hasOpenai ? "openai" : hasEleven ? "elevenlabs" : null;
+    return hasEleven ? "elevenlabs" : hasOpenai ? "openai" : null;
+  },
+  get elevenlabsModel() {
+    return process.env.ELEVENLABS_STT_MODEL ?? "scribe_v3_live";
+  },
+  /** Modèle qui tient la mémoire de l'appel à jour (résumé structuré, en arrière-plan, sans attente côté vendeur). */
+  get memoryModel() {
+    return process.env.OPENAI_MEMORY_MODEL ?? process.env.OPENAI_SUGGESTIONS_MODEL ?? "gpt-5.4-mini";
+  },
   get transcriptionModel() {
     // Modèle « live » : texte affiché pendant que la personne parle (et non à la fin de sa phrase).
     return process.env.OPENAI_TRANSCRIPTION_MODEL ?? "gpt-live-transcribe";
@@ -52,7 +73,7 @@ export const serverEnv = {
     return int(process.env.TRANSCRIPTION_MAX_DAILY_MINUTES, 180);
   },
   get maxDailySuggestions() {
-    return int(process.env.SUGGESTIONS_MAX_DAILY, 1500);
+    return int(process.env.SUGGESTIONS_MAX_DAILY, 4000);
   },
   /** Identifiants d'extension autorisés à s'associer (séparés par des virgules). Vide = tous (développement). */
   get allowedExtensionIds() {
@@ -64,6 +85,9 @@ export const serverEnv = {
 };
 
 export const openaiConfigured = () => serverEnv.openaiApiKey.length > 0 && !serverEnv.forceDemoTranscription;
+
+/** Une transcription réelle est possible (ElevenLabs ou OpenAI) et n'est pas forcée en démo. */
+export const realTranscriptionConfigured = () => serverEnv.transcriptionProvider !== null && !serverEnv.forceDemoTranscription;
 
 /** Moteur réellement utilisé par l'assistant. */
 export const assistantEngineId = (): "openai" | "demo" =>

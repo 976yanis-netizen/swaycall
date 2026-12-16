@@ -39,8 +39,11 @@ export interface TranscriptionProvider {
 /** Réponse du backend lorsqu'on demande un accès de transcription. */
 export type TranscriptionGrant =
   | {
+      /** "openai" = transcription réelle (valeur historique), quel que soit le fournisseur. */
       mode: "openai";
-      /** Clé éphémère OpenAI (ek_...), valable quelques minutes, jamais une clé permanente. */
+      /** Fournisseur à joindre. Absent = OpenAI (anciennes versions du serveur). */
+      provider?: "openai" | "elevenlabs";
+      /** Clé éphémère du fournisseur (OpenAI ek_..., jeton à usage unique ElevenLabs), jamais une clé permanente. */
       clientSecret: string;
       expiresAt: number;
       model: string;

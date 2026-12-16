@@ -3,7 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LayoutPanelLeft, Lif
 import { SUGGESTION_KINDS } from "@swaycall/shared";
 import type { AppState } from "@/lib/state";
 import type { UiCommand } from "@/lib/messages";
-import { KIND_STYLE, LogoMark, PinButton, RevealText, Rich, cn } from "@/ui/components";
+import { CueBadge, KIND_STYLE, LogoMark, PinButton, RevealText, Rich, cn, useFreshCue } from "@/ui/components";
 
 /**
  * Mode prompteur : une barre compacte en haut de la réunion, au plus près de la caméra, et juste
@@ -47,6 +47,7 @@ export function PrompterBar({
   const newer = list.length - 1 - current;
   const go = (i: number) => setIndex(i >= list.length - 1 ? null : Math.max(0, i));
 
+  const cue = useFreshCue(live && !call.paused ? state.cue : null);
   let status: { label: string; tone: "idle" | "live" | "demo" | "paused" };
   if (!live) status = { label: call?.phase === "ended" ? "Appel terminé" : "Prêt", tone: "idle" };
   else if (call.paused) status = { label: "En pause", tone: "paused" };
@@ -76,7 +77,7 @@ export function PrompterBar({
           <span className={cn("size-1.5 rounded-full", (status.tone === "live" || status.tone === "demo") && "sc-pulse")} />
           {status.label}
         </span>
-        {hint && <span className="px-1 text-[12.5px] whitespace-nowrap text-[var(--pr-muted)]">{hint}</span>}
+        {cue ? <CueBadge label={cue.label} /> : hint && <span className="px-1 text-[12.5px] whitespace-nowrap text-[var(--pr-muted)]">{hint}</span>}
         {!live && call?.phase !== "starting" && call?.phase !== "ending" && (
           <button className="sc-prompter-help" onClick={() => send({ type: "overlay", view: "open" })} title="Ouvre la carte pour démarrer (Démarrage rapide)">
             {call?.phase === "ended" ? "Voir l'appel" : "Démarrer"}

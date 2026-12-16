@@ -1,6 +1,6 @@
 import type { ExtensionMe } from "@swaycall/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { serverEnv, openaiConfigured } from "@/lib/server/env";
+import { serverEnv, openaiConfigured, realTranscriptionConfigured } from "@/lib/server/env";
 import { SERVER_ERROR, UNAUTHORIZED, apiJson, authenticateExtension } from "@/lib/server/extension-auth";
 import { logError } from "@/lib/server/log";
 
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
       user: { id: auth.userId, email: user.user?.email ?? null, firstName: profile?.first_name ?? null, lastName: profile?.last_name ?? null },
       workspace: { id: auth.workspaceId, name: ws?.name ?? "Mon espace" },
       features: {
-        transcription: openaiConfigured() ? "openai" : "demo",
+        transcription: realTranscriptionConfigured() ? "openai" : "demo",
         suggestions: openaiConfigured() && serverEnv.suggestionsEngine === "openai" ? "openai" : "demo",
         maxSessionMinutes: serverEnv.maxSessionMinutes,
       },

@@ -60,6 +60,8 @@ export async function createStructuredResponse<T>(input: {
   model?: string;
   timeoutMs?: number;
   reasoningEffort?: "none" | "low" | "medium";
+  /** Regroupe les requêtes d'un même appel pour profiter du cache de préfixe d'OpenAI. */
+  promptCacheKey?: string;
 }): Promise<T> {
   const res = await fetch(`${OPENAI_URL}/responses`, {
     method: "POST",
@@ -70,6 +72,7 @@ export async function createStructuredResponse<T>(input: {
       input: input.input,
       max_output_tokens: input.maxOutputTokens ?? 600,
       store: false,
+      ...(input.promptCacheKey ? { prompt_cache_key: input.promptCacheKey } : {}),
       reasoning: { effort: input.reasoningEffort ?? "low" },
       text: { format: { type: "json_schema", name: input.schemaName, schema: input.schema, strict: true } },
     }),

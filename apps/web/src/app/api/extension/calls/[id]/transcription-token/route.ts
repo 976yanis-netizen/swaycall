@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { TranscriptionGrant } from "@swaycall/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { openaiConfigured, serverEnv } from "@/lib/server/env";
+import { realTranscriptionConfigured, serverEnv } from "@/lib/server/env";
 import { createTranscriptionClientSecret } from "@/lib/server/openai";
+import { createScribeToken } from "@/lib/server/elevenlabs";
 import { BAD_REQUEST, NOT_FOUND, RATE_LIMITED, UNAUTHORIZED, apiError, apiJson, authenticateExtension, readJson } from "@/lib/server/extension-auth";
 import { loadOwnedCall } from "@/lib/server/extension-calls";
 import { rateLimit } from "@/lib/server/rate-limit";
@@ -31,8 +32,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/extension/c
   const parsed = bodySchema.safeParse(body);
   if (!parsed.success) return BAD_REQUEST();
 
-  if (call.transcription_mode !== "openai" || !openaiConfigured()) {
-    const grant: TranscriptionGrant = { mode: "demo", reason: openaiConfigured() ? "forced" : "not_configured" };
+  if (call.transcription_mode !== "openai" || !realTranscriptionConfigured()) {
+    const grant: TranscriptionGrant = { mode: "demo", reason: realTranscriptionConfigured() ? "forced" : "not_configured" };
     return apiJson(grant);
   }
 
@@ -60,18 +61,27 @@ export async function POST(request: Request, ctx: RouteContext<"/api/extension/c
     return apiError(429, "daily_limit", "Tu as atteint la limite quotidienne de transcription de la bêta. Elle se réinitialise sous 24 h.");
   }
 
+  const maxSessionSeconds = Math.max(0, Math.floor((serverEnv.maxSessionMinutes - elapsedMin) * 60));
   try {
-    const secret = await createTranscriptionClientSecret(parsed.data.source);
+    const provider = serverEnv.transcriptionProvider ?? "openai";
+    let grant: TranscriptionGrant;
+    if (provider === "elevenlabs") {
+      const token = await createScribeToken(maxSessionSeconds);
+      grant = { mode: "openai", provider, clientSecret: token.value, expiresAt: token.expiresAt, model: token.model, language: token.language, maxSessionSeconds };
+    } else {
+      const secret = await createTranscriptionClientSecret(parsed.data.source);
+      grant = {
+        mode: "openai",
+        provider,
+        clientSecret: secret.value,
+        expiresAt: secret.expiresAt,
+        model: secret.model,
+        language: secret.language,
+        maxSessionSeconds,
+        clientCommit: secret.clientCommit,
+      };
+    }
     await admin.from("ai_usage").insert({ user_id: auth.userId, call_id: call.id, kind: "transcription_session", quantity: 600 });
-    const grant: TranscriptionGrant = {
-      mode: "openai",
-      clientSecret: secret.value,
-      expiresAt: secret.expiresAt,
-      model: secret.model,
-      language: secret.language,
-      maxSessionSeconds: Math.max(0, Math.floor((serverEnv.maxSessionMinutes - elapsedMin) * 60)),
-      clientCommit: secret.clientCommit,
-    };
     return apiJson(grant);
   } catch (e) {
     logError("ext-transcription-token", e);

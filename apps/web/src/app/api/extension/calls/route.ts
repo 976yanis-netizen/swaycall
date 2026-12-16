@@ -1,6 +1,6 @@
 import { startCallSchema, type StartCallResponse } from "@swaycall/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { openaiConfigured, serverEnv } from "@/lib/server/env";
+import { realTranscriptionConfigured, serverEnv } from "@/lib/server/env";
 import { BAD_REQUEST, RATE_LIMITED, SERVER_ERROR, UNAUTHORIZED, apiJson, authenticateExtension, readJson } from "@/lib/server/extension-auth";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { logError } from "@/lib/server/log";
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       prep?.title ||
       (prospectName ? `Rendez-vous avec ${prospectName}` : `Rendez-vous du ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(new Date())}`);
 
-    const transcription = input.mode === "demo" || !openaiConfigured() ? "demo" : "openai";
+    const transcription = input.mode === "demo" || !realTranscriptionConfigured() ? "demo" : "openai";
     const suggestions = transcription === "openai" && serverEnv.suggestionsEngine === "openai" ? "openai" : "demo";
 
     const { data: call, error } = await admin

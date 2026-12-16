@@ -34,6 +34,8 @@ export type RuntimeMessage =
   | { type: "offscreen/capture"; source: "mic" | "tab"; state: "on" | "starting" | "denied" | "error" | "off"; detail?: string }
   | { type: "offscreen/status"; source: "user" | "prospect"; status: import("@swaycall/shared").TranscriptionStatus; detail?: string }
   | { type: "offscreen/keepalive" }
+  /** La transcription prévoit que l'interlocuteur a probablement fini sa phrase. */
+  | { type: "offscreen/turnHint"; source: "user" | "prospect" }
   // Service worker -> document hors écran
   | { type: "offscreen/start"; target: "offscreen"; streamId: string; startedAt: number }
   | { type: "offscreen/stop"; target: "offscreen" }

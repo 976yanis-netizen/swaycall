@@ -41,6 +41,7 @@ async function buildPipeline(stream: MediaStream, source: AudioSource): Promise<
       void send({ type: "offscreen/transcript", source, itemId, text, final, offsetMs });
     },
     onStatus: (status, detail) => void send({ type: "offscreen/status", source, status, detail }),
+    onTurnHint: () => void send({ type: "offscreen/turnHint", source }),
   });
   // En pause, l'audio n'est plus envoyé : rien n'est transcrit ni facturé.
   node.port.onmessage = (e: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => {

@@ -108,7 +108,11 @@ Sans clé, tout fonctionne en **mode démonstration** (conversation simulée, cl
    TRANSCRIPTION_MAX_DAILY_MINUTES=180
    ```
 3. Redémarre `pnpm dev:web`. Dans l'extension, le mode « Écoute réelle » devient disponible.
-4. Suggestions générées par l'IA (expérimental, désactivé par défaut) : `SUGGESTIONS_ENGINE=openai`, `OPENAI_SUGGESTIONS_MODEL=gpt-5.4-mini`, `SUGGESTIONS_MAX_DAILY=1500`. En cas d'erreur, l'extension revient automatiquement au moteur de démonstration.
+4. Suggestions générées par l'IA (expérimental, désactivé par défaut) : `SUGGESTIONS_ENGINE=openai`, `OPENAI_SUGGESTIONS_MODEL=gpt-5.4-mini`, `SUGGESTIONS_MAX_DAILY=4000`. En cas d'erreur, l'extension revient automatiquement au moteur de démonstration. La mémoire de l'appel (résumé mis à jour en fond) utilise `OPENAI_MEMORY_MODEL` (par défaut le modèle des suggestions).
+
+### Transcription ElevenLabs (recommandée, la plus rapide)
+
+Avec `ELEVENLABS_API_KEY` (Worker : type **Secret**), la transcription passe par ElevenLabs Scribe (`ELEVENLABS_STT_MODEL`, par défaut `scribe_v3_live`) : texte partiel en ~0,1 s et détection de fin de phrase. Le serveur crée un jeton à usage unique (15 min) via `POST /v1/single-use-token/realtime_scribe` ; la clé reste sur le serveur. `TRANSCRIPTION_PROVIDER=openai` force OpenAI. Sans clé ElevenLabs, OpenAI est utilisé.
 
 La clé reste sur le serveur. L'extension reçoit uniquement une clé éphémère (quelques minutes) pour ouvrir la connexion de transcription.
 
@@ -135,7 +139,7 @@ Production : `pnpm --filter @swaycall/extension zip:store` produit l'archive pou
 
 ## 6. Mise en ligne sur Cloudflare Workers (offre gratuite)
 
-L'application web tourne sur Cloudflare Workers grâce à l'adaptateur OpenNext (`@opennextjs/cloudflare`, config dans `apps/web/wrangler.jsonc` et `apps/web/open-next.config.ts`). Aucune connexion longue côté serveur : la transcription passe directement de l'extension à OpenAI.
+L'application web tourne sur Cloudflare Workers grâce à l'adaptateur OpenNext (`@opennextjs/cloudflare`, config dans `apps/web/wrangler.jsonc` et `apps/web/open-next.config.ts`). Aucune connexion longue côté serveur : la transcription passe directement de l'extension au service de transcription (ElevenLabs ou OpenAI).
 
 Commandes (dans `apps/web`) :
 

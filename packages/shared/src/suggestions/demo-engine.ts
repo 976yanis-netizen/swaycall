@@ -18,7 +18,7 @@ interface Rule {
   followUp?: { kind: SuggestionKind; title: string; body: (ctx: SuggestionContext) => string; say?: string };
 }
 
-const normalize = (text: string) =>
+export const normalizeForCue = (text: string) =>
   text
     .toLowerCase()
     .normalize("NFD")
@@ -99,6 +99,22 @@ const RULES: Rule[] = [
   },
 ];
 
+/**
+ * Repère instantané : mot-clé reconnu dans ce que dit le prospect, avant même la fin de sa phrase.
+ * Ce n'est pas une analyse : l'interface l'affiche comme un simple « repère ».
+ */
+export interface CallCue {
+  id: string;
+  kind: SuggestionKind;
+  label: string;
+}
+
+export function detectCue(text: string): CallCue | null {
+  const t = normalizeForCue(text);
+  const rule = RULES.find((r) => r.pattern.test(t));
+  return rule ? { id: rule.id, kind: rule.kind, label: rule.title } : null;
+}
+
 let counter = 0;
 const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
 
@@ -108,7 +124,7 @@ export class DemoSuggestionEngine implements SuggestionEngine {
 
   async suggest(context: SuggestionContext, latest: TranscriptSegment): Promise<Suggestion[]> {
     if (latest.source !== "prospect" || !latest.final) return [];
-    const text = normalize(latest.text);
+    const text = normalizeForCue(latest.text);
     const out: Suggestion[] = [];
     for (const rule of RULES) {
       if (!rule.pattern.test(text)) continue;
@@ -150,7 +166,7 @@ export class DemoSuggestionEngine implements SuggestionEngine {
   help(context: SuggestionContext): Suggestion {
     const lastProspect = [...context.recentSegments].reverse().find((s) => s.source === "prospect");
     const offsetMs = context.recentSegments.at(-1)?.offsetMs ?? 0;
-    const text = lastProspect ? normalize(lastProspect.text) : "";
+    const text = lastProspect ? normalizeForCue(lastProspect.text) : "";
     const seen = new Set(context.previous?.map((p) => p.title));
     const rule = RULES.find((r) => r.pattern.test(text));
     const pick = rule?.followUp ?? (rule ? { kind: rule.kind, title: rule.title, body: rule.body, say: rule.say } : null);

@@ -2,6 +2,7 @@ import {
   CONSENT_NOTICE_VERSION,
   DEMO_SCRIPT,
   DemoSuggestionEngine,
+  detectCue,
   type ExtensionContextPayload,
   type ExtensionMe,
   type StartCallResponse,
@@ -42,6 +43,15 @@ export default defineBackground(() => {
   let helpPrefetchTimer: ReturnType<typeof setTimeout> | null = null;
   let helpPrefetchBusy = false;
   let lastHelpPrefetchAt = 0;
+  // Mémoire de l'appel depuis le début (résumé structuré tenu par le serveur, gardé ici pendant l'appel).
+  let callMemory = "";
+  const finalLog: { source: "user" | "prospect"; text: string }[] = [];
+  let memoryCursor = 0;
+  let memoryBusy = false;
+  let lastMemoryAt = 0;
+  // Suggestion préparée pendant que le prospect parle encore (anticipation).
+  let speculation: { itemId: string; text: string; at: number; promise: Promise<Suggestion[]> } | null = null;
+  let speculationBusy = false;
 
   // ---------------------------------------------------------------------------------------
   // Diffusion de l'état
@@ -210,6 +220,7 @@ export default defineBackground(() => {
     }
 
     demoEngine.current = new DemoSuggestionEngine();
+    resetEngine();
     // Vue par défaut d'un appel : le prompteur en haut de la réunion (+ le panneau latéral,
     // ouvert par l'interface au moment du clic, voir openSidePanelNow).
     lastVisibleView = "prompter";
@@ -341,10 +352,127 @@ export default defineBackground(() => {
       const segments = idx >= 0 ? s.segments.map((x, i) => (i === idx ? { ...seg, offsetMs: x.offsetMs } : x)) : [...s.segments, seg];
       return { ...s, segments: segments.slice(-300) };
     });
-    if (!t.final) return;
+    if (seg.source === "prospect") showCue(seg.text);
+    if (!t.final) {
+      if (seg.source === "prospect") maybeSpeculate(seg, false);
+      return;
+    }
     pendingSegments.push({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs });
+    finalLog.push({ source: seg.source, text });
     void runSuggestions({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs, final: true });
     scheduleHelpPrefetch();
+    maybeUpdateMemory();
+  }
+
+  function resetEngine() {
+    callMemory = "";
+    finalLog.length = 0;
+    memoryCursor = 0;
+    lastMemoryAt = Date.now();
+    speculation = null;
+    helpCache = null;
+    setState({ cue: null });
+  }
+
+  /** Corps commun des demandes de suggestion : derniers échanges + mémoire de tout l'appel. */
+  function suggestBody(recent: { source: "user" | "prospect"; text: string; offsetMs: number }[], extra: { manual?: boolean; partial?: boolean } = {}) {
+    return {
+      recent: recent.slice(-12).map(({ source, text, offsetMs }) => ({ source, text: text.slice(0, 4000), offsetMs })),
+      previousTitles: state.suggestions.slice(-10).map((s) => s.title.slice(0, 200)),
+      memory: callMemory,
+      ...extra,
+    };
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Repère instantané : un mot-clé reconnu s'affiche dès qu'il est prononcé
+  // ---------------------------------------------------------------------------------------
+  function showCue(text: string) {
+    const cue = detectCue(text);
+    if (!cue) return;
+    const current = state.cue;
+    if (current?.id === cue.id && Date.now() - current.at < 20_000) return;
+    setState({ cue: { id: cue.id, label: cue.label, at: Date.now() } });
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Anticipation : la suggestion est préparée pendant que le prospect parle
+  // ---------------------------------------------------------------------------------------
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9' ]+/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+
+  /** La phrase finale est-elle assez proche de celle anticipée pour réutiliser la suggestion ? */
+  function closeEnough(anticipated: string, final: string) {
+    const a = words(anticipated);
+    const f = words(final);
+    if (a.length === 0 || f.length - a.length > 4 || a.length - f.length > 2) return false;
+    let common = 0;
+    while (common < a.length && common < f.length && a[common] === f[common]) common++;
+    return common >= Math.floor(a.length * 0.7);
+  }
+
+  /**
+   * Lance une suggestion sur la phrase en cours du prospect : toutes les ~1,5 s s'il a ajouté
+   * au moins 3 mots (ou 6 mots d'un coup), et tout de suite quand la transcription prévoit la fin de sa phrase.
+   */
+  function maybeSpeculate(seg: UiSegment, endOfTurn: boolean) {
+    const call = state.call;
+    if (!call || call.phase !== "live" || call.paused || call.suggestions !== "openai" || speculationBusy) return;
+    const n = words(seg.text).length;
+    if (n < 4) return;
+    const prev = speculation?.itemId === seg.id ? speculation : null;
+    if (prev) {
+      const added = n - words(prev.text).length;
+      if (endOfTurn ? added < 1 : added < 3 || (added < 6 && Date.now() - prev.at < 1500)) return;
+    }
+    speculationBusy = true;
+    const recent = [...recentFinalSegments(), { source: seg.source, text: seg.text, offsetMs: seg.offsetMs }];
+    const promise = api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, { body: suggestBody(recent, { partial: true }) })
+      .then((r) => r.suggestions)
+      .catch(() => [] as Suggestion[])
+      .finally(() => {
+        speculationBusy = false;
+      });
+    speculation = { itemId: seg.id, text: seg.text, at: Date.now(), promise };
+  }
+
+  function onTurnHint(source: "user" | "prospect") {
+    if (source !== "prospect") return;
+    const seg = [...state.segments].reverse().find((s) => s.source === "prospect");
+    if (seg && !seg.final) maybeSpeculate(seg, true);
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Mémoire de l'appel : mise à jour en arrière-plan toutes les ~8 phrases ou ~90 s
+  // ---------------------------------------------------------------------------------------
+  function maybeUpdateMemory() {
+    const call = state.call;
+    if (!call || call.phase !== "live" || call.suggestions !== "openai" || memoryBusy) return;
+    const fresh = finalLog.length - memoryCursor;
+    if (fresh < 2 || (fresh < 8 && Date.now() - lastMemoryAt < 90_000)) return;
+    const end = finalLog.length;
+    memoryBusy = true;
+    lastMemoryAt = Date.now();
+    void api<{ memory: string }>(`/api/extension/calls/${call.id}/memory`, {
+      body: { memory: callMemory, segments: finalLog.slice(memoryCursor, end).slice(-60).map((x) => ({ source: x.source, text: x.text.slice(0, 4000) })) },
+    })
+      .then((r) => {
+        if (state.call?.id !== call.id) return;
+        callMemory = (r.memory ?? "").slice(0, 2500);
+        memoryCursor = end;
+      })
+      .catch(() => {
+        /* nouvel essai au prochain échange */
+      })
+      .finally(() => {
+        memoryBusy = false;
+      });
   }
 
   function recentFinalSegments(): TranscriptSegment[] {
@@ -375,7 +503,7 @@ export default defineBackground(() => {
     lastHelpPrefetchAt = Date.now();
     try {
       const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
-        body: { recent: recent.map(({ source, text, offsetMs }) => ({ source, text, offsetMs })), previousTitles: state.suggestions.slice(-10).map((s) => s.title), manual: true },
+        body: suggestBody(recent, { manual: true }),
       });
       const s = r.suggestions[0];
       if (s && state.call?.id === call.id) helpCache = { suggestion: s, at: Date.now() };
@@ -395,12 +523,20 @@ export default defineBackground(() => {
       .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
     let produced: Suggestion[] = [];
     if (call.suggestions === "openai") {
-      if (latest.source !== "prospect" || openaiSuggestBusy) return;
+      if (latest.source !== "prospect") return;
+      // Suggestion déjà préparée pendant qu'il parlait, sur presque la même phrase : affichage immédiat.
+      const spec = speculation;
+      if (spec && spec.itemId === latest.clientId && Date.now() - spec.at < 20_000 && closeEnough(spec.text, latest.text)) {
+        speculation = null;
+        produced = (await spec.promise).map((x) => ({ ...x, triggerText: latest.text.slice(0, 500), offsetMs: latest.offsetMs }));
+        if (produced.length === 0) produced = await demoEngine.current.suggest(contextFor(recent), latest);
+        if (produced.length > 0 && state.call?.phase === "live" && !state.suggestions.some((x) => x.title === produced[0]!.title)) addSuggestions(produced);
+        return;
+      }
+      if (openaiSuggestBusy) return;
       openaiSuggestBusy = true;
       try {
-        const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
-          body: { recent: recent.map(({ source, text, offsetMs }) => ({ source, text, offsetMs })), previousTitles: state.suggestions.slice(-10).map((s) => s.title) },
-        });
+        const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, { body: suggestBody(recent) });
         produced = r.suggestions;
       } catch {
         produced = [];
@@ -448,7 +584,7 @@ export default defineBackground(() => {
     try {
       if (call.suggestions === "openai" && recent.length > 0) {
         const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
-          body: { recent: recent.map(({ source, text, offsetMs }) => ({ source, text, offsetMs })), previousTitles: state.suggestions.slice(-10).map((s) => s.title), manual: true },
+          body: suggestBody(recent, { manual: true }),
         }).catch(() => ({ suggestions: [] as Suggestion[] }));
         produced = r.suggestions.slice(0, 1);
       }
@@ -656,6 +792,9 @@ export default defineBackground(() => {
         return false;
       }
       case "offscreen/keepalive":
+        return false;
+      case "offscreen/turnHint":
+        onTurnHint(msg.source);
         return false;
       case "mic/result":
         setState({ micPermission: msg.granted ? "granted" : "denied" });
