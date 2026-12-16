@@ -18,11 +18,37 @@ export default function ConfidentialitePage() {
           <li>Liste d&apos;attente : ton adresse email, pour te prévenir quand ton accès est prêt.</li>
           <li>Compte : ton email et les informations que tu renseignes (activité, offres, préparations), pour faire fonctionner le service.</li>
           <li>
-            Appels : la transcription, seulement quand tu lances le copilote, pour te proposer des réponses et ton historique. Aucun
-            enregistrement audio n&apos;est conservé.
+            Appels : la transcription, seulement quand tu lances le copilote, pour te proposer des réponses et ton historique.
+            SwayCall ne conserve pas d&apos;enregistrement audio.
           </li>
         </ul>
         <p className="mt-2">On ne vend pas tes données et on ne les utilise pas pour de la publicité.</p>
+      </section>
+      <section id="extension">
+        <h2>Extension Chrome</h2>
+        <ul className="list-disc pl-5">
+          <li>
+            Elle ne fonctionne que sur Google Meet et sur app.swaycall.fr. Elle ne lit pas ton historique de navigation ni les autres
+            sites que tu visites.
+          </li>
+          <li>
+            Elle ne capte l&apos;audio de la réunion et de ton micro que lorsque tu démarres le copilote, après l&apos;écran
+            d&apos;information. L&apos;audio est envoyé à OpenAI pour être transcrit en direct. Par défaut, les journaux de
+            surveillance des abus d&apos;OpenAI peuvent contenir des données traitées et être conservés jusqu&apos;à 30 jours,
+            sauf exception décrite dans la <a href="https://developers.openai.com/api/docs/guides/your-data">documentation d&apos;OpenAI</a>.
+          </li>
+          <li>
+            Elle enregistre dans ton espace SwayCall la transcription et les suggestions de l&apos;appel. Dans le navigateur, elle garde les jetons de connexion et tes préférences d&apos;affichage. Pour rétablir l&apos;affichage
+            si l&apos;extension redémarre, elle garde temporairement des extraits de transcription et des suggestions dans la session du navigateur.
+          </li>
+          <li>
+            Les données obtenues par l&apos;extension servent seulement à te fournir le copilote. Elles ne sont ni vendues, ni
+            transmises à des tiers en dehors des prestataires ci-dessous, ni utilisées pour de la publicité ou pour évaluer ta
+            solvabilité, conformément au Règlement des développeurs du Chrome Web Store, exigences d&apos;utilisation limitée
+            comprises.
+          </li>
+          <li>Tu peux la déconnecter à tout moment depuis l&apos;extension ou dans tes paramètres (section Extension Chrome).</li>
+        </ul>
       </section>
       <section>
         <h2>Prestataires</h2>
