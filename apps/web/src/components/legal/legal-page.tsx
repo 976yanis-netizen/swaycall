@@ -3,9 +3,9 @@ import { Logo } from "@/components/brand/logo";
 
 /** Informations légales de l'éditeur, en un seul endroit. */
 export const LEGAL = {
-  editor: "Yanis Mhidini, entrepreneur individuel",
+  editor: "Yanis Mhidini EI (entrepreneur individuel)",
   siren: "992 563 106",
-  address: "7F rue de l'Ermitage",
+  address: "7F rue de l'Ermitage, 76700 Rogerville",
   email: "teamswaycall@gmail.com",
   updated: "16 décembre 2026",
 };
