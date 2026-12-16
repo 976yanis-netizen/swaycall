@@ -38,8 +38,8 @@ export default function ConfidentialitePage() {
             sauf exception décrite dans la <a href="https://developers.openai.com/api/docs/guides/your-data">documentation d&apos;OpenAI</a>.
           </li>
           <li>
-            Elle enregistre dans ton espace SwayCall la transcription et les suggestions de l&apos;appel. Elle garde sur ton ordinateur
-            uniquement ses jetons de connexion et tes préférences d&apos;affichage.
+            Elle enregistre dans ton espace SwayCall la transcription et les suggestions de l&apos;appel. Dans le navigateur, elle garde les jetons de connexion et tes préférences d&apos;affichage. Pour rétablir l&apos;affichage
+            si l&apos;extension redémarre, elle garde temporairement des extraits de transcription et des suggestions dans la session du navigateur.
           </li>
           <li>
             Les données obtenues par l&apos;extension servent seulement à te fournir le copilote. Elles ne sont ni vendues, ni
