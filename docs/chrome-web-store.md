@@ -35,7 +35,7 @@ Avant et après
 • Retrouve ensuite la transcription et les suggestions dans ton espace.
 
 Tes données
-• L'audio n'est capté qu'après ton clic et l'écran d'information. Il est transcrit en direct puis n'est conservé nulle part.
+• L'audio est capté après ton clic et l'écran d'information, puis envoyé à OpenAI pour être transcrit en direct. SwayCall ne conserve pas d'enregistrement audio. La politique de confidentialité décrit le traitement par OpenAI.
 • L'extension ne fonctionne que sur Google Meet et sur app.swaycall.fr.
 • Un mode démonstration, clairement signalé, permet d'essayer sans écoute réelle.
 
