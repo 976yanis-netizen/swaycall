@@ -5,6 +5,7 @@ import { z } from "zod";
 import { waitlistSchema } from "@swaycall/shared";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createEmailLinkClient } from "@/lib/supabase/email-link";
 import { safeNext } from "@/lib/supabase/proxy";
 import { publicEnv } from "@/lib/env";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
@@ -76,8 +77,9 @@ export async function requestInvitation(_: ActionResult | null, formData: FormDa
     if (error) {
       // Compte déjà existant : on envoie plutôt un lien de réinitialisation.
       if (error.code === "email_exists" || /already been registered/i.test(error.message)) {
-        const supabase = await createClient();
-        await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${publicEnv.appUrl}/reinitialiser-mot-de-passe` });
+        await createEmailLinkClient().auth.resetPasswordForEmail(email, {
+          redirectTo: `${publicEnv.appUrl}/reinitialiser-mot-de-passe`,
+        });
       } else {
         logError("invite", error);
       }
@@ -135,8 +137,7 @@ export async function requestPasswordReset(_: ActionResult | null, formData: For
   const ip = await clientIp();
   if (!(await rateLimit(`reset:${ip}`, 6, 3600))) return fail("Trop de demandes. Réessaie un peu plus tard.");
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+  const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(parsed.data, {
     redirectTo: `${publicEnv.appUrl}/reinitialiser-mot-de-passe`,
   });
   if (error && error.status !== 429) logError("reset", error);

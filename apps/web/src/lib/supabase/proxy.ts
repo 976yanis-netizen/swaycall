@@ -7,6 +7,10 @@ const PUBLIC_PREFIXES = [
   "/inscription",
   "/liste-attente",
   "/mot-de-passe-oublie",
+  // Pages ouvertes depuis un lien d'email : la session arrive dans le fragment de l'URL,
+  // que le serveur ne voit pas. L'action setPassword revérifie l'utilisateur.
+  "/reinitialiser-mot-de-passe",
+  "/bienvenue/",
   "/auth/",
   "/api/extension/",
   "/confidentialite",
