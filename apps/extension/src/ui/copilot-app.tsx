@@ -5,7 +5,7 @@ import type { UiCommand } from "@/lib/messages";
 import { openSidePanelNow } from "@/lib/side-panel";
 import { safeChrome } from "@/lib/ext-context";
 import type { AppState, CaptureState } from "@/lib/state";
-import { Orb, Pill, SuggestionCard, cn } from "./components";
+import { CueBadge, Orb, Pill, SuggestionCard, cn, useFreshCue } from "./components";
 
 type Surface = "overlay" | "sidepanel" | "popup";
 
@@ -311,7 +311,7 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
       </div>
       {!realAvailable && (
         <p className="text-[11.5px] leading-relaxed text-[var(--muted-foreground)]">
-          La transcription réelle n&apos;est pas encore configurée sur ce serveur (clé OpenAI absente). Le mode démonstration simule une conversation.
+          La transcription réelle n&apos;est pas encore configurée sur ce serveur (aucun service de transcription). Le mode démonstration simule une conversation.
         </p>
       )}
       <div className="mt-auto flex items-center gap-2">
@@ -389,6 +389,7 @@ function CaptureBadge({ label, icon: Icon, state, status }: { label: string; ico
 function LiveView({ surface, state, send }: { surface: Surface; state: AppState; send: (cmd: UiCommand) => void }) {
   const call = state.call!;
   const [tab, setTab] = useState<"suggestions" | "transcript">("suggestions");
+  const cue = useFreshCue(state.call?.phase === "live" && !state.call.paused ? state.cue : null);
   const suggestions = useMemo(() => [...state.suggestions].reverse(), [state.suggestions]);
   const pinned = useMemo(() => state.suggestions.filter((s) => s.pinned), [state.suggestions]);
   const latestId = suggestions[0]?.clientId;
@@ -441,6 +442,7 @@ function LiveView({ surface, state, send }: { surface: Surface; state: AppState;
         </ModeButton>
       </div>
       <div className="sc-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        {tab === "suggestions" && cue && <CueBadge label={cue.label} className="mb-2.5" />}
         {tab === "suggestions" ? (
           suggestions.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-10 text-center">

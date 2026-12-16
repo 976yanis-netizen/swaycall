@@ -13,7 +13,7 @@
         ▼                              ▼
      Supabase  ◀──────────────  Document hors écran (offscreen)
                                  capture micro + onglet, AudioWorklet 24 kHz
-                                 WebSocket ───────────────────────────────▶ OpenAI Realtime
+                                 WebSocket ─────────────────────▶ ElevenLabs Scribe / OpenAI Realtime
                                    (clé éphémère fournie par l'API)          (transcription)
 ```
 
@@ -84,6 +84,7 @@ Flux de type OAuth « authorization code + PKCE » :
 ### Transcription
 
 - Interface `TranscriptionProvider` / flux par source. Implémentation `OpenAIRealtimeStream` : WebSocket `wss://api.openai.com/v1/realtime?intent=transcription`, événements `…input_audio_transcription.delta` (partiel) et `.completed` (final).
+- **ElevenLabs Scribe (par défaut)** : `wss://api.elevenlabs.io/v1/speech-to-text/realtime`, PCM 24 kHz, `commit_strategy=turn_prediction` (v3) ; `partial_transcript` / `committed_transcript`, `eager_end_of_turn` déclenche une suggestion anticipée.
 - **Clé éphémère** : l'extension demande un accès à `POST /api/extension/calls/:id/transcription-token` ; le serveur vérifie l'appel, les limites, puis crée un *client secret* OpenAI de courte durée. La clé permanente ne quitte jamais le serveur.
 - Pas de connexion longue côté serveur : compatible Cloudflare Workers (requêtes courtes uniquement).
 - Reconnexion avec délai croissant et nouvel accès à chaque tentative. Détection de tours par le serveur (`server_vad`) ou, pour les modèles qui l'exigent, VAD locale par énergie (`lib/vad.ts`).

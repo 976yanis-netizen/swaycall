@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DemoSuggestionEngine } from "./suggestions/demo-engine";
+import { DemoSuggestionEngine, detectCue } from "./suggestions/demo-engine";
 import { DEMO_SCRIPT } from "./suggestions/demo-script";
-import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema, waitlistSchema } from "./schemas";
+import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema, waitlistSchema, suggestRequestSchema } from "./schemas";
 
 const seg = (text: string, source: "user" | "prospect" = "prospect") => ({
   clientId: "x", source, text, offsetMs: 1000, final: true,
@@ -75,5 +75,24 @@ describe("waitlistSchema", () => {
   it("refuse une activité inconnue et le champ piège rempli", () => {
     expect(waitlistSchema.safeParse({ email: "a@b.fr", activity: "pirate" }).success).toBe(false);
     expect(waitlistSchema.safeParse({ email: "a@b.fr", website: "spam" }).success).toBe(false);
+  });
+});
+
+describe("detectCue", () => {
+  it("repère un mot-clé dès la phrase partielle", () => {
+    expect(detectCue("Franchement c'est un peu cher pour")?.id).toBe("price");
+    expect(detectCue("Il faut que j'en parle à mon associé")?.id).toBe("decision-maker");
+  });
+  it("ne renvoie rien sans mot-clé", () => {
+    expect(detectCue("Bonjour, ravi de te rencontrer")).toBeNull();
+  });
+});
+
+describe("suggestRequestSchema", () => {
+  it("accepte mémoire et phrase en cours, avec des valeurs par défaut", () => {
+    const parsed = suggestRequestSchema.parse({ recent: [{ source: "prospect", text: "C'est cher", offsetMs: 0 }] });
+    expect(parsed.memory).toBe("");
+    expect(parsed.partial).toBe(false);
+    expect(suggestRequestSchema.safeParse({ recent: [{ source: "prospect", text: "x", offsetMs: 0 }], memory: "a".repeat(3000) }).success).toBe(false);
   });
 });

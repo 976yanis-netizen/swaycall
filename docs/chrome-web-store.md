@@ -35,7 +35,7 @@ Avant et après
 • Retrouve ensuite la transcription et les suggestions dans ton espace.
 
 Tes données
-• L'audio est capté après ton clic et l'écran d'information, puis envoyé à OpenAI pour être transcrit en direct. SwayCall ne conserve pas d'enregistrement audio. La politique de confidentialité décrit le traitement par OpenAI.
+• L'audio est capté après ton clic et l'écran d'information, puis envoyé à ElevenLabs pour être transcrit en direct. SwayCall ne conserve pas d'enregistrement audio. La politique de confidentialité décrit le traitement par ElevenLabs et OpenAI.
 • L'extension ne fonctionne que sur Google Meet et sur app.swaycall.fr.
 • Un mode démonstration, clairement signalé, permet d'essayer sans écoute réelle.
 
@@ -70,7 +70,7 @@ SwayCall est en bêta, sur invitation. Il faut un compte SwayCall (app.swaycall.
 | Hôte `https://meet.google.com/*` | Afficher le copilote par-dessus la réunion. |
 | Hôte `https://app.swaycall.fr/*` | Associer l'extension au compte de l'utilisateur et envoyer la transcription et les suggestions à son espace. |
 
-**Code distant** : Non. Tout le code est dans l'archive. L'extension appelle seulement l'API de SwayCall et le service de transcription d'OpenAI, avec une clé temporaire.
+**Code distant** : Non. Tout le code est dans l'archive. L'extension appelle seulement l'API de SwayCall et le service de transcription (ElevenLabs, ou OpenAI en secours), avec une clé temporaire à usage unique.
 
 **Données collectées** (cocher) :
 

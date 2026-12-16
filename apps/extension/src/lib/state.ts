@@ -46,6 +46,8 @@ export interface AppState {
   suggestions: (Suggestion & { feedback?: "useful" | "not_useful"; pinned?: boolean })[];
   /** Demande d'aide manuelle en cours (bouton « Aide »). */
   helpPending?: boolean;
+  /** Repère instantané : mot-clé reconnu dans les propos du prospect (pas une analyse). */
+  cue?: { id: string; label: string; at: number } | null;
   ui: { mode: SurfaceMode; overlay: OverlayView; sidePanelOpen: boolean };
   micPermission: "unknown" | "granted" | "denied";
 }

@@ -33,9 +33,13 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             Elle ne capte l&apos;audio de la réunion et de ton micro que lorsque tu démarres le copilote, après l&apos;écran
-            d&apos;information. L&apos;audio est envoyé à OpenAI pour être transcrit en direct. Par défaut, les journaux de
-            surveillance des abus d&apos;OpenAI peuvent contenir des données traitées et être conservés jusqu&apos;à 30 jours,
-            sauf exception décrite dans la <a href="https://developers.openai.com/api/docs/guides/your-data">documentation d&apos;OpenAI</a>.
+            d&apos;information. L&apos;audio est envoyé à ElevenLabs pour être transcrit en direct (ou à OpenAI,
+            selon la configuration du service). Par défaut, ElevenLabs conserve l&apos;audio et le texte des transcriptions
+            selon sa <a href="https://elevenlabs.io/privacy-policy">politique de confidentialité</a> ; le mode sans conservation
+            est réservé à ses offres entreprise. Les journaux de surveillance des abus d&apos;OpenAI peuvent contenir des données
+            traitées et être conservés jusqu&apos;à 30 jours, sauf exception décrite dans la{" "}
+            <a href="https://developers.openai.com/api/docs/guides/your-data">documentation d&apos;OpenAI</a>. Les suggestions et
+            le résumé de l&apos;appel en cours sont produits par OpenAI.
           </li>
           <li>
             Elle enregistre dans ton espace SwayCall la transcription et les suggestions de l&apos;appel. Dans le navigateur, elle garde les jetons de connexion et tes préférences d&apos;affichage. Pour rétablir l&apos;affichage
@@ -53,8 +57,8 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Prestataires</h2>
         <p>
-          Supabase (base de données, Paris), Cloudflare (hébergement du site), Resend (envoi des emails) et OpenAI (transcription et
-          suggestions, uniquement quand tu l&apos;utilises). Certains sont situés aux États-Unis : les transferts sont encadrés par les garanties prévues par le RGPD
+          Supabase (base de données, Paris), Cloudflare (hébergement du site), Resend (envoi des emails), ElevenLabs (transcription
+          en direct) et OpenAI (suggestions, résumé de l&apos;appel et transcription de secours), uniquement quand tu les utilises. Certains sont situés aux États-Unis : les transferts sont encadrés par les garanties prévues par le RGPD
           (Data Privacy Framework ou clauses contractuelles types, selon le prestataire).
         </p>
       </section>

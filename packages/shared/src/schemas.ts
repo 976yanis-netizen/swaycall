@@ -256,6 +256,24 @@ export const suggestRequestSchema = z.object({
   previousTitles: z.array(z.string().max(200)).max(30).default([]),
   /** Demande explicite du vendeur (bouton « Aide ») : une suggestion est attendue même sans déclencheur. */
   manual: z.boolean().default(false),
+  /** Mémoire compacte de l'appel depuis le début (besoins, budget, objections…), tenue par l'extension. */
+  memory: z.string().max(2500).default(""),
+  /** Dernière phrase du prospect encore en cours : suggestion préparée par anticipation. */
+  partial: z.boolean().default(false),
+});
+
+/** Mise à jour de la mémoire de l'appel à partir des nouveaux échanges. */
+export const callMemoryRequestSchema = z.object({
+  memory: z.string().max(2500).default(""),
+  segments: z
+    .array(
+      z.object({
+        source: z.enum(["user", "prospect"]),
+        text: z.string().max(4000),
+      }),
+    )
+    .min(1)
+    .max(60),
 });
 
 /** Inscription à la liste d'attente (site public). `website` est un champ piège invisible pour les robots. */

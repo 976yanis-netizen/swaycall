@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { LOGO_VIEWBOX, MARK_BOTTOM, MARK_TOP, MARK_VIEWBOX, SUGGESTION_KINDS, WORDMARK, emphasisParts, type SuggestionKind } from "@swaycall/shared";
 import { CircleHelp, Lightbulb, MessageSquareQuote, Moon, Pin, PinOff, Sun, ShieldAlert, Sparkles, Target, ThumbsDown, ThumbsUp } from "lucide-react";
 
@@ -199,5 +199,30 @@ export function ThemeButton({ theme, onToggle, className }: { theme: "light" | "
     <button className={className ?? "sc-icon-btn"} onClick={onToggle} title={dark ? "Passer en mode clair" : "Passer en mode sombre"} aria-label={dark ? "Passer en mode clair" : "Passer en mode sombre"}>
       {dark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
     </button>
+  );
+}
+
+/** Repère encore récent (12 s) : se masque tout seul ensuite. */
+export function useFreshCue(cue: { id: string; label: string; at: number } | null | undefined, ttlMs = 12_000) {
+  const [, tick] = useState(0);
+  const left = cue ? cue.at + ttlMs - Date.now() : 0;
+  useEffect(() => {
+    if (left <= 0) return;
+    const t = setTimeout(() => tick((n) => n + 1), left + 50);
+    return () => clearTimeout(t);
+  }, [cue?.at, left > 0]);
+  return cue && left > 0 ? cue : null;
+}
+
+/**
+ * Repère instantané : un mot-clé reconnu dans ce que dit le prospect (prix, hésitation…),
+ * affiché avant la suggestion complète. Ce n'est pas une analyse, d'où le libellé « Repère ».
+ */
+export function CueBadge({ label, className }: { label: string; className?: string }) {
+  return (
+    <span className={cn("sc-cue", className)} title="Mot-clé repéré dans ce que dit ton interlocuteur. La suggestion complète suit.">
+      <span className="sc-cue-dot" />
+      Repère : {label}
+    </span>
   );
 }

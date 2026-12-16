@@ -54,6 +54,7 @@ Mis à jour le 14 décembre 2026.
 ## Fonctionnalités expérimentales
 
 - **Moteur de suggestions OpenAI** (`SUGGESTIONS_ENGINE=openai`), désactivé par défaut, signalé « expérimental » dans l'extension.
+- **Moteur temps réel** (décembre 2026) : transcription ElevenLabs Scribe v3 (jeton à usage unique, prédiction de fin de phrase) ; **mémoire de l'appel** depuis le début (résumé structuré mis à jour en fond toutes les ~8 phrases ou 90 s par `/api/extension/calls/:id/memory`, gardé dans l'extension, rien en base) envoyée avec chaque suggestion ; **anticipation** : suggestion préparée pendant que le prospect parle (toutes les ~1,5 s et à la fin de phrase prévue), affichée tout de suite si la phrase finale est presque identique ; **repère instantané** (« Repère : Objection tarifaire »…) par mots-clés, affiché comme simple repère ; contexte commercial mis en cache 5 min et `prompt_cache_key` par appel. Testé contre une API factice : suggestion affichée 31 ms après la fin de phrase quand l'anticipation correspond, ~1,2 s sinon (délai du faux serveur). **À tester** sur un vrai appel : ElevenLabs réel (non joignable depuis mon environnement), qualité des suggestions anticipées.
 - **Transcription réelle** : codée selon la documentation OpenAI Realtime, mais pas encore validée sur un vrai appel (voir tests restants).
 
 ## Limites connues
