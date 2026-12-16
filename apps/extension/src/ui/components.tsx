@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SUGGESTION_KINDS, emphasisParts, type SuggestionKind } from "@swaycall/shared";
+import { LOGO_VIEWBOX, MARK_BOTTOM, MARK_TOP, MARK_VIEWBOX, SUGGESTION_KINDS, WORDMARK, emphasisParts, type SuggestionKind } from "@swaycall/shared";
 import { CircleHelp, Lightbulb, MessageSquareQuote, Moon, Pin, PinOff, Sun, ShieldAlert, Sparkles, Target, ThumbsDown, ThumbsUp } from "lucide-react";
 
 export function cn(...c: (string | false | null | undefined)[]) {
@@ -10,11 +10,23 @@ export function Orb({ size = 32, state = "ready" }: { size?: number; state?: "id
   return <span className="sc-orb" data-state={state} style={{ width: size, height: size, ["--orb-blur" as string]: `${Math.max(2, size / 10)}px` }} aria-hidden="true" />;
 }
 
+/** Symbole officiel SwayCall (tracés partagés dans @swaycall/shared). `dark` : bulle blanche. */
 export function LogoMark({ size = 20, tone = "light" }: { size?: number; tone?: "light" | "dark" }) {
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <path d="M27 6h29L42.5 30H13.5Z" fill={tone === "dark" ? "#fff" : "var(--foreground)"} />
-      <path d="M21.5 34h29L37 58H8Z" fill="var(--brand-500)" />
+    <svg viewBox={MARK_VIEWBOX} width={size} height={size} aria-hidden="true" className="shrink-0">
+      <path fillRule="evenodd" fill={tone === "dark" ? "#fff" : "var(--foreground)"} transform={MARK_TOP.transform} d={MARK_TOP.d} />
+      <path fillRule="evenodd" fill="var(--brand-500)" transform={MARK_BOTTOM.transform} d={MARK_BOTTOM.d} />
+    </svg>
+  );
+}
+
+/** Logo complet officiel (symbole + mot) ; `height` en px, la largeur suit. Suit le thème via --foreground. */
+export function Logo({ height = 20 }: { height?: number }) {
+  return (
+    <svg role="img" aria-label="SwayCall" viewBox={LOGO_VIEWBOX} height={height} width={(height * 1684) / 293} className="shrink-0">
+      <path fillRule="evenodd" fill="var(--foreground)" transform={MARK_TOP.transform} d={MARK_TOP.d} />
+      <path fillRule="evenodd" fill="var(--brand-500)" transform={MARK_BOTTOM.transform} d={MARK_BOTTOM.d} />
+      <path fillRule="evenodd" fill="var(--foreground)" transform={WORDMARK.transform} d={WORDMARK.d} />
     </svg>
   );
 }

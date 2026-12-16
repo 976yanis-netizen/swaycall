@@ -27,7 +27,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { LogoMark } from "@/components/brand/logo";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import type { T } from "./i18n";
 import { useT } from "./locale-context";
@@ -213,8 +213,7 @@ function SidePanel({ index }: { index: number }) {
   return (
     <aside className="hidden min-h-0 flex-col bg-white text-[#1c2420] lg:flex">
       <div className="flex items-center gap-2 border-b border-black/[0.06] px-4 py-3">
-        <LogoMark className="size-[18px]" />
-        <span className="text-[15px] font-extrabold tracking-[-0.02em]">SwayCall</span>
+        <Logo className="h-[19px] text-[#1c2420]" />
         <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2 py-1 text-[11px] font-bold text-brand-700 ring-1 ring-brand-100">
           <span className="size-1.5 rounded-full bg-brand-500" />
           {t("À l'écoute", "Listening")}

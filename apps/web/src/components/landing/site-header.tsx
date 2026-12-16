@@ -19,7 +19,7 @@ import {
   MessageSquareQuote,
   X,
 } from "lucide-react";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { homeSection, ROUTES, type Locale, type PublicPage } from "./i18n";
 import { useLocale, useT } from "./locale-context";
@@ -109,8 +109,7 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
     // Même largeur et mêmes marges que les sections : le logo s'aligne sur leurs titres (« Fonctionnalités »…).
     <header ref={setHeaderEl} className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1304px] items-center gap-4 px-5 pt-5 sm:px-7 sm:pt-7 lg:px-9">
       <Link href={ROUTES.home[locale]} aria-label={t("SwayCall, accueil", "SwayCall, home")} className="inline-flex shrink-0 items-center gap-2.5">
-        <LogoMark className="size-8 text-white xl:size-9" />
-        <span className="text-[19px] font-extrabold tracking-[-0.03em] text-white xl:text-[21px]">SwayCall</span>
+        <Logo onDark className="h-7 xl:h-[30px]" />
       </Link>
 
       {/* Liens en texte, sans pilule : dans le flux entre 1024 et 1280 px, centrés sur la page au-delà. */}

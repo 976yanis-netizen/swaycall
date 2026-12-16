@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronLeft, Lock, Mic, MonitorSpeaker, Pause, Play, RotateCw, Sparkles, Square, LifeBuoy, Info } from "lucide-react";
-import { LogoMark } from "@/components/brand/logo";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import {
   AccueilIcon,
   AideIcon,
@@ -263,8 +263,7 @@ function AppWebPreview() {
     <div role="img" aria-label={t("Aperçu du tableau de bord SwayCall, avec des chiffres de démonstration", "Preview of the SwayCall dashboard, with demo figures")} className="flex h-full gap-1.5 text-sidebar-foreground">
       <aside className="hidden w-[196px] shrink-0 flex-col px-2 py-2.5 md:flex">
         <div className="flex items-center gap-2 px-2">
-          <LogoMark className="size-4 text-white" />
-          <span className="text-[13px] font-extrabold tracking-[-0.02em] text-white">SwayCall</span>
+          <Logo onDark className="h-[17px]" />
           <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[9px] font-bold text-white/70">{t("BÊTA", "BETA")}</span>
         </div>
         <span className="mt-3 flex items-center gap-2 rounded-lg bg-white/[0.06] px-2 py-1.5 text-[11.5px] ring-1 ring-white/10">
@@ -457,8 +456,7 @@ function ExtensionPreview() {
         {/* Panneau latéral SwayCall */}
         <aside className="flex min-h-0 flex-col border-t border-black/[0.06] bg-white text-[#1c2420] md:border-t-0 md:border-l">
           <div className="hidden items-center gap-2 border-b border-black/[0.06] px-3.5 py-2.5 md:flex">
-            <LogoMark className="size-4" />
-            <span className="text-[14px] font-extrabold tracking-[-0.02em]">SwayCall</span>
+            <Logo className="h-[18px] text-[#1c2420]" />
             <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#fff6e5] px-2 py-0.5 text-[11px] font-bold text-[#9a5b00]">
               <span className="size-1.5 rounded-full bg-current" />
               {t("Démo", "Demo")}
