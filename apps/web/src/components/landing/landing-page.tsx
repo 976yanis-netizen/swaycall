@@ -253,7 +253,7 @@ const personas = (t: T): Persona[] => [
 
 function Audiences({ t }: { t: T }) {
   return (
-    <section className="mx-auto max-w-[1304px] px-2 pt-12 sm:px-3 sm:pt-20">
+    <section id="pour-qui" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       <SectionHeading
         eyebrow={t("Pour qui", "Who it's for")}
         title={t("Fait pour ceux qui vendent leur expertise.", "Built for people who sell their expertise.")}

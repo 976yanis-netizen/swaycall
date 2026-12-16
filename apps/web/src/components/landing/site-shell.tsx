@@ -90,6 +90,7 @@ export function SiteFooter({ signedIn, locale }: { signedIn: boolean; locale: Lo
   const product = [
     { href: homeSection(locale, "fonctionnalites"), label: t("Fonctionnalités", "Features") },
     { href: homeSection(locale, "piliers"), label: t("La plateforme", "The platform") },
+    { href: homeSection(locale, "pour-qui"), label: t("Cas d'usage", "Use cases") },
     { href: homeSection(locale, "comment-ca-marche"), label: t("Comment ça marche", "How it works") },
     { href: homeSection(locale, "faq"), label: "FAQ" },
   ];

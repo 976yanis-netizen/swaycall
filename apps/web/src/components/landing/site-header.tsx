@@ -79,6 +79,7 @@ function useLinks(page: PublicPage) {
   const t = useT();
   const locale = useLocale();
   return [
+    { href: homeSection(locale, "pour-qui"), label: t("Cas d'usage", "Use cases"), current: false },
     {
       href: homeSection(locale, "comment-ca-marche"),
       label: t("Comment ça marche", "How it works"),
@@ -108,7 +109,7 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
 
       <nav
         aria-label={t("Navigation principale", "Main navigation")}
-        className="hidden shrink-0 items-center gap-0.5 rounded-full bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-md lg:ml-6 lg:flex xl:absolute xl:left-1/2 xl:ml-0 xl:-translate-x-1/2"
+        className="hidden shrink-0 items-center gap-0.5 rounded-full bg-white/[0.04] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10 backdrop-blur-md lg:ml-3 lg:flex xl:ml-8"
       >
         <FeaturesMenu container={headerEl} />
         {links.map((n) => (
@@ -117,7 +118,7 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
             href={n.href}
             aria-current={n.current ? "page" : undefined}
             className={cn(
-              "rounded-full px-3 py-1.5 text-[13.5px] font-medium whitespace-nowrap transition-colors xl:px-4",
+              "rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-4 xl:text-[13.5px]",
               n.current ? "bg-white/[0.09] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]" : "text-white/60 hover:text-white",
             )}
           >
@@ -130,14 +131,14 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
         {!signedIn && (
           <Link
             href="/connexion"
-            className="hidden rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-white/75 transition-colors hover:text-white sm:block"
+            className="hidden rounded-full px-2.5 py-2 text-[13px] font-semibold text-white/75 xl:px-3.5 xl:text-[13.5px] transition-colors hover:text-white sm:block"
           >
             {t("Se connecter", "Log in")}
           </Link>
         )}
         <Link
           href={primary.href}
-          className="hidden rounded-full bg-white/[0.06] px-4 py-2 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.12] sm:block"
+          className="hidden rounded-full bg-white/[0.06] px-3.5 py-2 text-[13px] xl:px-4 xl:text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur-md transition-colors hover:bg-white/[0.12] sm:block"
         >
           {/* Libellé court dans la barre : le libellé complet chevaucherait la navigation. */}
           {primary.short}
@@ -210,7 +211,7 @@ function FeaturesMenu({ container }: { container: HTMLElement | null }) {
         onClick={() => (pointerType.current === "mouse" ? setOpen(true) : setOpen((o) => !o))}
         onKeyDown={() => (pointerType.current = "keyboard")}
         className={cn(
-          "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13.5px] font-medium whitespace-nowrap transition-colors xl:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
+          "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-4 xl:text-[13.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400",
           open ? "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]" : "text-white/60 hover:text-white",
         )}
       >
@@ -347,7 +348,7 @@ function LanguageSwitch({ page }: { page: PublicPage }) {
         aria-controls={menuId}
         aria-label={t("Langue : français", "Language: English")}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-semibold text-white/75 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
+        className="inline-flex items-center gap-1 rounded-full px-2 py-2 text-[13.5px] font-semibold text-white/75 xl:px-3 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
       >
         {locale.toUpperCase()}
         <ChevronDown className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")} />
