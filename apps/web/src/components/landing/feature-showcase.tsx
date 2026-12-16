@@ -5,7 +5,9 @@ import { Briefcase, Check, Building2, CalendarCheck, Lock, ShieldAlert, Target, 
 import { DocumentIcon } from "@/components/brand/app-icons";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "./use-reduced-motion";
-import { DEMO_CALL, PrompterBar, SuggestionCard, WebcamScene } from "./call-scene";
+import { demoCall, PrompterBar, SuggestionCard, WebcamScene } from "./call-scene";
+import type { T } from "./i18n";
+import { useT } from "./locale-context";
 
 /*
  * « Fonctionnalités » : trois entrées à gauche (avant, pendant, après l'appel), une scène par entrée à droite,
@@ -15,27 +17,38 @@ import { DEMO_CALL, PrompterBar, SuggestionCard, WebcamScene } from "./call-scen
 
 type FeatureKey = "prepare" | "live" | "after";
 
-const FEATURES: { key: FeatureKey; title: string; text: string; note?: string }[] = [
+const features = (t: T): { key: FeatureKey; title: string; text: string; note?: string }[] => [
   {
     key: "prepare",
-    title: "Préparation d'appel",
-    text: "Renseigne ton prospect, fixe ton objectif et prépare tes réponses aux objections avec ton copilote. Tu arrives en rendez-vous en sachant quoi aborder.",
+    title: t("Préparation d'appel", "Call preparation"),
+    text: t(
+      "Renseigne ton prospect, fixe ton objectif et prépare tes réponses aux objections avec ton copilote. Tu arrives en rendez-vous en sachant quoi aborder.",
+      "Add your prospect, set your goal and prepare your objection handling with your copilot. You walk into the meeting knowing what to cover.",
+    ),
   },
   {
     key: "live",
-    title: "Copilote en direct",
-    text: "Pendant tes appels, SwayCall te souffle quoi dire pour répondre aux objections et garder le fil.",
+    title: t("Copilote en direct", "Live copilot"),
+    text: t(
+      "Pendant tes appels, SwayCall te souffle quoi dire pour répondre aux objections et garder le fil.",
+      "During your calls, SwayCall whispers what to say to handle objections and keep the conversation on track.",
+    ),
   },
   {
     key: "after",
-    title: "Suivi après l'appel",
-    text: "Retrouve tes échanges, suis tes performances et repère ce que tu veux améliorer au prochain rendez-vous.",
+    title: t("Suivi après l'appel", "After-call follow-up"),
+    text: t(
+      "Retrouve tes échanges, suis tes performances et repère ce que tu veux améliorer au prochain rendez-vous.",
+      "Review your conversations, track your performance and spot what to improve for the next meeting.",
+    ),
     // Ce qui existe aujourd'hui après l'appel : transcription et suggestions reçues. Le reste est à venir.
-    note: "Transcriptions disponibles · analyses bientôt",
+    note: t("Transcriptions disponibles · analyses bientôt", "Transcripts available · analysis coming soon"),
   },
 ];
 
 export function FeatureShowcase({ heading }: { heading: React.ReactNode }) {
+  const t = useT();
+  const FEATURES = features(t);
   const [active, setActive] = useState(1);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -57,7 +70,7 @@ export function FeatureShowcase({ heading }: { heading: React.ReactNode }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start lg:gap-14">
       <div>
       {heading}
-      <div role="tablist" aria-label="Fonctionnalités de SwayCall" aria-orientation="vertical" onKeyDown={onKey} className="mt-8 grid gap-2 sm:mt-10">
+      <div role="tablist" aria-label={t("Fonctionnalités de SwayCall", "SwayCall features")} aria-orientation="vertical" onKeyDown={onKey} className="mt-8 grid gap-2 sm:mt-10">
         {FEATURES.map((f, i) => {
           const on = i === active;
           return (
@@ -115,14 +128,16 @@ export function FeatureShowcase({ heading }: { heading: React.ReactNode }) {
 /* --- Avant : fiche de préparation remplie -------------------------------------------- */
 
 function PrepareScene() {
+  const t = useT();
+  const DEMO_CALL = demoCall(t);
   const rows = [
-    { icon: UserRound, k: "Nom du prospect", v: DEMO_CALL.prospect },
-    { icon: Building2, k: "Entreprise", v: DEMO_CALL.company },
-    { icon: CalendarCheck, k: "Type", v: "Découverte" },
-    { icon: Briefcase, k: "Offre concernée", v: DEMO_CALL.offer },
+    { icon: UserRound, k: t("Nom du prospect", "Prospect name"), v: DEMO_CALL.prospect },
+    { icon: Building2, k: t("Entreprise", "Company"), v: DEMO_CALL.company },
+    { icon: CalendarCheck, k: "Type", v: t("Découverte", "Discovery") },
+    { icon: Briefcase, k: t("Offre concernée", "Related offer"), v: DEMO_CALL.offer },
   ];
   return (
-    <div role="img" aria-label="Exemple de préparation d'appel pour Clara Martin, Atelier Nord" className="absolute inset-0 p-4 sm:p-7">
+    <div role="img" aria-label={t("Exemple de préparation d'appel pour Clara Martin, Atelier Nord", "Example call preparation for Clara Martin, Atelier Nord")} className="absolute inset-0 p-4 sm:p-7">
       <div className="h-full overflow-hidden rounded-[18px] bg-card p-4 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] sm:p-5">
         <div className="flex items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-brand-900 text-white">
@@ -132,9 +147,9 @@ function PrepareScene() {
             <p className="truncate text-[14px] font-bold">
               {DEMO_CALL.prospect} · {DEMO_CALL.company}
             </p>
-            <p className="text-[11.5px] text-muted-foreground">Préparation d&apos;appel</p>
+            <p className="text-[11.5px] text-muted-foreground">{t("Préparation d'appel", "Call preparation")}</p>
           </div>
-          <span className="ml-auto shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700 ring-1 ring-brand-100">Prête</span>
+          <span className="ml-auto shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700 ring-1 ring-brand-100">{t("Prête", "Ready")}</span>
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-2">
@@ -152,15 +167,18 @@ function PrepareScene() {
         <div className="mt-2 rounded-xl bg-brand-50/70 px-3 py-2.5 ring-1 ring-brand-200">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-700">
             <Target className="size-3.5" />
-            Objectif de l&apos;appel
+            {t("Objectif de l'appel", "Call goal")}
           </p>
           <p className="mt-0.5 text-[13px] font-bold">{DEMO_CALL.goal}</p>
         </div>
 
         <div className="mt-2 hidden rounded-xl bg-background px-3 py-2.5 ring-1 ring-border sm:block sm:max-w-[58%]">
-          <p className="text-[11px] font-semibold text-muted-foreground">Contexte</p>
+          <p className="text-[11px] font-semibold text-muted-foreground">{t("Contexte", "Context")}</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed">
-            Recommandée par un client. Le site actuel ne convertit plus, elle compare deux devis avant la fin du mois.
+            {t(
+              "Recommandée par un client. Le site actuel ne convertit plus, elle compare deux devis avant la fin du mois.",
+              "Referred by a client. The current site no longer converts; she's comparing two quotes before the end of the month.",
+            )}
           </p>
         </div>
       </div>
@@ -169,14 +187,14 @@ function PrepareScene() {
       <div className="absolute right-3 bottom-3 w-[min(290px,calc(100%-24px))] rounded-[18px] bg-[#11211a]/95 p-4 text-white shadow-[0_30px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-white/15 backdrop-blur-xl sm:right-5 sm:bottom-5">
         <div className="flex items-center gap-2">
           <ShieldAlert className="size-4 text-[var(--sg-objection)]" />
-          <p className="text-[13px] font-bold">Objections à anticiper</p>
-          <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-bold text-white/70">Démo</span>
+          <p className="text-[13px] font-bold">{t("Objections à anticiper", "Objections to anticipate")}</p>
+          <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-bold text-white/70">{t("Démo", "Demo")}</span>
         </div>
-        <p className="mt-1 text-[11px] text-white/50">Depuis l&apos;offre « {DEMO_CALL.offer} »</p>
+        <p className="mt-1 text-[11px] text-white/50">{t(`Depuis l'offre « ${DEMO_CALL.offer} »`, `From the “${DEMO_CALL.offer}” offer`)}</p>
         <ul className="mt-3 grid gap-1.5">
-          {["J'ai reçu un devis moins cher.", "Qu'est-ce qui est inclus après la mise en ligne ?"].map((o) => (
+          {[DEMO_CALL.objection, t("Qu'est-ce qui est inclus après la mise en ligne ?", "What's included after launch?")].map((o) => (
             <li key={o} className="rounded-lg bg-white/[0.07] px-3 py-2 text-[12.5px] leading-snug font-semibold ring-1 ring-white/10" style={{ borderLeft: "3px solid var(--sg-objection)" }}>
-              « {o} »
+              {t(`« ${o} »`, `“${o}”`)}
             </li>
           ))}
         </ul>
@@ -188,8 +206,14 @@ function PrepareScene() {
 /* --- Pendant : visio avec le prompteur en haut au centre ----------------------------- */
 
 function LiveScene() {
+  const t = useT();
   return (
-    <div role="img" aria-label="Exemple : pendant la visio, le prompteur SwayCall propose une réplique face à une objection tarifaire" className="absolute inset-0 p-3 sm:p-6">
+    <div
+      role="img"
+      aria-label={t(
+        "Exemple : pendant la visio, le prompteur SwayCall propose une réplique face à une objection tarifaire",
+        "Example: during the video call, the SwayCall prompter suggests a reply to a price objection",
+      )} className="absolute inset-0 p-3 sm:p-6">
       {/* Cadre navigateur épuré */}
       <div className="flex h-full flex-col overflow-hidden rounded-[18px] bg-[#f1f4f2] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
         <div className="flex shrink-0 items-center gap-2 px-3 py-2">
@@ -200,7 +224,9 @@ function LiveScene() {
           </span>
           <span className="ml-2 flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11.5px] text-black/50 ring-1 ring-black/[0.06]">
             <Lock className="size-3 shrink-0" />
-            <span className="truncate">Rendez-vous découverte · {DEMO_CALL.company}</span>
+            <span className="truncate">
+              {t("Rendez-vous découverte", "Discovery call")} · {demoCall(t).company}
+            </span>
           </span>
         </div>
         <WebcamScene className="min-h-0 flex-1">
@@ -216,11 +242,12 @@ function LiveScene() {
 
 /* --- Après : suivi commercial, les lignes apparaissent une à une ----------------------- */
 
-const DEALS = [
-  { name: "Refonte du site", company: "Atelier Nord", amount: "3 500 €", status: "Signé", tone: "won" },
-  { name: "Identité visuelle", company: "Maison Créative", amount: "2 800 €", status: "À relancer", tone: "follow" },
-  { name: "Refonte e-commerce", company: "Studio Rivage", amount: "5 000 €", status: "Refusé", tone: "lost" },
-] as const;
+const deals = (t: T) =>
+  [
+    { name: t("Refonte du site", "Website redesign"), company: "Atelier Nord", amount: t("3 500 €", "€3,500"), status: t("Signé", "Signed"), tone: "won" },
+    { name: t("Identité visuelle", "Brand identity"), company: "Maison Créative", amount: t("2 800 €", "€2,800"), status: t("À relancer", "Follow up"), tone: "follow" },
+    { name: t("Refonte e-commerce", "E-commerce redesign"), company: "Studio Rivage", amount: t("5 000 €", "€5,000"), status: t("Refusé", "Declined"), tone: "lost" },
+  ] as const;
 
 const TONES = {
   won: "bg-[#e7f6ee] text-[#17794f] ring-[#bfe6d0]",
@@ -229,9 +256,11 @@ const TONES = {
 } as const;
 
 /** Les trois lignes, puis la notification. */
-const STEPS = DEALS.length + 1;
+const STEPS = 3 + 1;
 
 function AfterScene() {
+  const t = useT();
+  const DEALS = deals(t);
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
   // Mouvement réduit : tout s'affiche directement.
@@ -248,8 +277,8 @@ function AfterScene() {
     <div className="absolute inset-0 flex flex-col p-4 sm:p-7">
       <div className="mt-auto rounded-[18px] bg-card p-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)] sm:p-3">
         <div className="flex items-baseline justify-between px-2 pt-1 pb-2.5">
-          <p className="text-[13.5px] font-bold">Devis envoyés</p>
-          <p className="text-[11.5px] text-muted-foreground">Ce mois-ci</p>
+          <p className="text-[13.5px] font-bold">{t("Devis envoyés", "Quotes sent")}</p>
+          <p className="text-[11.5px] text-muted-foreground">{t("Ce mois-ci", "This month")}</p>
         </div>
         <ul className="grid gap-1.5">
           {DEALS.map((d, i) => (
@@ -281,11 +310,11 @@ function AfterScene() {
           <Check className="size-4" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[12.5px] font-bold">Atelier Nord a signé le devis</p>
-          <p className="truncate text-[11.5px] text-muted-foreground">Refonte du site · 3 500 €</p>
+          <p className="truncate text-[12.5px] font-bold">{t("Atelier Nord a signé le devis", "Atelier Nord signed the quote")}</p>
+          <p className="truncate text-[11.5px] text-muted-foreground">{t("Refonte du site · 3 500 €", "Website redesign · €3,500")}</p>
         </div>
       </div>
-      <p className="mt-auto pt-4 text-center text-[11.5px] font-medium text-white/60">Exemple de suivi commercial · données fictives</p>
+      <p className="mt-auto pt-4 text-center text-[11.5px] font-medium text-white/60">{t("Exemple de suivi commercial · données fictives", "Example sales tracking · fictional data")}</p>
     </div>
   );
 }

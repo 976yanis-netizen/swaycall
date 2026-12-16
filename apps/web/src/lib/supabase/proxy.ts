@@ -10,6 +10,9 @@ const PUBLIC_PREFIXES = [
   "/auth/",
   "/api/extension/",
   "/confidentialite",
+  "/affiliation",
+  // Version anglaise du site public (accueil, affiliation).
+  "/en/",
 ];
 
 const isPublic = (pathname: string) =>

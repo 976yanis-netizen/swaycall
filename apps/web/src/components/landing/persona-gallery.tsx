@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PORTRAITS, type PortraitKey } from "./scene-bits";
+import { useT } from "./locale-context";
 
 /*
  * Galerie « Pour qui » : cinq panneaux presque jointifs, un portrait 3D par profil,
@@ -13,6 +14,7 @@ import { PORTRAITS, type PortraitKey } from "./scene-bits";
 export type Persona = { title: string; text: string; portrait: PortraitKey; tint: string };
 
 export function PersonaGallery({ personas }: { personas: Persona[] }) {
+  const t = useT();
   const track = useRef<HTMLUListElement>(null);
   const [current, setCurrent] = useState(0);
 
@@ -43,7 +45,7 @@ export function PersonaGallery({ personas }: { personas: Persona[] }) {
       <ul
         ref={track}
         className="sc-noscrollbar -mx-2 flex snap-x snap-mandatory scroll-px-2 gap-2 overflow-x-auto px-2 pb-1 sm:-mx-3 sm:scroll-px-3 sm:px-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-1.5 lg:overflow-visible lg:px-0"
-        aria-label="Profils"
+        aria-label={t("Profils", "Profiles")}
       >
         {personas.map((p) => (
           <li key={p.title} className="group w-[78%] max-w-[300px] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-auto lg:max-w-none">
@@ -81,7 +83,7 @@ export function PersonaGallery({ personas }: { personas: Persona[] }) {
           type="button"
           onClick={() => scrollBy(-1)}
           disabled={current === 0}
-          aria-label="Profil précédent"
+          aria-label={t("Profil précédent", "Previous profile")}
           className="grid size-11 place-items-center rounded-full bg-card text-foreground ring-1 ring-border transition-colors hover:bg-secondary disabled:opacity-40"
         >
           <ArrowLeft className="size-4" />
@@ -93,7 +95,7 @@ export function PersonaGallery({ personas }: { personas: Persona[] }) {
           type="button"
           onClick={() => scrollBy(1)}
           disabled={current === personas.length - 1}
-          aria-label="Profil suivant"
+          aria-label={t("Profil suivant", "Next profile")}
           className="grid size-11 place-items-center rounded-full bg-card text-foreground ring-1 ring-border transition-colors hover:bg-secondary disabled:opacity-40"
         >
           <ArrowRight className="size-4" />

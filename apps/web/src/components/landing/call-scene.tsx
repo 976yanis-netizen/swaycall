@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import type { T } from "./i18n";
+import { useT } from "./locale-context";
 
 /*
  * Pièces d'une visio de démonstration, partagées par « Fonctionnalités » (scène Pendant) et
@@ -24,13 +26,16 @@ import { cn } from "@/lib/utils";
  * index de suggestion, « Aide ». Noms et répliques fictifs.
  */
 
-export const DEMO_CALL = {
+export const demoCall = (t: T) => ({
   prospect: "Clara Martin",
   company: "Atelier Nord",
-  offer: "Refonte du site + suivi 3 mois",
-  goal: "Valider le périmètre et la prochaine étape",
-  objection: "J'ai reçu un devis moins cher.",
-} as const;
+  offer: t("Refonte du site + suivi 3 mois", "Website redesign + 3-month follow-up"),
+  goal: t("Valider le périmètre et la prochaine étape", "Agree on scope and the next step"),
+  objection: t("J'ai reçu un devis moins cher.", "I got a cheaper quote."),
+});
+
+/** Noms fictifs, identiques dans les deux langues. */
+export const DEMO_NAMES = { prospect: "Clara Martin", company: "Atelier Nord" } as const;
 
 /** Portrait du prospect : un asset du projet (personnage 3D détouré) posé dans un vrai décor de bureau. */
 const PROSPECT_PORTRAIT = "/landing/personas/prestataire.webp";
@@ -41,6 +46,7 @@ function Sep() {
 
 /** Barre du prompteur, telle qu'en mode démo dans Google Meet. `compact` retire les commandes secondaires. */
 export function PrompterBar({ index = 2, total = 3, compact = false, className }: { index?: number; total?: number; compact?: boolean; className?: string }) {
+  const t = useT();
   return (
     <div
       className={cn(
@@ -53,7 +59,7 @@ export function PrompterBar({ index = 2, total = 3, compact = false, className }
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6e5] px-2 py-0.5 text-[11.5px] font-bold text-[#9a5b00]">
         <span className="size-1.5 rounded-full bg-current" />
-        Démo
+        {t("Démo", "Demo")}
       </span>
       <Sep />
       <ChevronLeft className={cn("size-3.5 text-black/50", compact && "hidden sm:block")} />
@@ -64,7 +70,7 @@ export function PrompterBar({ index = 2, total = 3, compact = false, className }
       <Sep />
       <span className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-50 px-2.5 text-[12px] font-bold text-brand-700 ring-1 ring-brand-200">
         <LifeBuoy className="size-3.5" />
-        Aide
+        {t("Aide", "Help")}
       </span>
       {!compact && (
         <>
@@ -94,22 +100,30 @@ export function Key({ children }: { children: React.ReactNode }) {
 
 /** Carte « À dire » sous la barre (objection tarifaire, réplique d'exemple). */
 export function SuggestionCard({ className, details = true }: { className?: string; details?: boolean }) {
+  const t = useT();
   return (
     <article className={cn("w-full rounded-[20px] border border-brand-400/50 bg-white/[0.97] px-4 pt-3 pb-3 text-left text-[#1c2420] shadow-[0_18px_40px_-18px_rgb(12_26_21/0.55)] backdrop-blur-xl sm:px-[18px]", className)}>
       <header className="flex items-center gap-2 text-[12px]">
         <span className="size-2 shrink-0 rounded-full bg-[var(--sg-objection)]" />
-        <span className="font-bold text-[var(--sg-objection)]">À dire</span>
-        <span className="truncate text-black/50">· Objection tarifaire</span>
+        <span className="font-bold text-[var(--sg-objection)]">{t("À dire", "Say")}</span>
+        <span className="truncate text-black/50">· {t("Objection tarifaire", "Price objection")}</span>
         <Pin className="ml-auto size-3.5 shrink-0 text-black/35" />
       </header>
       <p className="mt-1.5 text-[15px] leading-[1.4] font-semibold tracking-[-0.005em] text-pretty sm:text-[17px]">
         <span className="mr-[0.18em] font-extrabold text-brand-500">«</span>
-        Qu&apos;est-ce que cet autre devis inclut pour <Key>le suivi après la mise en ligne</Key> ?
+        {t(
+          <>
+            Qu&apos;est-ce que cet autre devis inclut pour <Key>le suivi après la mise en ligne</Key> ?
+          </>,
+          <>
+            What does that other quote include for <Key>support after launch</Key>?
+          </>,
+        )}
         <span className="ml-[0.18em] font-extrabold text-brand-500">»</span>
       </p>
       {details && (
         <p className="mt-1.5 hidden items-center gap-1 text-[12px] font-semibold text-black/45 sm:inline-flex">
-          Détails <ChevronDown className="size-3.5" />
+          {t("Détails", "Details")} <ChevronDown className="size-3.5" />
         </p>
       )}
     </article>
@@ -132,6 +146,7 @@ export function WebcamScene({
   /** Position verticale du portrait, selon la place prise par le prompteur. */
   portraitClassName?: string;
 }) {
+  const t = useT();
   return (
     <div className={cn("relative isolate overflow-hidden bg-[#cfc6b8]", className)}>
       {/* Décor, légèrement flou (profondeur de champ d'une webcam) */}
@@ -185,12 +200,12 @@ export function WebcamScene({
       {/* Lumière douce et léger vignetage */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_20%_20%,rgb(255_247_232/0.28),transparent_60%),radial-gradient(120%_90%_at_50%_50%,transparent_55%,rgb(40_30_20/0.28))]" />
 
-      <span className="absolute bottom-3 left-3.5 rounded-md bg-black/35 px-2 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">{DEMO_CALL.prospect}</span>
+      <span className="absolute bottom-3 left-3.5 rounded-md bg-black/35 px-2 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">{DEMO_NAMES.prospect}</span>
 
       {selfView && (
         <div aria-hidden="true" className="absolute right-3 bottom-12 hidden aspect-video w-[20%] min-w-[96px] overflow-hidden rounded-lg bg-[#2b322e] ring-1 ring-white/15 sm:block">
-          <span className="absolute inset-0 m-auto grid size-8 place-items-center rounded-full bg-[#46534c] text-[13px] font-semibold text-white/90">T</span>
-          <span className="absolute bottom-1 left-1.5 text-[10px] font-medium text-white/85">Toi</span>
+          <span className="absolute inset-0 m-auto grid size-8 place-items-center rounded-full bg-[#46534c] text-[13px] font-semibold text-white/90">{t("T", "Y")}</span>
+          <span className="absolute bottom-1 left-1.5 text-[10px] font-medium text-white/85">{t("Toi", "You")}</span>
         </div>
       )}
 
