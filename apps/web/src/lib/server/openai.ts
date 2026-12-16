@@ -18,6 +18,8 @@ export async function createTranscriptionClientSecret(source: "user" | "prospect
   const transcription: Record<string, unknown> = { model };
   if (model === "gpt-live-transcribe" || model === "gpt-transcribe") transcription.languages = [language];
   else transcription.language = language;
+  // Texte renvoyé au fil de la parole, avec le moins de retard possible.
+  if (model === "gpt-live-transcribe") transcription.delay = "low";
 
   const res = await fetch(`${OPENAI_URL}/realtime/client_secrets`, {
     method: "POST",
@@ -57,6 +59,7 @@ export async function createStructuredResponse<T>(input: {
   maxOutputTokens?: number;
   model?: string;
   timeoutMs?: number;
+  reasoningEffort?: "none" | "low" | "medium";
 }): Promise<T> {
   const res = await fetch(`${OPENAI_URL}/responses`, {
     method: "POST",
@@ -67,7 +70,7 @@ export async function createStructuredResponse<T>(input: {
       input: input.input,
       max_output_tokens: input.maxOutputTokens ?? 600,
       store: false,
-      reasoning: { effort: "low" },
+      reasoning: { effort: input.reasoningEffort ?? "low" },
       text: { format: { type: "json_schema", name: input.schemaName, schema: input.schema, strict: true } },
     }),
     signal: AbortSignal.timeout(input.timeoutMs ?? 12_000),

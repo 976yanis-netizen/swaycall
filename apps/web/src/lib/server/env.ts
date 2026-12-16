@@ -18,7 +18,8 @@ export const serverEnv = {
     return process.env.OPENAI_API_KEY ?? "";
   },
   get transcriptionModel() {
-    return process.env.OPENAI_TRANSCRIPTION_MODEL ?? "gpt-4o-transcribe";
+    // Modèle « live » : texte affiché pendant que la personne parle (et non à la fin de sa phrase).
+    return process.env.OPENAI_TRANSCRIPTION_MODEL ?? "gpt-live-transcribe";
   },
   get transcriptionLanguage() {
     return process.env.OPENAI_TRANSCRIPTION_LANGUAGE ?? "fr";
@@ -51,7 +52,7 @@ export const serverEnv = {
     return int(process.env.TRANSCRIPTION_MAX_DAILY_MINUTES, 180);
   },
   get maxDailySuggestions() {
-    return int(process.env.SUGGESTIONS_MAX_DAILY, 400);
+    return int(process.env.SUGGESTIONS_MAX_DAILY, 1500);
   },
   /** Identifiants d'extension autorisés à s'associer (séparés par des virgules). Vide = tous (développement). */
   get allowedExtensionIds() {

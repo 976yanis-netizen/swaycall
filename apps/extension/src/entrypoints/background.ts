@@ -37,6 +37,11 @@ export default defineBackground(() => {
   let uploadTimer: ReturnType<typeof setInterval> | null = null;
   let demoTimers: ReturnType<typeof setTimeout>[] = [];
   let openaiSuggestBusy = false;
+  // Suggestion « Aide » préparée à l'avance pendant les pauses, pour l'afficher sans attente.
+  let helpCache: { suggestion: Suggestion; at: number } | null = null;
+  let helpPrefetchTimer: ReturnType<typeof setTimeout> | null = null;
+  let helpPrefetchBusy = false;
+  let lastHelpPrefetchAt = 0;
 
   // ---------------------------------------------------------------------------------------
   // Diffusion de l'état
@@ -339,6 +344,46 @@ export default defineBackground(() => {
     if (!t.final) return;
     pendingSegments.push({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs });
     void runSuggestions({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs, final: true });
+    scheduleHelpPrefetch();
+  }
+
+  function recentFinalSegments(): TranscriptSegment[] {
+    return state.segments
+      .filter((s) => s.final)
+      .slice(-12)
+      .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
+  }
+
+  /** Après chaque phrase terminée, prépare la prochaine réponse au bouton « Aide » (au plus une fois toutes les 15 s). */
+  function scheduleHelpPrefetch(delayMs = 1500) {
+    if (state.call?.suggestions !== "openai") return;
+    if (helpPrefetchTimer) clearTimeout(helpPrefetchTimer);
+    helpPrefetchTimer = setTimeout(() => {
+      helpPrefetchTimer = null;
+      const wait = lastHelpPrefetchAt + 15_000 - Date.now();
+      if (wait > 0) return scheduleHelpPrefetch(wait);
+      void prefetchHelp();
+    }, delayMs);
+  }
+
+  async function prefetchHelp() {
+    const call = state.call;
+    if (!call || call.phase !== "live" || call.paused || call.suggestions !== "openai" || helpPrefetchBusy) return;
+    const recent = recentFinalSegments();
+    if (recent.length === 0) return;
+    helpPrefetchBusy = true;
+    lastHelpPrefetchAt = Date.now();
+    try {
+      const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
+        body: { recent: recent.map(({ source, text, offsetMs }) => ({ source, text, offsetMs })), previousTitles: state.suggestions.slice(-10).map((s) => s.title), manual: true },
+      });
+      const s = r.suggestions[0];
+      if (s && state.call?.id === call.id) helpCache = { suggestion: s, at: Date.now() };
+    } catch {
+      /* l'Aide refera la demande au clic */
+    } finally {
+      helpPrefetchBusy = false;
+    }
   }
 
   async function runSuggestions(latest: TranscriptSegment) {
@@ -391,6 +436,15 @@ export default defineBackground(() => {
       .slice(-12)
       .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
     let produced: Suggestion[] = [];
+    // Suggestion préparée il y a moins de 45 s et pas encore affichée : on la montre tout de suite.
+    const cached = helpCache;
+    helpCache = null;
+    if (cached && Date.now() - cached.at < 45_000 && !state.suggestions.some((x) => x.title === cached.suggestion.title)) {
+      addSuggestions([{ ...cached.suggestion, clientId: `${cached.suggestion.clientId}-h` }]);
+      setState({ helpPending: false });
+      scheduleHelpPrefetch(0);
+      return;
+    }
     try {
       if (call.suggestions === "openai" && recent.length > 0) {
         const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
