@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EyeOff, Maximize2, Minimize2, Minus, PanelRight, PanelTop } from "lucide-react";
 import { platformFor } from "@/lib/platforms";
 import { CopilotApp } from "@/ui/copilot-app";
-import { LogoMark, Orb, Pill, ThemeButton, cn } from "@/ui/components";
+import { Logo, LogoMark, Orb, Pill, ThemeButton, cn } from "@/ui/components";
 import { useTheme } from "@/ui/use-theme";
 import { useAppState } from "@/ui/use-app-state";
 import { PrompterBar } from "./prompter";
@@ -190,7 +190,7 @@ export function Overlay() {
           onPointerUp={onPointerUp}
         >
           <span className="inline-flex items-center gap-2 text-[14px] font-extrabold tracking-tight">
-            <LogoMark size={18} /> SwayCall
+            <Logo height={17} />
             {live && (
               <Pill tone={call.transcription === "demo" ? "warn" : "danger"} pulse>
                 {call.transcription === "demo" ? "Démo" : "En écoute"}

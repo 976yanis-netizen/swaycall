@@ -3,7 +3,7 @@ import { PanelRight, Settings } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "@/ui/styles.css";
 import { CopilotApp } from "@/ui/copilot-app";
-import { LogoMark, Pill } from "@/ui/components";
+import { Logo, Pill } from "@/ui/components";
 import { useAppState } from "@/ui/use-app-state";
 import { useActiveTab } from "@/ui/use-active-tab";
 import { APP_URL } from "@/lib/config";
@@ -28,9 +28,7 @@ function Popup() {
   return (
     <div className="sc-root flex h-[560px] w-[380px] flex-col bg-[var(--background)]">
       <header className="flex items-center justify-between border-b bg-white px-4 py-3">
-        <span className="inline-flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
-          <LogoMark /> SwayCall
-        </span>
+        <Logo height={19} />
         <div className="flex items-center gap-1">
           {live && <Pill tone={state.call?.transcription === "demo" ? "warn" : "danger"} pulse>{state.call?.transcription === "demo" ? "Démo" : "En écoute"}</Pill>}
           {tab.inMeeting && (
