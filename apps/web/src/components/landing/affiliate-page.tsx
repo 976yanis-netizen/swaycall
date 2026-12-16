@@ -43,7 +43,7 @@ export function AffiliatePage({ signedIn, locale }: { signedIn: boolean; locale:
 
   return (
     <LocaleProvider locale={locale}>
-      <div lang={locale} className="sc-landing min-h-svh bg-[#06100c]">
+      <div lang={locale} className="sc-landing min-h-svh bg-[#030605]">
         <SheetMain>
           <Hero signedIn={signedIn} primary={primary} notify={notify} t={t} />
           <HowItWillWork t={t} />

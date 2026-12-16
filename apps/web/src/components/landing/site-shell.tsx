@@ -88,7 +88,7 @@ export function SectionHeading({
 type FooterLink = { href: string; label: string; route?: boolean };
 
 /**
- * Pied de page sombre, bord à bord, façon Trendtrack : la feuille blanche (`SheetMain`) s'arrondit au-dessus.
+ * Pied de page noir, bord à bord, façon Trendtrack : la feuille blanche (`SheetMain`) s'arrondit au-dessus.
  * Pas de réseaux sociaux tant que SwayCall n'a pas de comptes officiels.
  */
 export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: boolean; locale: Locale; page?: PublicPage }) {
@@ -133,12 +133,8 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
     "rounded-sm text-white/55 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400";
 
   return (
-    <footer className="relative isolate overflow-hidden text-white">
-      {/* Halo vert discret au ras du bas, rappel du champ lumineux du hero */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute bottom-[-55%] left-1/2 h-[70%] w-[80%] -translate-x-1/2 rounded-[50%] bg-[rgb(31_174_122/0.16)] blur-[110px]" />
-        <Grain id="footer-grain" className="opacity-[0.16]" />
-      </div>
+    // Noir uni comme Trendtrack : fond posé sur le footer lui-même (pas de grain ni de halo).
+    <footer className="bg-[#030605] text-white">
       <div className="mx-auto max-w-[1304px] px-5 pt-16 pb-10 sm:px-7 sm:pt-24 lg:px-9">
         <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
           <div className="flex flex-col gap-6">

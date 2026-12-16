@@ -46,7 +46,7 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
 
   return (
     <LocaleProvider locale={locale}>
-      <div lang={locale} className="sc-landing min-h-svh bg-[#06100c]">
+      <div lang={locale} className="sc-landing min-h-svh bg-[#030605]">
         <SheetMain>
           <Hero signedIn={signedIn} primary={primary} t={t} />
           <ScrollSheet>
