@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { CtaButton } from "./cta-button";
+import { ScrollSheet } from "./scroll-sheet";
 import { HeroPreview } from "./hero-preview";
 import { PersonaGallery, type Persona } from "./persona-gallery";
 import { HowItWorks } from "./how-it-works";
@@ -47,7 +48,9 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
       <div lang={locale} className="sc-landing min-h-svh bg-card">
         <main>
           <Hero signedIn={signedIn} primary={primary} t={t} />
-          <Audiences t={t} />
+          <ScrollSheet>
+            <Audiences t={t} />
+          </ScrollSheet>
 
           <section id="fonctionnalites" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
             <div className="px-3 sm:px-4 lg:px-6">
@@ -101,8 +104,9 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
 
 function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t: T }) {
   return (
-    <section className="px-2 pt-2 sm:px-3 sm:pt-3">
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#06100c] text-white sm:rounded-[36px] lg:rounded-[40px]">
+    <section>
+      {/* Bord à bord, sans marge ni arrondi : c'est la feuille blanche suivante qui s'arrondit au défilement */}
+      <div className="relative isolate overflow-hidden bg-[#06100c] text-white">
         <HeroBackdrop />
         <SiteHeader page="home" signedIn={signedIn} primary={primary} />
 
