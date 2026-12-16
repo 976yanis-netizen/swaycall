@@ -21,6 +21,7 @@ import { primaryCta } from "./landing-page";
 import { homeSection, tr, type Locale, type T } from "./i18n";
 import { LocaleProvider } from "./locale-context";
 import { SiteHeader } from "./site-header";
+import { SheetMain } from "./sheet-main";
 import { Grain, HeroBackdrop, SectionHeading, SiteFooter } from "./site-shell";
 
 /*
@@ -42,8 +43,8 @@ export function AffiliatePage({ signedIn, locale }: { signedIn: boolean; locale:
 
   return (
     <LocaleProvider locale={locale}>
-      <div lang={locale} className="sc-landing min-h-svh bg-card">
-        <main>
+      <div lang={locale} className="sc-landing min-h-svh bg-[#06100c]">
+        <SheetMain>
           <Hero signedIn={signedIn} primary={primary} notify={notify} t={t} />
           <HowItWillWork t={t} />
           <Profiles t={t} />
@@ -51,8 +52,8 @@ export function AffiliatePage({ signedIn, locale }: { signedIn: boolean; locale:
           <Terms t={t} />
           <Faq t={t} />
           <FinalCta notify={notify} signedIn={signedIn} t={t} />
-        </main>
-        <SiteFooter signedIn={signedIn} locale={locale} />
+        </SheetMain>
+        <SiteFooter signedIn={signedIn} locale={locale} page="affiliate" />
       </div>
     </LocaleProvider>
   );
