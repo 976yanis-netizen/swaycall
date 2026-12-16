@@ -1,24 +1,29 @@
+import { LOGO_VIEWBOX, MARK_BOTTOM, MARK_TOP, MARK_VIEWBOX, WORDMARK } from "@swaycall/shared";
 import { cn } from "@/lib/utils";
 
-/** Monogramme SwayCall inspiré de la landing (deux traits obliques en "S"). Provisoire : remplace par le SVG officiel. */
+/** Symbole officiel SwayCall : bulle (couleur du texte, `currentColor`) + trait vert de marque. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className={cn("size-7 shrink-0 text-foreground", className)}>
-      <path d="M27 6h29L42.5 30H13.5Z" fill="currentColor" />
-      <path d="M21.5 34h29L37 58H8Z" fill="var(--brand-500)" />
-      <path d="M13.5 30h29l-5.5 4H8Z" fill="currentColor" opacity="0.18" />
+    <svg viewBox={MARK_VIEWBOX} aria-hidden="true" className={cn("size-7 shrink-0 text-foreground", className)}>
+      <path fillRule="evenodd" fill="currentColor" transform={MARK_TOP.transform} d={MARK_TOP.d} />
+      <path fillRule="evenodd" fill="var(--brand-500)" transform={MARK_BOTTOM.transform} d={MARK_BOTTOM.d} />
     </svg>
   );
 }
 
-/** `onDark` : version claire du logo, pour la barre latérale noire. */
+/**
+ * Logo complet officiel (symbole + mot), dessiné en SVG pour rester net à toutes les tailles.
+ * `collapsed` : symbole seul. `onDark` : version « fond sombre » (bulle et mot en blanc, trait vert).
+ * La hauteur se règle avec `className` (h-*), la largeur suit.
+ */
 export function Logo({ className, collapsed = false, onDark = false }: { className?: string; collapsed?: boolean; onDark?: boolean }) {
+  const tone = onDark ? "text-white" : "text-foreground";
+  if (collapsed) return <LogoMark className={cn(tone, className)} />;
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark className={onDark ? "text-white" : undefined} />
-      {!collapsed && (
-        <span className={cn("text-[17px] font-extrabold tracking-[-0.03em]", onDark ? "text-white" : "text-foreground")}>SwayCall</span>
-      )}
-    </span>
+    <svg role="img" aria-label="SwayCall" viewBox={LOGO_VIEWBOX} className={cn("h-[26px] w-auto shrink-0", tone, className)}>
+      <path fillRule="evenodd" fill="currentColor" transform={MARK_TOP.transform} d={MARK_TOP.d} />
+      <path fillRule="evenodd" fill="var(--brand-500)" transform={MARK_BOTTOM.transform} d={MARK_BOTTOM.d} />
+      <path fillRule="evenodd" fill="currentColor" transform={WORDMARK.transform} d={WORDMARK.d} />
+    </svg>
   );
 }

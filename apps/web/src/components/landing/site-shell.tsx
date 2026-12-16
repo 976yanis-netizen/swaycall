@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
-import { LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { homeSection, ROUTES, tr, type Locale, type PublicPage } from "./i18n";
 
@@ -143,8 +143,7 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
               aria-label={t("SwayCall, accueil", "SwayCall, home")}
               className="inline-flex items-center gap-2.5 self-start"
             >
-              <LogoMark className="size-8 text-white xl:size-9" />
-              <span className="text-[19px] font-extrabold tracking-[-0.03em] text-white xl:text-[21px]">SwayCall</span>
+              <Logo onDark className="h-7 xl:h-[30px]" />
             </Link>
             <p className="max-w-[300px] text-[14px] leading-relaxed text-white/55">
               {t("Mieux répondre aujourd'hui. Mieux vendre demain.", "Answer better today. Sell better tomorrow.")}
