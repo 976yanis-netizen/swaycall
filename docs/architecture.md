@@ -85,7 +85,7 @@ Flux de type OAuth « authorization code + PKCE » :
 
 - Interface `TranscriptionProvider` / flux par source. Implémentation `OpenAIRealtimeStream` : WebSocket `wss://api.openai.com/v1/realtime?intent=transcription`, événements `…input_audio_transcription.delta` (partiel) et `.completed` (final).
 - **Clé éphémère** : l'extension demande un accès à `POST /api/extension/calls/:id/transcription-token` ; le serveur vérifie l'appel, les limites, puis crée un *client secret* OpenAI de courte durée. La clé permanente ne quitte jamais le serveur.
-- Pas de connexion longue côté serveur : compatible Vercel (fonctions courtes uniquement).
+- Pas de connexion longue côté serveur : compatible Cloudflare Workers (requêtes courtes uniquement).
 - Reconnexion avec délai croissant et nouvel accès à chaque tentative. Détection de tours par le serveur (`server_vad`) ou, pour les modèles qui l'exigent, VAD locale par énergie (`lib/vad.ts`).
 - Garde-fous configurables : minutes max par appel, minutes max par jour, débit de requêtes (`check_rate_limit` en Postgres), consommation tracée dans `ai_usage`.
 - **Mode démonstration** : si OpenAI n'est pas configuré (ou forcé), aucune capture n'a lieu, une conversation scénarisée est jouée et l'interface l'indique en permanence.

@@ -123,4 +123,4 @@ Légende : **Testé** = exécuté automatiquement dans un vrai Chrome (headless)
 6. Compte rendu automatique après l'appel (`calls.analysis`), puis premiers indicateurs de Performances.
 7. Processus de consentement définitif (information des participants, mentions, durée de conservation validée) avant toute ouverture à de vrais clients.
 8. Publication de l'extension sur le Chrome Web Store (identifiant fixe dans `EXTENSION_ALLOWED_IDS`), puis Teams et Zoom via `lib/platforms.ts`.
-9. Déploiement Vercel sur `app.swaycall.fr`, monitoring des erreurs.
+9. Déploiement Cloudflare Workers (`pnpm cf:deploy`, voir setup.md section 6), domaine `app.swaycall.fr`, monitoring des erreurs.

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "swaycall-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Référence à soi-même exigée par OpenNext : le nom doit être celui du worker.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "swaycall-web"
+    }
+  ],
+  "observability": { "enabled": true }
+  // Variables NEXT_PUBLIC_* : fixées au moment du build (.env.production ou
+  // variables de build Cloudflare). Secrets : `wrangler secret put`, jamais ici.
+}

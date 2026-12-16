@@ -6,7 +6,8 @@ import { logError } from "@/lib/server/log";
 /** Adresse IP du client (derrière le proxy de l'hébergeur). */
 export async function clientIp() {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  // cf-connecting-ip : adresse réelle du visiteur derrière Cloudflare.
+  return h.get("cf-connecting-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
 }
 
 /** Limite de débit stockée en base. En cas d'erreur, on refuse (fail closed). */
