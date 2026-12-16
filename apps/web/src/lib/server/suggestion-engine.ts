@@ -97,6 +97,8 @@ ${(c.instructions ?? []).map((i) => `- ${clip(i, 300)}`).join("\n") || "- aucune
     schema: SCHEMA,
     // Réponse courte = moins d'attente pendant l'appel.
     maxOutputTokens: 300,
+    // Pas de réflexion : la réponse doit arriver en une à deux secondes pendant l'appel.
+    reasoningEffort: "none",
   });
   const last = req.recent.at(-1);
   return (result.suggestions ?? []).slice(0, 1).map((s, i) => ({

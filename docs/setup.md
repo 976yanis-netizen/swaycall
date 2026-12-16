@@ -102,13 +102,13 @@ Sans clé, tout fonctionne en **mode démonstration** (conversation simulée, cl
 2. Dans `apps/web/.env.local` :
    ```
    OPENAI_API_KEY=sk-...
-   OPENAI_TRANSCRIPTION_MODEL=gpt-4o-transcribe
+   OPENAI_TRANSCRIPTION_MODEL=gpt-live-transcribe
    OPENAI_TRANSCRIPTION_LANGUAGE=fr
    TRANSCRIPTION_MAX_SESSION_MINUTES=60
    TRANSCRIPTION_MAX_DAILY_MINUTES=180
    ```
 3. Redémarre `pnpm dev:web`. Dans l'extension, le mode « Écoute réelle » devient disponible.
-4. Suggestions générées par l'IA (expérimental, désactivé par défaut) : `SUGGESTIONS_ENGINE=openai`, `OPENAI_SUGGESTIONS_MODEL=gpt-5.4-mini`, `SUGGESTIONS_MAX_DAILY=400`. En cas d'erreur, l'extension revient automatiquement au moteur de démonstration.
+4. Suggestions générées par l'IA (expérimental, désactivé par défaut) : `SUGGESTIONS_ENGINE=openai`, `OPENAI_SUGGESTIONS_MODEL=gpt-5.4-mini`, `SUGGESTIONS_MAX_DAILY=1500`. En cas d'erreur, l'extension revient automatiquement au moteur de démonstration.
 
 La clé reste sur le serveur. L'extension reçoit uniquement une clé éphémère (quelques minutes) pour ouvrir la connexion de transcription.
 

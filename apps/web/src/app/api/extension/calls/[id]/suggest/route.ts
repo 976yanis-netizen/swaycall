@@ -21,7 +21,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/extension/c
   const call = await loadOwnedCall(auth, id);
   if (!call) return NOT_FOUND();
   if (call.status !== "live" || call.suggestion_mode !== "openai") return apiError(409, "engine_disabled", "Le moteur expérimental n'est pas actif pour cet appel.");
-  if (!(await rateLimit(`ext-suggest:${call.id}`, 120, 3600))) return RATE_LIMITED();
+  if (!(await rateLimit(`ext-suggest:${call.id}`, 400, 3600))) return RATE_LIMITED();
   if (!(await rateLimit(`ext-suggest-daily:${auth.userId}`, serverEnv.maxDailySuggestions, 86400))) return RATE_LIMITED();
 
   let body: unknown;
