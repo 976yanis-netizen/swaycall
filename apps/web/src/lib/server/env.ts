@@ -18,7 +18,8 @@ export const serverEnv = {
     return process.env.OPENAI_API_KEY ?? "";
   },
   get elevenlabsApiKey() {
-    return process.env.ELEVENLABS_API_KEY ?? "";
+    // Espaces ou retour à la ligne collés avec la clé : ElevenLabs la refuserait (401).
+    return (process.env.ELEVENLABS_API_KEY ?? "").trim();
   },
   /**
    * Fournisseur de transcription en direct. Par défaut ElevenLabs (texte final en ~80 ms) dès que sa clé

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { TranscriptionGrant } from "@swaycall/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { realTranscriptionConfigured, serverEnv } from "@/lib/server/env";
+import { openaiConfigured, realTranscriptionConfigured, serverEnv } from "@/lib/server/env";
 import { createTranscriptionClientSecret } from "@/lib/server/openai";
 import { createScribeToken } from "@/lib/server/elevenlabs";
 import { BAD_REQUEST, NOT_FOUND, RATE_LIMITED, UNAUTHORIZED, apiError, apiJson, authenticateExtension, readJson } from "@/lib/server/extension-auth";
@@ -63,16 +63,22 @@ export async function POST(request: Request, ctx: RouteContext<"/api/extension/c
 
   const maxSessionSeconds = Math.max(0, Math.floor((serverEnv.maxSessionMinutes - elapsedMin) * 60));
   try {
-    const provider = serverEnv.transcriptionProvider ?? "openai";
-    let grant: TranscriptionGrant;
-    if (provider === "elevenlabs") {
-      const token = await createScribeToken(maxSessionSeconds);
-      grant = { mode: "openai", provider, clientSecret: token.value, expiresAt: token.expiresAt, model: token.model, language: token.language, maxSessionSeconds };
-    } else {
+    let grant: TranscriptionGrant | null = null;
+    if (serverEnv.transcriptionProvider === "elevenlabs") {
+      try {
+        const token = await createScribeToken(maxSessionSeconds);
+        grant = { mode: "openai", provider: "elevenlabs", clientSecret: token.value, expiresAt: token.expiresAt, model: token.model, language: token.language, maxSessionSeconds };
+      } catch (e) {
+        // ElevenLabs refuse (clé invalide, quota…) : on bascule sur OpenAI pour ne pas bloquer l'appel.
+        logError("ext-transcription-token", e);
+        if (!openaiConfigured()) throw e;
+      }
+    }
+    if (!grant) {
       const secret = await createTranscriptionClientSecret(parsed.data.source);
       grant = {
         mode: "openai",
-        provider,
+        provider: "openai",
         clientSecret: secret.value,
         expiresAt: secret.expiresAt,
         model: secret.model,
