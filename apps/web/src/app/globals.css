@@ -154,6 +154,9 @@
   .sc-marquee { animation: none; }
 }
 html:has(.sc-landing) { scroll-behavior: smooth; }
+/* Site public : barre de défilement de la page masquée (le défilement reste actif : molette, trackpad, clavier) */
+html:has(.sc-landing) { scrollbar-width: none; }
+html:has(.sc-landing)::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html:has(.sc-landing) { scroll-behavior: auto; }
 }
