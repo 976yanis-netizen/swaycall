@@ -32,7 +32,8 @@ export async function createTranscriptionClientSecret(source: "user" | "prospect
             transcription,
             // Micro du commercial : proche ; audio de l'onglet : déjà mixé par la visio.
             noise_reduction: source === "user" ? { type: "near_field" } : null,
-            turn_detection: clientCommit ? null : { type: "server_vad", threshold: 0.5, prefix_padding_ms: 300, silence_duration_ms: 600 },
+            // Pause courte (450 ms) : des segments plus courts, affichés plus vite.
+            turn_detection: clientCommit ? null : { type: "server_vad", threshold: 0.5, prefix_padding_ms: 300, silence_duration_ms: 450 },
           },
         },
       },
