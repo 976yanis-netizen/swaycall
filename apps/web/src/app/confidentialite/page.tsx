@@ -22,6 +22,13 @@ export default function ConfidentialitePage() {
             SwayCall ne conserve pas d&apos;enregistrement audio.
           </li>
         </ul>
+        <p className="mt-2">
+          Mesure d&apos;audience : sur les pages publiques du site (accueil, liste d&apos;attente, pages légales), on compte les
+          pages vues et les clics sur les boutons, avec la page d&apos;origine, le type d&apos;appareil et le pays approximatif,
+          pour savoir ce qui intéresse les visiteurs. Rien n&apos;est mesuré dans ton espace connecté ni pendant tes appels, et
+          ton adresse email n&apos;est jamais transmise. Si ton navigateur envoie le signal « Ne pas me suivre », rien n&apos;est
+          compté.
+        </p>
         <p className="mt-2">On ne vend pas tes données et on ne les utilise pas pour de la publicité.</p>
       </section>
       <section id="extension">
@@ -57,7 +64,7 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Prestataires</h2>
         <p>
-          Supabase (base de données, Paris), Cloudflare (hébergement du site), Resend (envoi des emails), ElevenLabs (transcription
+          Supabase (base de données, Paris), Cloudflare (hébergement du site), Resend (envoi des emails), PostHog (mesure d&apos;audience, hébergement dans l&apos;Union européenne), ElevenLabs (transcription
           en direct) et OpenAI (suggestions, résumé de l&apos;appel et transcription de secours), uniquement quand tu les utilises. Certains sont situés aux États-Unis : les transferts sont encadrés par les garanties prévues par le RGPD
           (Data Privacy Framework ou clauses contractuelles types, selon le prestataire).
         </p>
@@ -66,7 +73,8 @@ export default function ConfidentialitePage() {
         <h2>Combien de temps</h2>
         <p>
           Liste d&apos;attente : jusqu&apos;à ce que tu demandes sa suppression. Compte et transcriptions : tant que ton compte
-          existe, ou selon la durée de conservation que tu choisis dans tes paramètres.
+          existe, ou selon la durée de conservation que tu choisis dans tes paramètres. Mesure d&apos;audience : statistiques
+          conservées au plus 13 mois.
         </p>
       </section>
       <section>
@@ -78,7 +86,11 @@ export default function ConfidentialitePage() {
       </section>
       <section>
         <h2>Cookies</h2>
-        <p>Uniquement les cookies nécessaires à ta connexion. Aucun cookie publicitaire ni de mesure d&apos;audience.</p>
+        <p>
+          Uniquement les cookies nécessaires à ta connexion. Aucun cookie publicitaire ni de mesure d&apos;audience : la mesure
+          décrite plus haut n&apos;écrit rien dans ton navigateur (ni cookie, ni stockage local). Elle reconnaît une visite sur
+          une journée grâce à une empreinte anonyme, calculée par PostHog et renouvelée chaque jour.
+        </p>
       </section>
     </LegalPage>
   );

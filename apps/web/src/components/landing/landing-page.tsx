@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Play } from "lucide-react";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
+import { PublicAnalytics } from "@/components/analytics/public-analytics";
 import { CtaButton } from "./cta-button";
 import { ScrollSheet } from "./scroll-sheet";
 import { SheetMain } from "./sheet-main";
@@ -47,6 +48,7 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
   return (
     <LocaleProvider locale={locale}>
       <div lang={locale} className="sc-landing min-h-svh bg-[#030605]">
+        <PublicAnalytics disabled={signedIn} />
         <SheetMain>
           <Hero signedIn={signedIn} primary={primary} t={t} />
           <ScrollSheet>
@@ -107,7 +109,7 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
   return (
     <section>
       {/* Bord à bord, sans marge ni arrondi : c'est la feuille blanche suivante qui s'arrondit au défilement */}
-      <div className="relative isolate overflow-hidden bg-[#06100c] text-white">
+      <div data-zone="hero" className="relative isolate overflow-hidden bg-[#06100c] text-white">
         <HeroBackdrop />
         <SiteHeader page="home" signedIn={signedIn} primary={primary} />
 
@@ -171,7 +173,7 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
 /** Rappel d'appel à l'action sous une section, comme sur les sites de référence. */
 function SectionCta({ primary, t }: { primary: Primary; t: T }) {
   return (
-    <div className="mt-8 flex flex-col items-center gap-3">
+    <div data-zone="section_plateforme" className="mt-8 flex flex-col items-center gap-3">
       <CtaButton href={primary.href} size="md">
         {primary.label}
         <ArrowRight className="size-4" />
@@ -460,7 +462,7 @@ function faqItems(signedIn: boolean, t: T): { q: string; a: React.ReactNode }[] 
 
 function Faq({ signedIn, t }: { signedIn: boolean; t: T }) {
   return (
-    <section id="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-24">
+    <section id="faq" data-zone="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-24">
       <div className="grid gap-8 px-3 sm:px-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14 lg:px-6">
         <SectionHeading eyebrow="FAQ" title={t("Tes questions, nos réponses.", "Your questions, answered.")} align="left" small />
         <div className="divide-y divide-border border-y border-border">
@@ -487,7 +489,7 @@ function FinalCta({ primary, t }: { primary: Primary; t: T }) {
   return (
     <section className="px-2 pt-12 sm:px-3 sm:pt-20">
       {/* Bloc sombre et compact : presque noir, grain du hero, fine trame de points éclairée en haut au centre */}
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-[#040806] px-5 py-14 text-center ring-1 ring-white/[0.08] sm:rounded-[36px] sm:py-16 lg:rounded-[40px]">
+      <div data-zone="appel_final" className="relative isolate overflow-hidden rounded-[28px] bg-[#040806] px-5 py-14 text-center ring-1 ring-white/[0.08] sm:rounded-[36px] sm:py-16 lg:rounded-[40px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.16)_1px,transparent_1.2px)] bg-size-[16px_16px] [mask-image:radial-gradient(ellipse_55%_70%_at_50%_0%,black,transparent_75%)]" />
           <div className="absolute top-[-40%] left-1/2 h-[80%] w-[60%] -translate-x-1/2 rounded-[50%] bg-[rgb(31_174_122/0.14)] blur-[90px]" />

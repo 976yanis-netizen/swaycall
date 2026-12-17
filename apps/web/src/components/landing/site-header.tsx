@@ -102,7 +102,7 @@ export function SiteHeader({ page, signedIn, primary }: { page: PublicPage; sign
 
   return (
     // Même largeur et mêmes marges que les sections : le logo s'aligne sur leurs titres (« Fonctionnalités »…).
-    <header ref={setHeaderEl} className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1304px] items-center gap-4 px-5 pt-5 sm:px-7 sm:pt-7 lg:px-9">
+    <header ref={setHeaderEl} data-zone="navbar" className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1304px] items-center gap-4 px-5 pt-5 sm:px-7 sm:pt-7 lg:px-9">
       <Link href={ROUTES.home[locale]} aria-label={t("SwayCall, accueil", "SwayCall, home")} className="inline-flex shrink-0 items-center gap-2.5">
         <Logo onDark className="h-7 xl:h-[30px]" />
       </Link>
@@ -427,6 +427,7 @@ function MobileMenu({ page, signedIn, primary }: { page: PublicPage; signedIn: b
           <div
             lang={locale}
             role="dialog"
+            data-zone="menu_mobile"
             aria-modal="true"
             aria-label={t("Menu", "Menu")}
             className="sc-fade-up fixed inset-0 z-50 overflow-y-auto bg-[#06100c]/[0.98] px-5 pt-5 pb-8 font-sans backdrop-blur-xl sm:px-8 sm:pt-7"

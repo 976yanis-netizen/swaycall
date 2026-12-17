@@ -133,7 +133,7 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
 
   return (
     // Noir uni comme Trendtrack : fond posé sur le footer lui-même (pas de grain ni de halo).
-    <footer className="bg-[#030605] text-white">
+    <footer data-zone="pied_de_page" className="bg-[#030605] text-white">
       <div className="mx-auto max-w-[1304px] px-5 pt-16 pb-10 sm:px-7 sm:pt-24 lg:px-9">
         <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
           <div className="flex flex-col gap-6">

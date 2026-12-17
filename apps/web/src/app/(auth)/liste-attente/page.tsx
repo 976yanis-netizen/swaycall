@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PublicAnalytics } from "@/components/analytics/public-analytics";
 import { AuthHeading } from "../auth-heading";
 import { WaitlistForm } from "../waitlist-form";
 
@@ -7,7 +8,8 @@ export const metadata: Metadata = { title: "Rejoindre la liste d'attente" };
 
 export default function WaitlistPage() {
   return (
-    <div className="sc-fade-up">
+    <div data-zone="liste_attente" className="sc-fade-up">
+      <PublicAnalytics />
       <AuthHeading badge="Liste d'attente" title="Rejoins la liste d'attente">
         SwayCall ouvre ses accès progressivement. Laisse ton adresse : on t&apos;écrit dès qu&apos;une place se libère pour toi.
       </AuthHeading>

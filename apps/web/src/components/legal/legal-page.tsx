@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { PublicAnalytics } from "@/components/analytics/public-analytics";
 
 /** Informations légales de l'éditeur, en un seul endroit. */
 export const LEGAL = {
@@ -7,13 +8,14 @@ export const LEGAL = {
   siren: "992 563 106",
   address: "7F rue de l'Ermitage, 76700 Rogerville",
   email: "teamswaycall@gmail.com",
-  updated: "16 décembre 2026",
+  updated: "17 décembre 2026",
 };
 
 /** Mise en page sobre des pages légales : logo, titre, texte court. */
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <main data-zone="page_legale" className="min-h-dvh bg-background text-foreground">
+      <PublicAnalytics />
       <div className="mx-auto max-w-[680px] px-5 py-12 sm:py-16">
         <Link href="/" aria-label="SwayCall, accueil" className="inline-flex">
           <Logo className="h-7" />

@@ -1,14 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { CircleCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Field, FormAlert, SubmitButton } from "@/components/forms/form-bits";
+import { track } from "@/components/analytics/analytics";
+import { EVENTS } from "@/lib/analytics-events";
 import { joinWaitlist } from "./actions";
 
 /** Inscription à la liste d'attente : seulement l'adresse email. */
 export function WaitlistForm() {
   const [state, formAction] = useActionState(joinWaitlist, null);
+  // Conversion comptée une fois l'inscription acceptée (l'adresse n'est jamais envoyée à PostHog).
+  useEffect(() => {
+    if (state?.ok) track(EVENTS.inscription);
+  }, [state]);
   if (state?.ok) {
     return (
       <div className="sc-fade-up flex gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4">
