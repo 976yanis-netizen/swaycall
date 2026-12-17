@@ -221,8 +221,8 @@ export default defineBackground(() => {
 
     demoEngine.current = new DemoSuggestionEngine();
     resetEngine();
-    // Vue par défaut d'un appel : le prompteur en haut de la réunion (+ le panneau latéral,
-    // ouvert par l'interface au moment du clic, voir openSidePanelNow).
+    // Vue par défaut d'un appel : le prompteur en haut de la réunion. Le panneau latéral reste
+    // facultatif (mode « complet ») ; s'il est déjà ouvert, il le reste.
     lastVisibleView = "prompter";
     setState((s) => ({ ...s, ui: { ...s.ui, overlay: "prompter" } }));
     const prep = state.context?.preparations.find((p) => p.id === options.preparationId);
@@ -273,10 +273,8 @@ export default defineBackground(() => {
       startedAt,
       transcription: created.transcription,
       suggestions: created.suggestions,
-      notice:
-        created.transcription === "demo"
-          ? "Mode démonstration : aucune écoute réelle. La conversation et les suggestions sont simulées."
-          : null,
+      // Le mode démonstration est signalé par l'indicateur d'état (avec son infobulle), pas par un message.
+      notice: null,
     });
     startUploader();
 
@@ -651,6 +649,17 @@ export default defineBackground(() => {
   // ---------------------------------------------------------------------------------------
   // Panneau latéral et overlay
   // ---------------------------------------------------------------------------------------
+  /** Ferme le panneau latéral : il se ferme lui-même à réception de l'événement. */
+  function closeSidePanels() {
+    for (const p of ports) {
+      try {
+        p.postMessage({ type: "closeSidePanel" } satisfies UiEvent);
+      } catch {
+        /* port fermé */
+      }
+    }
+  }
+
   async function openSidePanel(tabId: number) {
     try {
       await chrome.sidePanel.setOptions({ tabId, path: "sidepanel.html", enabled: true });
@@ -717,6 +726,18 @@ export default defineBackground(() => {
           lastVisibleView = cmd.view ?? "open";
           setState((s) => ({ ...s, ui: { ...s.ui, mode: "overlay", overlay: lastVisibleView } }));
           break;
+        case "display": {
+          // Changer d'affichage ne touche jamais à la capture ni à la transcription.
+          // « full » : le panneau est ouvert par l'interface dans le prolongement du clic.
+          lastVisibleView = "prompter";
+          const display = cmd.mode === "full" ? "prompter" : cmd.mode;
+          setState((s) => ({ ...s, ui: { ...s.ui, overlay: "prompter", display } }));
+          if (cmd.mode !== "full") closeSidePanels();
+          break;
+        }
+        case "closeSidePanel":
+          closeSidePanels();
+          break;
         case "pin":
           setState((s) => ({ ...s, suggestions: s.suggestions.map((x) => (x.clientId === cmd.clientId ? { ...x, pinned: cmd.pinned } : x)) }));
           break;
@@ -756,6 +777,15 @@ export default defineBackground(() => {
           () => sendResponse({ ok: false }),
         );
         return true;
+      }
+      case "meeting/left": {
+        // L'utilisateur a quitté la réunion (Meet n'affiche plus les commandes d'appel) :
+        // la session est clôturée proprement, transcription et suggestions déjà envoyées comprises.
+        const tabId = sender.tab?.id;
+        if (tabId != null && state.call?.tabId === tabId && state.call.phase === "live") {
+          void stopCall("completed").then(() => toast("Rendez-vous terminé : SwayCall s'est désactivé et a enregistré la session."));
+        }
+        return false;
       }
       case "bridge/presence":
         sendResponse({ version: EXTENSION_VERSION, connected: state.auth.status === "signed_in" });
@@ -829,7 +859,9 @@ export default defineBackground(() => {
       return;
     }
     if (command !== "start-copilot" || !tab?.id) return;
-    if (platformFor(tab.url)?.isInMeeting(tab.url ?? "")) setState((s) => ({ ...s, ui: { ...s.ui, overlay: s.ui.overlay === "prompter" ? "prompter" : "open", mode: "overlay" } }));
+    // Pendant un appel, le raccourci ramène simplement le prompteur.
+    const callLive = state.call?.phase === "live" && state.call.tabId === tab.id;
+    if (platformFor(tab.url)?.isInMeeting(tab.url ?? "")) setState((s) => ({ ...s, ui: { ...s.ui, overlay: callLive || s.ui.overlay === "prompter" ? "prompter" : "open", mode: "overlay" } }));
   });
 
   // Le panneau latéral n'est proposé que sur Google Meet.
@@ -841,7 +873,8 @@ export default defineBackground(() => {
       snapshot?: Pick<AppState, "call" | "segments" | "suggestions" | "ui">;
     };
     if (snapshot) {
-      state = { ...state, ...snapshot };
+      // Instantané d'une version précédente : les champs d'interface ajoutés depuis prennent leur valeur par défaut.
+      state = { ...state, ...snapshot, ui: { ...initialState.ui, ...snapshot.ui } };
       if (state.call?.phase === "live") startUploader();
     }
     await loadAccount();

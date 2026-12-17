@@ -68,7 +68,7 @@ Flux de type OAuth « authorization code + PKCE » :
 
 - Le **service worker** est la source de vérité (`AppState`) : compte, contexte (copilotes, offres, préparations), appel en cours, segments, suggestions, mode d'affichage.
 - Popup, overlay et panneau latéral s'y connectent par un port `ui` et ne font qu'afficher l'état et envoyer des commandes. **Changer de surface ne relance jamais l'appel.** Un instantané est gardé dans `chrome.storage.session` pour survivre à un redémarrage du service worker.
-- **Overlay** : script de contenu Meet, React dans un Shadow DOM (styles isolés, événements clavier isolés), déplaçable, réductible, agrandissable, masquable avec languette de réouverture. Police injectée dans le document (les `@font-face` sont ignorés dans un Shadow DOM).
+- **Overlay** : script de contenu Meet, React dans un Shadow DOM (styles isolés, événements clavier isolés). Pendant l'appel : le prompteur seul (barre + réplique, modes Discret / Prompteur via `ui.display`, Complet = panneau latéral ouvert) ; avant / après : carte de démarrage déplaçable et redimensionnable ; masquable avec languette de réouverture. Détecte la fin du rendez-vous (`hasCallControls` de `lib/platforms.ts`) et prévient le service worker (`meeting/left`). Police injectée dans le document (les `@font-face` sont ignorés dans un Shadow DOM).
 - **Panneau latéral** natif (`chrome.sidePanel`), même composant `CopilotApp`.
 - **Plateformes** : `lib/platforms.ts` décrit chaque plateforme (détection d'URL de réunion). Teams et Zoom y sont déclarés non pris en charge ; les ajouter ne touche ni l'audio ni l'UI.
 

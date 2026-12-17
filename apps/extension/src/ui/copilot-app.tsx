@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { AUDIO_SOURCE_LABELS, type TranscriptionStatus } from "@swaycall/shared";
-import { ArrowLeft, ArrowRight, CircleAlert, ExternalLink, Info, LifeBuoy, Link2, LogOut, Mic, MicOff, MonitorSpeaker, Pause, Pin, Play, ShieldCheck, Sparkles, Square, Video, Zap } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AUDIO_SOURCE_LABELS, SUGGESTION_KINDS } from "@swaycall/shared";
+import { ArrowDown, ArrowLeft, ArrowRight, ChevronDown, CircleAlert, ExternalLink, Info, Link2, LogOut, Mic, Pin, Play, ShieldCheck, ThumbsDown, ThumbsUp, Video, X, Zap } from "lucide-react";
 import type { UiCommand } from "@/lib/messages";
-import { openSidePanelNow } from "@/lib/side-panel";
 import { safeChrome } from "@/lib/ext-context";
-import type { AppState, CaptureState } from "@/lib/state";
-import { CueBadge, Orb, Pill, SuggestionCard, cn, useFreshCue } from "./components";
+import type { AppState, UiSegment } from "@/lib/state";
+import { CueBadge, KIND_STYLE, Orb, PinButton, Rich, cn, useFreshCue } from "./components";
+import { copilotStatus } from "./status";
 
 type Surface = "overlay" | "sidepanel" | "popup";
 
@@ -122,8 +122,7 @@ function StartFlow({ surface, state, send, tabId, inMeeting, errorMessage }: Pro
   const startWith = (o: { mode: "live" | "demo"; prep: string; copilot: string; offer: string; prospect: string }) => {
     if (tabId == null) return;
     // Seuls des identifiants de réglages sont gardés localement, comme préférence d'interface.
-    // Vue par défaut : panneau latéral à droite + prompteur en haut de la réunion.
-    openSidePanelNow(surface, tabId);
+    // Vue par défaut : le prompteur en haut de la réunion ; le panneau latéral reste au choix.
     void safeChrome(() => chrome.storage.local.set({ [LAST_START_KEY]: { copilot: o.copilot, offer: o.offer, mode: o.mode } satisfies LastStart }));
     send({
       type: "start",
@@ -357,200 +356,290 @@ function AccountLine({ name, onSignOut }: { name: string; onSignOut: () => void 
 }
 
 // -----------------------------------------------------------------------------------------
-// Appel en cours
+// Appel en cours : espace de consultation (suggestions et transcription), sans centre de commande.
+// Les actions vivent dans la barre du prompteur et dans le menu à trois points.
 // -----------------------------------------------------------------------------------------
-const STATUS_LABEL: Partial<Record<TranscriptionStatus, string>> = {
-  connecting: "connexion…",
-  reconnecting: "reconnexion…",
-  error: "interrompue",
-  stopped: "arrêtée",
-};
+type LiveSuggestion = AppState["suggestions"][number];
 
-function CaptureBadge({ label, icon: Icon, state, status }: { label: string; icon: typeof Mic; state: CaptureState; status: TranscriptionStatus }) {
-  const on = state === "on";
-  const bad = state === "denied" || state === "error";
-  const extra = on && status !== "live" ? STATUS_LABEL[status] : null;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold",
-        on ? "bg-[#fdecee] text-[#c42b3f]" : bad ? "bg-[#fff6e5] text-[#9a5b00]" : "bg-[var(--secondary)] text-[var(--muted-foreground)]",
-      )}
-      title={on ? `${label} capté` : bad ? `${label} indisponible` : `${label} inactif`}
-    >
-      {on && <span className="sc-pulse size-1.5 rounded-full bg-[#e0334a]" />}
-      {bad ? <MicOff className="size-3" /> : <Icon className="size-3" />}
-      {label}
-      {extra && <span className="font-medium opacity-80">· {extra}</span>}
-    </span>
-  );
-}
-
-function LiveView({ surface, state, send }: { surface: Surface; state: AppState; send: (cmd: UiCommand) => void }) {
+function LiveView({ state, send }: { surface: Surface; state: AppState; send: (cmd: UiCommand) => void }) {
   const call = state.call!;
   const [tab, setTab] = useState<"suggestions" | "transcript">("suggestions");
-  const cue = useFreshCue(state.call?.phase === "live" && !state.call.paused ? state.cue : null);
-  const suggestions = useMemo(() => [...state.suggestions].reverse(), [state.suggestions]);
-  const pinned = useMemo(() => state.suggestions.filter((s) => s.pinned), [state.suggestions]);
-  const latestId = suggestions[0]?.clientId;
-  const isDemo = call.transcription === "demo";
+  // Nombre de suggestions arrivées pendant la lecture de la transcription : la seule fois où un compteur aide.
+  const [seenCount, setSeenCount] = useState(state.suggestions.length);
+  useEffect(() => {
+    if (tab === "suggestions") setSeenCount(state.suggestions.length);
+  }, [tab, state.suggestions.length]);
+  const unseen = Math.max(0, state.suggestions.length - seenCount);
+  const status = copilotStatus(state);
+  const [dismissedIssue, setDismissedIssue] = useState<string | null>(null);
+  const issue = status && (status.tone === "error" || status.action) ? (status.tone === "error" ? (call.error ?? status.tip) : status.tip) : call.notice;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3">
-        {isDemo ? (
-          <Pill tone="warn">Démonstration · rien n&apos;est capté</Pill>
-        ) : (
-          <>
-            <CaptureBadge label="Micro" icon={Mic} state={call.capture.mic} status={call.transcriptionStatus.user} />
-            <CaptureBadge label="Onglet" icon={MonitorSpeaker} state={call.capture.tab} status={call.transcriptionStatus.prospect} />
-          </>
-        )}
-        {call.suggestions === "openai" && <Pill tone="brand">Suggestions IA (expérimental)</Pill>}
-        {call.paused && <Pill tone="muted">En pause</Pill>}
-      </div>
-      {(call.copilotName || call.offerName) && (
-        <p className="flex items-center gap-1.5 px-4 pt-2 text-[12px] text-[var(--muted-foreground)]">
-          <Sparkles className="size-3.5 text-[var(--brand-600)]" />
-          <span className="truncate">{[call.copilotName, call.offerName].filter(Boolean).join(" · ")}</span>
-        </p>
-      )}
-      {(call.notice || call.error) && (
-        <div className="px-4 pt-2.5">
-          <p className={cn("flex items-start gap-2 rounded-xl p-2.5 text-[12px] leading-relaxed", call.error ? "bg-[#fdecee] text-[var(--destructive)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]")}>
-            <Info className="mt-0.5 size-3.5 shrink-0" />
-            <span>
-              {call.error ?? call.notice}
-              {state.micPermission === "denied" && !call.error && (
-                <>
-                  {" "}
-                  <button className="font-semibold underline" onClick={() => send({ type: "openMicPermission" })}>
-                    Autoriser le micro
-                  </button>
-                </>
-              )}
+      <div className="sc-tabs" role="tablist" aria-label="Contenu de l'appel">
+        <button className="sc-tab" role="tab" aria-selected={tab === "suggestions"} onClick={() => setTab("suggestions")}>
+          Suggestions
+          {unseen > 0 && (
+            <span className="sc-badge" aria-label={`${unseen} nouvelle${unseen > 1 ? "s" : ""}`}>
+              {unseen}
             </span>
-          </p>
+          )}
+        </button>
+        <button className="sc-tab" role="tab" aria-selected={tab === "transcript"} onClick={() => setTab("transcript")}>
+          Transcription
+        </button>
+      </div>
+      {issue && dismissedIssue !== issue && (
+        <div className="mx-3 mt-3 flex items-start gap-2 rounded-xl bg-[var(--secondary)] p-2.5 text-[12.5px] leading-relaxed text-[var(--secondary-foreground)]" role="alert">
+          <CircleAlert className={cn("mt-0.5 size-3.5 shrink-0", status?.tone === "error" && "text-[var(--destructive)]")} />
+          <span className="min-w-0 flex-1">
+            {issue}{" "}
+            {status?.action === "micPermission" && (
+              <button className="font-semibold text-[var(--brand-700)] underline" onClick={() => send({ type: "openMicPermission" })}>
+                Autoriser le micro
+              </button>
+            )}
+          </span>
+          <button className="sc-icon-btn !size-6" onClick={() => setDismissedIssue(issue)} aria-label="Masquer ce message">
+            <X className="size-3.5" />
+          </button>
         </div>
       )}
-      <div className="mx-4 mt-3 grid grid-cols-2 gap-1 rounded-full bg-[var(--secondary)] p-1">
-        <ModeButton active={tab === "suggestions"} onClick={() => setTab("suggestions")}>
-          Suggestions {state.suggestions.length > 0 && `(${state.suggestions.length})`}
-        </ModeButton>
-        <ModeButton active={tab === "transcript"} onClick={() => setTab("transcript")}>
-          Transcription
-        </ModeButton>
-      </div>
-      <div className="sc-scroll min-h-0 flex-1 overflow-y-auto px-4 py-3">
-        {tab === "suggestions" && cue && <CueBadge label={cue.label} className="mb-2.5" />}
-        {tab === "suggestions" ? (
-          suggestions.length === 0 ? (
-            <div className="flex flex-col items-center px-4 py-10 text-center">
-              <Orb size={36} state="live" />
-              <p className="mt-3 text-[13px] font-semibold">{call.paused ? "Assistance en pause" : "Ton copilote écoute"}</p>
-              <p className="mt-1 text-[12.5px] text-[var(--muted-foreground)]">Les suggestions apparaîtront ici dès que ton interlocuteur s&apos;exprimera.</p>
-            </div>
-          ) : (
-            <div className="grid gap-2.5">
-              {pinned.length > 0 && (
-                <section className="grid gap-2 rounded-2xl bg-[var(--brand-50)] p-2.5" aria-label="Informations épinglées">
-                  <p className="flex items-center gap-1.5 px-1 text-[11.5px] font-bold tracking-wide text-[var(--brand-700)] uppercase">
-                    <Pin className="size-3.5" /> Épinglé
-                  </p>
-                  {pinned.map((s) => (
-                    <SuggestionCard key={`pin-${s.clientId}`} kind={s.kind} title={s.title} body={s.body} say={s.say} compact pinned onPin={(v) => send({ type: "pin", clientId: s.clientId, pinned: v })} />
-                  ))}
-                </section>
-              )}
-              {suggestions.map((s) => (
-                <SuggestionCard
-                  key={s.clientId}
-                  kind={s.kind}
-                  title={s.title}
-                  body={s.body}
-                  say={s.say}
-                  fresh={s.clientId === latestId}
-                  feedback={s.feedback}
-                  onFeedback={(value) => send({ type: "feedback", clientId: s.clientId, value })}
-                  pinned={s.pinned}
-                  onPin={(v) => send({ type: "pin", clientId: s.clientId, pinned: v })}
-                />
-              ))}
-            </div>
-          )
-        ) : (
-          <Transcript segments={state.segments} />
-        )}
-      </div>
-      <div className="grid gap-2 border-t bg-white/70 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <button
-            className="sc-btn-ghost"
-            onClick={() => send({ type: "pause", paused: !call.paused })}
-            title={call.paused ? "Reprendre l'assistance" : "Suspendre l'assistance"}
-          >
-            {call.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />}
-            {call.paused ? "Reprendre" : "Pause"}
-          </button>
-          <HelpButton state={state} send={send} />
-          <button className="sc-btn-primary flex-1 !bg-[#c42b3f] hover:!bg-[#a92335]" onClick={() => send({ type: "stop" })}>
-            <Square className="size-3.5 fill-current" /> Terminer
-          </button>
-        </div>
-        {surface === "sidepanel" && (
-          <div className="flex items-center gap-2">
-            <button className="sc-btn-ghost flex-1" onClick={() => send({ type: "useOverlay" })} title="Afficher en overlay sur la réunion">
-              Overlay
-            </button>
-            <button
-              className="sc-btn-ghost flex-1"
-              onClick={() => send({ type: "overlay", view: state.ui.overlay === "prompter" ? "hidden" : "prompter" })}
-              title="Prompteur en haut de la réunion, à côté du panneau"
-            >
-              {state.ui.overlay === "prompter" ? "Masquer le prompteur" : "Prompteur"}
-            </button>
-          </div>
-        )}
-      </div>
+      {tab === "suggestions" ? <SuggestionsTab state={state} send={send} /> : <Transcript segments={state.segments} />}
     </div>
   );
 }
 
-/** Demande une suggestion tout de suite (pas de question libre : un clic, une piste). */
-export function HelpButton({ state, send, className }: { state: AppState; send: (cmd: UiCommand) => void; className?: string }) {
-  const call = state.call;
-  const disabled = !call || call.phase !== "live" || call.paused || state.helpPending;
+function SuggestionsTab({ state, send }: { state: AppState; send: (cmd: UiCommand) => void }) {
+  const call = state.call!;
+  const cue = useFreshCue(call.phase === "live" && !call.paused ? state.cue : null);
+  const latest = state.suggestions.at(-1);
+  const pinned = useMemo(() => state.suggestions.filter((s) => s.pinned && s.clientId !== latest?.clientId).reverse(), [state.suggestions, latest?.clientId]);
+  const older = useMemo(() => state.suggestions.filter((s) => !s.pinned && s.clientId !== latest?.clientId).reverse(), [state.suggestions, latest?.clientId]);
+  const [open, setOpen] = useState<string | null>(null);
+  const pin = (s: LiveSuggestion) => (v: boolean) => send({ type: "pin", clientId: s.clientId, pinned: v });
+
   return (
-    <button
-      className={className ?? "sc-btn-ghost"}
-      disabled={disabled}
-      onClick={() => send({ type: "help" })}
-      title={call?.paused ? "Reprends l'assistance pour demander de l'aide" : "Obtenir une suggestion maintenant"}
-      aria-label="Demander de l'aide maintenant"
-    >
-      <LifeBuoy className={cn("size-3.5", state.helpPending && "animate-spin")} />
-      Aide
-    </button>
+    <div className="sc-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3">
+      {/* Le repère n'est plus utile une fois la suggestion correspondante arrivée. */}
+      {cue && cue.label !== latest?.title && <CueBadge label={cue.label} className="mb-2.5" />}
+      {state.helpPending && (
+        <div className="mb-2.5 flex items-center gap-2.5 rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-[12.5px] font-semibold text-[var(--secondary-foreground)]" role="status">
+          <span className="sc-shimmer !w-16" aria-hidden="true" /> Je prépare une réponse…
+        </div>
+      )}
+      {!latest ? (
+        <div className="flex flex-col items-center px-6 py-12 text-center">
+          <p className="text-[13px] font-semibold">{call.paused ? "Écoute en pause" : "Rien à signaler pour l'instant"}</p>
+          <p className="mt-1 max-w-[260px] text-[12.5px] leading-relaxed text-[var(--muted-foreground)]">
+            {call.paused ? "Reprends l'écoute pour recevoir des suggestions." : "Les suggestions apparaissent ici quand elles peuvent t'aider."}
+          </p>
+          {call.paused && (
+            <button className="sc-btn-ghost mt-4 !h-8" onClick={() => send({ type: "pause", paused: false })}>
+              <Play className="size-3.5" /> Reprendre
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <p className="sc-section-label">Suggestion actuelle</p>
+          <NowCard key={latest.clientId} s={latest} onPin={pin(latest)} onFeedback={(value) => send({ type: "feedback", clientId: latest.clientId, value })} />
+          {pinned.length > 0 && (
+            <>
+              <p className="sc-section-label flex items-center gap-1.5">
+                <Pin className="size-3" /> Épinglées
+              </p>
+              {pinned.map((s) => (
+                <SuggestionRow key={s.clientId} s={s} open={open === s.clientId} onToggle={() => setOpen(open === s.clientId ? null : s.clientId)} onPin={pin(s)} />
+              ))}
+            </>
+          )}
+          {older.length > 0 && (
+            <>
+              <p className="sc-section-label">Précédentes</p>
+              {older.map((s) => (
+                <SuggestionRow key={s.clientId} s={s} open={open === s.clientId} onToggle={() => setOpen(open === s.clientId ? null : s.clientId)} onPin={pin(s)} />
+              ))}
+            </>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
-function Transcript({ segments }: { segments: AppState["segments"] }) {
-  const [el, setEl] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
-    el?.scrollIntoView({ block: "end" });
-  }, [segments, el]);
-  if (segments.length === 0) {
-    return <p className="py-10 text-center text-[12.5px] text-[var(--muted-foreground)]">La transcription s&apos;affichera ici en direct.</p>;
-  }
+function KindLabel({ s }: { s: LiveSuggestion }) {
+  const short = SUGGESTION_KINDS[s.kind].short;
   return (
-    <div className="grid gap-2.5">
-      {segments.map((s) => (
-        <div key={s.id} className={cn("max-w-[92%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed", s.source === "user" ? "ml-auto bg-[var(--brand-50)]" : "bg-white shadow-sm")}>
-          <div className="mb-0.5 text-[11px] font-bold text-[var(--muted-foreground)]">{AUDIO_SOURCE_LABELS[s.source]}</div>
-          <span className={cn(!s.final && "text-[var(--muted-foreground)] italic")}>{s.text}</span>
+    <span className="flex min-w-0 items-center gap-2 text-[12px] text-[var(--muted-foreground)]">
+      <span className="sc-kind" style={{ ["--kind" as string]: KIND_STYLE[s.kind].color }}>
+        <span className="sc-kind-dot" aria-hidden="true" />
+        {short}
+      </span>
+      {s.title.trim().toLowerCase() !== short.toLowerCase() && <span className="truncate">{s.title}</span>}
+    </span>
+  );
+}
+
+function SuggestionBody({ s }: { s: LiveSuggestion }) {
+  return (
+    <>
+      {s.say ? (
+        <p className="sc-pquote">
+          <span className="sc-qmark" aria-hidden="true">
+            «
+          </span>
+          <Rich text={s.say} />
+          <span className="sc-qmark" aria-hidden="true">
+            »
+          </span>
+        </p>
+      ) : (
+        <p className="sc-pquote">
+          <Rich text={s.body} />
+        </p>
+      )}
+      {(s.say || s.triggerText) && (
+        <div className="mt-2 grid gap-1 text-[12.5px] leading-relaxed text-[var(--secondary-foreground)]">
+          {s.say && (
+            <p>
+              <Rich text={s.body} />
+            </p>
+          )}
+          {s.triggerText && (
+            <p className="text-[var(--muted-foreground)]">
+              <span className="font-semibold">Ton prospect :</span> « {s.triggerText} »
+            </p>
+          )}
         </div>
-      ))}
-      <div ref={setEl} />
+      )}
+    </>
+  );
+}
+
+function NowCard({ s, onPin, onFeedback }: { s: LiveSuggestion; onPin: (v: boolean) => void; onFeedback: (v: "useful" | "not_useful") => void }) {
+  return (
+    <article className="sc-now" data-fresh="true" aria-live="polite">
+      <KindLabel s={s} />
+      <SuggestionBody s={s} />
+      <div className="mt-2 -mb-1 flex items-center gap-0.5 text-[var(--muted-foreground)]">
+        <button
+          className={cn("sc-icon-btn", s.feedback === "useful" && "!bg-[var(--brand-50)] !text-[var(--brand-700)]")}
+          onClick={() => onFeedback("useful")}
+          aria-pressed={s.feedback === "useful"}
+          aria-label="Suggestion utile"
+          data-tip="Utile"
+          data-tip-align="start"
+        >
+          <ThumbsUp className="size-3.5" />
+        </button>
+        <button
+          className={cn("sc-icon-btn", s.feedback === "not_useful" && "!bg-[var(--secondary)] !text-[var(--foreground)]")}
+          onClick={() => onFeedback("not_useful")}
+          aria-pressed={s.feedback === "not_useful"}
+          aria-label="Suggestion pas utile"
+          data-tip="Pas utile"
+          data-tip-align="start"
+        >
+          <ThumbsDown className="size-3.5" />
+        </button>
+        <span className="ml-auto">
+          <PinButton pinned={s.pinned} onPin={onPin} />
+        </span>
+      </div>
+    </article>
+  );
+}
+
+function SuggestionRow({ s, open, onToggle, onPin }: { s: LiveSuggestion; open: boolean; onToggle: () => void; onPin: (v: boolean) => void }) {
+  const preview = (s.say ?? s.body).replace(/\*\*/g, "");
+  return (
+    <div className="mb-0.5">
+      <button className="sc-row" onClick={onToggle} aria-expanded={open}>
+        <span className="min-w-0 flex-1">
+          <KindLabel s={s} />
+          {!open && <span className="mt-0.5 block truncate text-[13px] text-[var(--foreground)]">{preview}</span>}
+        </span>
+        <ChevronDown className={cn("mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)] transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="sc-row-detail sc-fade !pl-3">
+          <div className="[&_.sc-pquote]:!mt-0 [&_.sc-pquote]:[--q-size:14.5px]">
+            <SuggestionBody s={s} />
+          </div>
+          <div className="mt-1 flex justify-end">
+            <PinButton pinned={s.pinned} onPin={onPin} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Transcription : lignes compactes regroupées par interlocuteur. Le défilement suit la conversation
+ * tant que tu es en bas ; si tu remontes lire, il ne te ramène pas en bas (un bouton le propose).
+ */
+function Transcript({ segments }: { segments: AppState["segments"] }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const stick = useRef(true);
+  const [behind, setBehind] = useState(false);
+  const turns = useMemo(() => {
+    const out: { id: string; source: UiSegment["source"]; parts: UiSegment[] }[] = [];
+    for (const s of segments) {
+      const last = out.at(-1);
+      if (last && last.source === s.source) last.parts.push(s);
+      else out.push({ id: s.id, source: s.source, parts: [s] });
+    }
+    return out;
+  }, [segments]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (stick.current) el.scrollTop = el.scrollHeight;
+    else setBehind(true);
+  }, [segments]);
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    if (stick.current) setBehind(false);
+  };
+  const toBottom = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    stick.current = true;
+    setBehind(false);
+  };
+
+  return (
+    <div ref={ref} onScroll={onScroll} className="sc-scroll relative min-h-0 flex-1 overflow-y-auto px-4 py-3">
+      {segments.length === 0 ? (
+        <p className="py-12 text-center text-[12.5px] text-[var(--muted-foreground)]">La transcription s&apos;affiche ici en direct.</p>
+      ) : (
+        <div className="grid gap-1.5">
+          {turns.map((t) => (
+            <div key={t.id} className="sc-turn" data-source={t.source}>
+              <span className="sc-turn-who">{AUDIO_SOURCE_LABELS[t.source]}</span>
+              <p>
+                {t.parts.map((p, i) => (
+                  <span key={p.id} className={cn(!p.final && "text-[var(--muted-foreground)]")}>
+                    {i > 0 && " "}
+                    {p.text}
+                  </span>
+                ))}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+      {behind && (
+        <button className="sc-jump" onClick={toBottom}>
+          <ArrowDown className="size-3.5" /> Derniers échanges
+        </button>
+      )}
     </div>
   );
 }

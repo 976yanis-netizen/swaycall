@@ -35,6 +35,8 @@ export function useAppState(surface: "overlay" | "sidepanel" | "popup", tabId?: 
       portRef.current = port;
       port.onMessage.addListener((msg: UiEvent) => {
         if (msg.type === "state") setState(msg.state);
+        // Changement de mode d'affichage : le panneau latéral se ferme lui-même.
+        if (msg.type === "closeSidePanel" && surface === "sidepanel") window.close();
         if (msg.type === "tab") setOwnTabId(msg.tabId);
         if (msg.type === "toast") {
           setToast(msg.message);

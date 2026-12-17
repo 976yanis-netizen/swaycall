@@ -1,12 +1,15 @@
 import { createRoot } from "react-dom/client";
-import { PanelRight, Settings } from "lucide-react";
+import { PanelRight } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "@/ui/styles.css";
 import { CopilotApp } from "@/ui/copilot-app";
-import { Logo, Pill } from "@/ui/components";
+import { CopilotMenu } from "@/ui/copilot-menu";
+import { Logo, cn } from "@/ui/components";
+import { StatusIndicator, copilotStatus } from "@/ui/status";
 import { useAppState } from "@/ui/use-app-state";
 import { useActiveTab } from "@/ui/use-active-tab";
-import { APP_URL } from "@/lib/config";
+import { usePrefs } from "@/ui/use-prefs";
+import { useTheme } from "@/ui/use-theme";
 
 /**
  * Popup : point d'entrée qui « invoque » l'extension sur l'onglet (ce qui autorise la capture
@@ -15,7 +18,11 @@ import { APP_URL } from "@/lib/config";
 function Popup() {
   const tab = useActiveTab();
   const { state, send, toast } = useAppState("popup", tab.id ?? undefined);
-  const live = state.call?.phase === "live";
+  const { theme, set: setTheme } = useTheme();
+  const { prefs, update: updatePrefs } = usePrefs();
+  const call = state.call;
+  const live = call?.phase === "live";
+  const status = call && call.phase !== "ended" ? copilotStatus(state) : null;
 
   const openSidePanel = async () => {
     if (tab.id == null) return;
@@ -26,32 +33,30 @@ function Popup() {
   };
 
   return (
-    <div className="sc-root flex h-[560px] w-[380px] flex-col bg-[var(--background)]">
-      <header className="flex items-center justify-between border-b bg-white px-4 py-3">
-        <Logo height={19} />
-        <div className="flex items-center gap-1">
-          {live && <Pill tone={state.call?.transcription === "demo" ? "warn" : "danger"} pulse>{state.call?.transcription === "demo" ? "Démo" : "En écoute"}</Pill>}
-          {tab.inMeeting && (
-            <button className="sc-icon-btn" onClick={() => void openSidePanel()} title="Ouvrir dans le panneau latéral" aria-label="Ouvrir dans le panneau latéral">
+    <div className={cn("sc-root flex h-[560px] w-[380px] flex-col bg-[var(--background)]", theme === "dark" && "dark")}>
+      <header className="sc-panel-head sc-float !border-x-0 !border-t-0 !bg-[var(--card)]">
+        <Logo height={17} />
+        {status && <StatusIndicator status={status} className="ml-1 min-w-0" />}
+        <span className="ml-auto flex items-center gap-1">
+          {tab.inMeeting && !state.ui.sidePanelOpen && (
+            <button className="sc-pbtn" onClick={() => void openSidePanel()} data-tip="Ouvrir dans le panneau latéral" data-tip-align="end" aria-label="Ouvrir dans le panneau latéral">
               <PanelRight className="size-4" />
             </button>
           )}
-          <button className="sc-icon-btn" onClick={() => void chrome.tabs.create({ url: `${APP_URL}/extension` })} title="Réglages de l'extension" aria-label="Réglages de l'extension">
-            <Settings className="size-4" />
-          </button>
-        </div>
+          <CopilotMenu surface="popup" tabId={tab.id} state={state} send={send} theme={theme} setTheme={setTheme} prefs={prefs} updatePrefs={updatePrefs} />
+        </span>
       </header>
-      {live && state.call && tab.id !== state.call.tabId ? (
+      {live && call && tab.id !== call.tabId ? (
         <div className="m-4 rounded-2xl border bg-white p-4 text-[13px]">
           <p className="font-semibold">Un appel est en cours dans un autre onglet.</p>
-          <button className="sc-btn-ghost mt-3" onClick={() => void chrome.tabs.update(state.call!.tabId, { active: true })}>
+          <button className="sc-btn-ghost mt-3" onClick={() => void chrome.tabs.update(call.tabId, { active: true })}>
             Aller à la réunion
           </button>
         </div>
       ) : (
         <CopilotApp surface="popup" state={state} send={send} tabId={tab.id} inMeeting={tab.inMeeting} />
       )}
-      {toast && <div className="mx-3 mb-3 rounded-xl sc-toast px-3 py-2.5 text-[12.5px]">{toast}</div>}
+      {toast && <div className="sc-toast sc-fade mx-3 mb-3 rounded-xl px-3 py-2.5 text-[12.5px]">{toast}</div>}
     </div>
   );
 }
