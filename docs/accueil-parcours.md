@@ -45,7 +45,7 @@ Tant que l'essentiel est incomplet, la carte est grande et ne peut pas être mas
 Ordre : prospect et entreprise confirmés (préparation, appel renommé ou événement d'agenda classé par l'utilisateur), puis titre personnalisé, puis type de rendez-vous. Les titres générés par l'extension (« Rendez-vous du 16 décembre ») sont ignorés : la ligne devient « Rendez-vous sans nom » et ouvre l'appel en mode renommage (`/appels/:id?renommer=1`). Aucune identité n'est déduite des adresses e-mail ou des participants.
 La page d'une préparation liste les rendez-vous passés avec le même prospect (nom exact, et entreprise exacte si renseignée) : premier pas vers l'historique de la relation.
 
-## Données (migration `20261217160000_rendez_vous.sql`)
+## Données (migration `20261217163522_rendez_vous.sql`)
 
 - `call_preparations` : `scheduled_at`, `duration_minutes`, `time_zone` (Europe/Paris par défaut), `meeting_url` (https uniquement), `objections_to_anticipate` (transmis au moteur de suggestions), `calendar_event_id`.
 - `calls` : `outcome` (`won`, `in_progress`, `follow_up`, `lost`), `outcome_amount` (contrat signé uniquement, contrainte en base), `outcome_recorded_at`. Saisie par `setCallOutcome` (accueil et page de l'appel).
