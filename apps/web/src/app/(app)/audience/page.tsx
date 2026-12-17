@@ -9,6 +9,7 @@ import { logError } from "@/lib/server/log";
 import { EmptyState, PageContainer, PageHeader, Section } from "@/components/app/page";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { AutoRefresh } from "./auto-refresh";
 import { DailyChart } from "./daily-chart";
 
 export const metadata: Metadata = { title: "Audience du site" };
@@ -31,6 +32,8 @@ interface SiteStats {
   sources: { source: string; visitors: number; signups: number }[];
 }
 
+const clock = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const nowLabel = () => clock.format(new Date());
 const nf = new Intl.NumberFormat("fr-FR");
 const pct = (n: number, total: number) => new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 1 }).format(n / total);
 
@@ -70,21 +73,24 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
         title="Audience du site"
         description="Visites et clics sur app.swaycall.fr, hors comptes connectés."
         actions={
-          <nav aria-label="Période" className="flex gap-1 rounded-xl border bg-card p-1">
-            {PERIODS.map((p) => (
-              <Link
-                key={p}
-                href={`/audience?jours=${p}`}
-                aria-current={p === days ? "page" : undefined}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors",
-                  p === days ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {p} jours
-              </Link>
-            ))}
-          </nav>
+          <>
+            <AutoRefresh updatedAt={nowLabel()} />
+            <nav aria-label="Période" className="flex gap-1 rounded-xl border bg-card p-1">
+              {PERIODS.map((p) => (
+                <Link
+                  key={p}
+                  href={`/audience?jours=${p}`}
+                  aria-current={p === days ? "page" : undefined}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors",
+                    p === days ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {p} jours
+                </Link>
+              ))}
+            </nav>
+          </>
         }
       />
 
