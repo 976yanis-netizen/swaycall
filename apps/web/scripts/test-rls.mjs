@@ -124,6 +124,47 @@ try {
   const pub = await fetch(`${url}/storage/v1/object/public/knowledge/${wsA.id}/${ks.id}/note.txt`);
   check("le bucket n'est pas public", pub.status >= 400);
 
+  // Agendas : connexions et événements écrits par le serveur seulement, lisibles par les membres de l'espace.
+  const userB = created.at(-1);
+  const { data: connB } = await admin.from("calendar_connections").insert({ workspace_id: wsB.id, user_id: userB, provider: "google_calendar" }).select("id").single();
+  const { data: evB } = await admin
+    .from("calendar_events")
+    .insert({ workspace_id: wsB.id, connection_id: connB.id, provider: "google_calendar", external_id: `ev-${stamp}`, starts_at: new Date(Date.now() + 3_600_000).toISOString() })
+    .select("id")
+    .single();
+  const { data: connA } = await admin.from("calendar_connections").insert({ workspace_id: wsA.id, user_id: userA, provider: "calendly" }).select("id").single();
+  const mismatch = await admin
+    .from("calendar_events")
+    .insert({ workspace_id: wsA.id, connection_id: connB.id, provider: "google_calendar", external_id: `x-${stamp}`, starts_at: new Date().toISOString() });
+  check("un événement ne peut pas être rattaché à la connexion d'un autre espace", Boolean(mismatch.error));
+  for (const table of ["calendar_connections", "calendar_events"]) {
+    const { data } = await a.from(table).select("*").eq("workspace_id", wsB.id);
+    check(`A ne voit rien de B dans ${table}`, (data ?? []).length === 0);
+  }
+  const ownEvents = await b.from("calendar_events").select("id");
+  check("B lit ses propres événements d'agenda", (ownEvents.data ?? []).length === 1);
+  const fakeEvent = await a
+    .from("calendar_events")
+    .insert({ workspace_id: wsA.id, connection_id: connA.id, provider: "calendly", external_id: `faux-${stamp}`, starts_at: new Date().toISOString() });
+  check("un utilisateur ne peut pas créer d'événement d'agenda lui-même", Boolean(fakeEvent.error));
+  const fakeConn = await a.from("calendar_connections").update({ status: "active" }).eq("id", connA.id).select();
+  check("un utilisateur ne peut pas modifier l'état d'une connexion d'agenda", Boolean(fakeConn.error) || (fakeConn.data ?? []).length === 0);
+  const forged = await b.from("calendar_events").update({ starts_at: new Date().toISOString() }).eq("id", evB.id).select();
+  check("l'horaire d'un événement importé n'est pas modifiable par l'utilisateur", Boolean(forged.error));
+  const classify = await b.from("calendar_events").update({ classification: "commercial" }).eq("id", evB.id).select("classification");
+  check("l'utilisateur peut classer son événement comme commercial", !classify.error && classify.data?.[0]?.classification === "commercial");
+  const crossEvent = await a.from("call_preparations").update({ calendar_event_id: evB.id }).eq("id", prep.id).select();
+  check("A ne peut pas lier sa préparation à un événement de B", Boolean(crossEvent.error));
+
+  // Résultat commercial : un montant n'existe que pour un contrat signé.
+  const { data: callA } = await a.from("calls").insert({ workspace_id: wsA.id, title: "Appel A", status: "completed" }).select("id").single();
+  const badAmount = await a.from("calls").update({ outcome: "lost", outcome_amount: 1000 }).eq("id", callA.id).select();
+  check("un montant est refusé pour une opportunité perdue", Boolean(badAmount.error));
+  const won = await a.from("calls").update({ outcome: "won", outcome_amount: 4500 }).eq("id", callA.id).select("outcome");
+  check("A peut renseigner un contrat signé avec son montant", !won.error && won.data?.[0]?.outcome === "won");
+  const steal = await b.from("calls").update({ outcome: "lost", outcome_amount: null }).eq("id", callA.id).select();
+  check("B ne peut pas modifier le résultat d'un appel de A", (steal.data ?? []).length === 0);
+
   // Colonnes protégées
   const prefs = await a.from("user_preferences").update({ keep_raw_audio: true }).eq("user_id", userA).select("keep_raw_audio");
   check("l'audio brut ne peut pas être activé", Boolean(prefs.error) || prefs.data?.[0]?.keep_raw_audio === false);

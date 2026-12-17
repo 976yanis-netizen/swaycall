@@ -117,7 +117,7 @@ async function loadCallContext(
       .single(),
     call.offer_id ? admin.from("offers").select("name, description, price_label, benefits, guarantees, differentiators, objections").eq("id", call.offer_id).eq("workspace_id", workspaceId).maybeSingle() : null,
     call.copilot_profile_id ? admin.from("copilot_profiles").select("name, main_goal, tone, behavior, instructions, methodology").eq("id", call.copilot_profile_id).eq("workspace_id", workspaceId).maybeSingle() : null,
-    call.preparation_id ? admin.from("call_preparations").select("title, prospect_name, prospect_company, meeting_type, context, known_info, objective, notes").eq("id", call.preparation_id).eq("workspace_id", workspaceId).maybeSingle() : null,
+    call.preparation_id ? admin.from("call_preparations").select("title, prospect_name, prospect_company, meeting_type, context, known_info, objective, notes, objections_to_anticipate").eq("id", call.preparation_id).eq("workspace_id", workspaceId).maybeSingle() : null,
     loadKnowledge(workspaceId, call),
   ]);
 
@@ -151,7 +151,8 @@ async function loadCallContext(
         line("Objectif", p.objective, 400),
         line("Contexte", p.context, 1000),
         line("Déjà connu", p.known_info, 1000),
-        line("Notes", p.notes, 800),
+        line("Objections à anticiper", p.objections_to_anticipate, 600),
+        line("Points à aborder", p.notes, 800),
       ]
         .filter(Boolean)
         .join(" "),

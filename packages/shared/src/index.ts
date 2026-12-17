@@ -10,3 +10,4 @@ export type { Database, Json } from "./database.types";
 export * from "./assistant/types";
 export * from "./assistant/demo-engine";
 export * from "./brand";
+export * from "./time";

@@ -96,3 +96,34 @@ describe("suggestRequestSchema", () => {
     expect(suggestRequestSchema.safeParse({ recent: [{ source: "prospect", text: "x", offsetMs: 0 }], memory: "a".repeat(3000) }).success).toBe(false);
   });
 });
+
+import { detectMeetingPlatform, isoToZonedLocal, zonedLocalToIso } from "./time";
+import { callOutcomeSchema, callPreparationSchema } from "./schemas";
+
+describe("heures de rendez-vous (Europe/Paris)", () => {
+  it("convertit l'heure saisie en instant UTC, été comme hiver", () => {
+    expect(zonedLocalToIso("2026-12-17T14:30", "Europe/Paris")).toBe("2026-12-17T13:30:00.000Z");
+    expect(zonedLocalToIso("2026-07-01T09:00", "Europe/Paris")).toBe("2026-07-01T07:00:00.000Z");
+    expect(isoToZonedLocal("2026-12-17T13:30:00.000Z", "Europe/Paris")).toBe("2026-12-17T14:30");
+    expect(zonedLocalToIso("2026-02-31T10:00", "Europe/Paris")).toBeNull();
+    expect(zonedLocalToIso("demain", "Europe/Paris")).toBeNull();
+  });
+  it("reconnaît la plateforme d'un lien de visio", () => {
+    expect(detectMeetingPlatform("https://meet.google.com/abc-defg-hij")).toBe("google_meet");
+    expect(detectMeetingPlatform("https://us02web.zoom.us/j/123")).toBe("zoom");
+    expect(detectMeetingPlatform("https://exemple.fr/salle")).toBe("other");
+    expect(detectMeetingPlatform(null)).toBeNull();
+  });
+  it("valide la planification d'une préparation", () => {
+    const ok = callPreparationSchema.parse({ scheduled_at: "2026-12-17T14:30", duration_minutes: "45", meeting_url: "meet.google.com/abc" });
+    expect(ok).toMatchObject({ scheduled_at: "2026-12-17T13:30:00.000Z", duration_minutes: 45, meeting_url: "https://meet.google.com/abc" });
+    expect(callPreparationSchema.safeParse({ meeting_url: "javascript:alert(1)" }).success).toBe(false);
+    expect(callPreparationSchema.safeParse({ duration_minutes: "2" }).success).toBe(false);
+  });
+  it("n'accepte un montant que pour un contrat signé", () => {
+    expect(callOutcomeSchema.parse({ outcome: "won", amount: "4 500,50" })).toEqual({ outcome: "won", amount: 4500.5 });
+    expect(callOutcomeSchema.parse({ outcome: "lost", amount: "300" })).toEqual({ outcome: "lost", amount: null });
+    expect(callOutcomeSchema.safeParse({ outcome: "won", amount: "-1" }).success).toBe(false);
+    expect(callOutcomeSchema.safeParse({ outcome: "perdu" }).success).toBe(false);
+  });
+});

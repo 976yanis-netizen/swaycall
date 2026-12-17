@@ -123,19 +123,71 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"call_preparations": {
+                },"calendar_connections": {
                   Row: {
-                    "context": string | null,"copilot_profile_id": string | null,"created_at": string,"id": string,"known_info": string | null,"meeting_type": string | null,"notes": string | null,"objective": string | null,"offer_id": string | null,"prospect_company": string | null,"prospect_name": string | null,"prospect_website": string | null,"title": string | null,"updated_at": string,"used_at": string | null,"workspace_id": string
+                    "account_label": string | null,"created_at": string,"id": string,"last_error": string | null,"last_synced_at": string | null,"provider": string,"status": string,"updated_at": string,"user_id": string,"workspace_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "context"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"id"?: string,"known_info"?: string | null,"meeting_type"?: string | null,"notes"?: string | null,"objective"?: string | null,"offer_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"prospect_website"?: string | null,"title"?: string | null,"updated_at"?: string,"used_at"?: string | null,"workspace_id": string
+                    "account_label"?: string | null,"created_at"?: string,"id"?: string,"last_error"?: string | null,"last_synced_at"?: string | null,"provider": string,"status"?: string,"updated_at"?: string,"user_id": string,"workspace_id": string
                   }
                   Update: {
-                    "context"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"id"?: string,"known_info"?: string | null,"meeting_type"?: string | null,"notes"?: string | null,"objective"?: string | null,"offer_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"prospect_website"?: string | null,"title"?: string | null,"updated_at"?: string,"used_at"?: string | null,"workspace_id"?: string
+                    "account_label"?: string | null,"created_at"?: string,"id"?: string,"last_error"?: string | null,"last_synced_at"?: string | null,"provider"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "calendar_connections_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_events": {
+                  Row: {
+                    "all_day": boolean,"attendees": NonNullable<Json>,"classification": string,"connection_id": string,"created_at": string,"description": string | null,"ends_at": string | null,"external_id": string,"ical_uid": string | null,"id": string,"is_private": boolean,"meeting_url": string | null,"platform": string | null,"prospect_company": string | null,"prospect_name": string | null,"provider": string,"source_updated_at": string | null,"starts_at": string,"status": string,"time_zone": string | null,"title": string | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_day"?: boolean,"attendees"?: NonNullable<Json>,"classification"?: string,"connection_id": string,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"external_id": string,"ical_uid"?: string | null,"id"?: string,"is_private"?: boolean,"meeting_url"?: string | null,"platform"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"provider": string,"source_updated_at"?: string | null,"starts_at": string,"status"?: string,"time_zone"?: string | null,"title"?: string | null,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "all_day"?: boolean,"attendees"?: NonNullable<Json>,"classification"?: string,"connection_id"?: string,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"external_id"?: string,"ical_uid"?: string | null,"id"?: string,"is_private"?: boolean,"meeting_url"?: string | null,"platform"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"provider"?: string,"source_updated_at"?: string | null,"starts_at"?: string,"status"?: string,"time_zone"?: string | null,"title"?: string | null,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_events_connection_id_fkey"
+      columns: ["connection_id"]
+isOneToOne: false
+      referencedRelation: "calendar_connections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"call_preparations": {
+                  Row: {
+                    "calendar_event_id": string | null,"context": string | null,"copilot_profile_id": string | null,"created_at": string,"duration_minutes": number | null,"id": string,"known_info": string | null,"meeting_type": string | null,"meeting_url": string | null,"notes": string | null,"objections_to_anticipate": string | null,"objective": string | null,"offer_id": string | null,"prospect_company": string | null,"prospect_name": string | null,"prospect_website": string | null,"scheduled_at": string | null,"time_zone": string,"title": string | null,"updated_at": string,"used_at": string | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calendar_event_id"?: string | null,"context"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"duration_minutes"?: number | null,"id"?: string,"known_info"?: string | null,"meeting_type"?: string | null,"meeting_url"?: string | null,"notes"?: string | null,"objections_to_anticipate"?: string | null,"objective"?: string | null,"offer_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"prospect_website"?: string | null,"scheduled_at"?: string | null,"time_zone"?: string,"title"?: string | null,"updated_at"?: string,"used_at"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "calendar_event_id"?: string | null,"context"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"duration_minutes"?: number | null,"id"?: string,"known_info"?: string | null,"meeting_type"?: string | null,"meeting_url"?: string | null,"notes"?: string | null,"objections_to_anticipate"?: string | null,"objective"?: string | null,"offer_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"prospect_website"?: string | null,"scheduled_at"?: string | null,"time_zone"?: string,"title"?: string | null,"updated_at"?: string,"used_at"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "call_preparations_calendar_event_id_fkey"
+      columns: ["calendar_event_id"]
+isOneToOne: true
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "call_preparations_copilot_profile_id_fkey"
       columns: ["copilot_profile_id"]
 isOneToOne: false
@@ -157,14 +209,14 @@ isOneToOne: false
                   ]
                 },"calls": {
                   Row: {
-                    "analysis": Json | null,"consent_acknowledged_at": string | null,"consent_notice_version": string | null,"copilot_profile_id": string | null,"created_at": string,"created_by": string | null,"duration_seconds": number | null,"ended_at": string | null,"id": string,"meeting_type": string | null,"offer_id": string | null,"platform": string,"preparation_id": string | null,"prospect_company": string | null,"prospect_name": string | null,"started_at": string,"status": Database["public"]['Enums']["call_status"],"suggestion_mode": Database["public"]['Enums']["engine_mode"],"title": string,"transcription_mode": Database["public"]['Enums']["engine_mode"],"updated_at": string,"workspace_id": string
+                    "analysis": Json | null,"consent_acknowledged_at": string | null,"consent_notice_version": string | null,"copilot_profile_id": string | null,"created_at": string,"created_by": string | null,"duration_seconds": number | null,"ended_at": string | null,"id": string,"meeting_type": string | null,"offer_id": string | null,"outcome": string | null,"outcome_amount": number | null,"outcome_recorded_at": string | null,"platform": string,"preparation_id": string | null,"prospect_company": string | null,"prospect_name": string | null,"started_at": string,"status": Database["public"]['Enums']["call_status"],"suggestion_mode": Database["public"]['Enums']["engine_mode"],"title": string,"transcription_mode": Database["public"]['Enums']["engine_mode"],"updated_at": string,"workspace_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "analysis"?: Json | null,"consent_acknowledged_at"?: string | null,"consent_notice_version"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"ended_at"?: string | null,"id"?: string,"meeting_type"?: string | null,"offer_id"?: string | null,"platform"?: string,"preparation_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["call_status"],"suggestion_mode"?: Database["public"]['Enums']["engine_mode"],"title": string,"transcription_mode"?: Database["public"]['Enums']["engine_mode"],"updated_at"?: string,"workspace_id": string
+                    "analysis"?: Json | null,"consent_acknowledged_at"?: string | null,"consent_notice_version"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"ended_at"?: string | null,"id"?: string,"meeting_type"?: string | null,"offer_id"?: string | null,"outcome"?: string | null,"outcome_amount"?: number | null,"outcome_recorded_at"?: string | null,"platform"?: string,"preparation_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["call_status"],"suggestion_mode"?: Database["public"]['Enums']["engine_mode"],"title": string,"transcription_mode"?: Database["public"]['Enums']["engine_mode"],"updated_at"?: string,"workspace_id": string
                   }
                   Update: {
-                    "analysis"?: Json | null,"consent_acknowledged_at"?: string | null,"consent_notice_version"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"ended_at"?: string | null,"id"?: string,"meeting_type"?: string | null,"offer_id"?: string | null,"platform"?: string,"preparation_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["call_status"],"suggestion_mode"?: Database["public"]['Enums']["engine_mode"],"title"?: string,"transcription_mode"?: Database["public"]['Enums']["engine_mode"],"updated_at"?: string,"workspace_id"?: string
+                    "analysis"?: Json | null,"consent_acknowledged_at"?: string | null,"consent_notice_version"?: string | null,"copilot_profile_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"duration_seconds"?: number | null,"ended_at"?: string | null,"id"?: string,"meeting_type"?: string | null,"offer_id"?: string | null,"outcome"?: string | null,"outcome_amount"?: number | null,"outcome_recorded_at"?: string | null,"platform"?: string,"preparation_id"?: string | null,"prospect_company"?: string | null,"prospect_name"?: string | null,"started_at"?: string,"status"?: Database["public"]['Enums']["call_status"],"suggestion_mode"?: Database["public"]['Enums']["engine_mode"],"title"?: string,"transcription_mode"?: Database["public"]['Enums']["engine_mode"],"updated_at"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {

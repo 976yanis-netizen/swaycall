@@ -1,6 +1,6 @@
 # État de la V0
 
-Mis à jour le 14 décembre 2026.
+Mis à jour le 17 décembre 2026.
 
 ## Fonctionnalités livrées
 
@@ -24,10 +24,11 @@ Mis à jour le 14 décembre 2026.
 
 **Espace client**
 - Sidebar rétractable (logo, sections, état actif, badge bêta, statut de l'extension, compteur de notifications, accès au compte).
-- Accueil (refonte du 15/12) : bandeau « Performances commerciales » (période 7/30/90 jours dans l'URL `?periode=`, CA signé, contrats signés et taux de closing affichés « — / Indisponible » faute de source commerciale, rendez-vous = appels réels terminés avec variation sur la période précédente) ; bienvenue avec une seule action selon une priorité calculée côté serveur (connecter l'extension, relire une transcription réelle des dernières 24 h, ouvrir ou compléter une préparation, préparer le premier appel, préparer un rendez-vous) ; préparations non utilisées (3 max) ; derniers rendez-vous (4 max, démos et suggestions simulées signalées) ; Progression (suggestions réelles jugées utiles sur 30 jours, dès le premier appel réel terminé) ; module « Configurer mon copilote » en 7 étapes avec barre `progress`, prochaine étape, liste repliable, Masquer / Annuler / Réafficher. Règles testées dans `accueil/home-rules.test.ts`.
-  - Tests manuels restants (accueil) : lectures Supabase réellement en échec (états « Indisponible », « Préparations indisponibles », « Historique indisponible », « Évaluations indisponibles ») vérifiés seulement par les tests de règles ; transcription OpenAI réelle à vérifier sur le Mac (le conteneur ne joint pas OpenAI).
+- Accueil (refonte du 17/12, détail dans [accueil-parcours.md](accueil-parcours.md)) : une seule action principale selon une priorité calculée côté serveur (rendez-vous imminent, résultat d'un rendez-vous terminé, prochain rendez-vous à préparer, configuration, planification) ; rendez-vous à venir issus des préparations planifiées ; derniers rendez-vous identifiés (prospect — entreprise, type, durée, résultat ; « Rendez-vous sans nom » renommable) ; configuration du copilote en 5 étapes essentielles + 4 facultatives ; résultats commerciaux (CA signé, contrats, closing = signés ÷ conclus) et activité sur 30 jours, sans tiret ni zéro inventé. Règles testées dans `accueil/home-rules.test.ts`.
+  - Agendas Google / Calendly : socle en base (`calendar_connections`, `calendar_events`) et règles de fusion testées, **synchronisation non construite** (affichée « Bientôt disponible »).
+  - Tests manuels restants (accueil) : Safari, lecteur d'écran, lectures Supabase réellement en échec ; transcription OpenAI réelle à vérifier sur le Mac.
 - Mes appels : liste, recherche, filtres, détail (infos, transcription, suggestions affichées), renommage, suppression. Les analyses futures sont signalées comme telles.
-- Préparation d'appel : création, modification, suppression, tous les champs facultatifs ; récupérée par l'extension.
+- Préparation d'appel : création, modification, suppression, tous les champs facultatifs ; date, durée et lien de visio (heure de Paris), objections à anticiper, historique avec le même prospect ; récupérée par l'extension.
 - Mon copilote : profils multiples (modèles closing, découverte, négociation, démo, personnalisé), création, modification, duplication, suppression, profil par défaut, ton, comportements, instructions, méthodologie libre, offres et connaissances associées. Onglet « Mon activité » (personnalisation niveau 2).
 - Mes offres : création, modification, duplication, suppression, objections et réponses.
 - Base de connaissances : texte, notes, scripts, objections, présentations, études de cas, témoignages, fichiers (PDF, texte, Word…, 20 Mo, stockage privé), liens ; recherche, catégories, renommage, association à une offre et à des copilotes, statut « Enregistrée, pas encore analysée ».
@@ -35,7 +36,8 @@ Mis à jour le 14 décembre 2026.
 - Paramètres : profil, entreprise, e-mail et mot de passe, copilote par défaut, préférences de notifications, durée de conservation des transcriptions, sessions de l'extension (révocation), déconnexion, suppression du compte.
 - Aide et feedback (enregistré en base).
 - **Assistant intégré** (panneau à droite, bouton « Assistant » de la barre latérale ou ⌘J / Ctrl+J) : conversations enregistrées (« Récents »), agrandir, fermer, propositions de départ selon la page. Il lit tes offres, copilotes, préparations et connaissances, et **propose** des actions (créer une préparation, un brouillon d'offre, une source de connaissances, ajouter une instruction au copilote, ouvrir une page) que tu confirmes d'un clic ; rien n'est modifié sans confirmation. Moteur OpenAI dès que `OPENAI_API_KEY` est renseignée, sinon mode démonstration affiché comme tel (mots-clés + tes données, sans IA). Limites : 20 messages / 5 min, 200 / jour (`ASSISTANT_MAX_DAILY`).
-- Performances et Coaching : pages « Bientôt disponible » avec aperçus explicitement marqués comme illustratifs.
+- Performances : résultats commerciaux réels (90 jours) à partir des résultats saisis sur les appels, activité, analyses futures marquées « Bientôt disponible ». Coaching : page « Bientôt disponible » avec aperçus explicitement marqués comme illustratifs.
+- Résultat commercial d'un appel (Contrat signé + montant facultatif, Opportunité en cours, Relance prévue, Opportunité perdue) : saisie sur l'accueil et sur la page de l'appel.
 
 **Extension Chrome**
 - Association au compte sans mot de passe (code temporaire + PKCE), renouvellement automatique, déconnexion, révocation.

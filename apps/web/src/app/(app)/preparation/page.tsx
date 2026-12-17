@@ -4,7 +4,7 @@ import { ClipboardList, Plus } from "lucide-react";
 import { requireAppContext } from "@/lib/server/session";
 import { EmptyState, PageContainer, PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
-import { relativeTime } from "@/lib/format";
+import { formatDateTime, relativeTime } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Préparation d'appel" };
 
@@ -12,7 +12,7 @@ export default async function PreparationsPage() {
   const { supabase } = await requireAppContext();
   const { data: preps } = await supabase
     .from("call_preparations")
-    .select("id, title, prospect_name, prospect_company, objective, used_at, updated_at, offers(name), copilot_profiles(name)")
+    .select("id, title, prospect_name, prospect_company, objective, used_at, updated_at, scheduled_at, offers(name), copilot_profiles(name)")
     .order("updated_at", { ascending: false })
     .limit(100);
 
@@ -25,7 +25,7 @@ export default async function PreparationsPage() {
           preps && preps.length > 0 ? (
             <Button asChild>
               <Link href="/preparation/nouvelle">
-                <Plus /> Préparer un appel
+                <Plus /> Préparer un rendez-vous
               </Link>
             </Button>
           ) : null
@@ -65,8 +65,8 @@ export default async function PreparationsPage() {
                   {p.offers?.name && <span className="rounded-md bg-secondary px-2 py-0.5 text-[12px] font-semibold">{p.offers.name}</span>}
                   {p.copilot_profiles?.name && <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[12px] font-semibold text-brand-700">{p.copilot_profiles.name}</span>}
                 </span>
-                <span className="w-28 text-right text-[12.5px] text-muted-foreground">
-                  {p.used_at ? "Utilisée" : relativeTime(p.updated_at)}
+                <span className="w-32 text-right text-[12.5px] text-muted-foreground">
+                  {p.used_at ? "Utilisée" : p.scheduled_at ? <span className="font-semibold text-foreground">{formatDateTime(p.scheduled_at)}</span> : relativeTime(p.updated_at)}
                 </span>
               </Link>
             </li>

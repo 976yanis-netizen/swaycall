@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ACTIVITY_TYPES, type ActivityType } from "./constants";
+import { ACTIVITY_TYPES, DEFAULT_TIME_ZONE, type ActivityType } from "./constants";
+import { zonedLocalToIso } from "./time";
 
 /** Texte facultatif : chaîne vide → null, espaces supprimés. */
 export const optionalText = (max: number) =>
@@ -158,6 +159,55 @@ export const knowledgeMetaSchema = z.object({
 });
 
 // --- Préparation d'appel -----------------------------------------------------------
+/** Date et heure saisies dans un champ datetime-local, interprétées dans le fuseau par défaut (Paris). */
+const scheduledAt = z
+  .string()
+  .trim()
+  .max(40)
+  .nullable()
+  .optional()
+  .transform((v, ctx) => {
+    if (!v) return null;
+    const iso = zonedLocalToIso(v, DEFAULT_TIME_ZONE);
+    if (!iso) {
+      ctx.addIssue({ code: "custom", message: "Cette date ne semble pas valide." });
+      return z.NEVER;
+    }
+    return iso;
+  });
+
+const durationMinutes = z
+  .union([z.string(), z.number(), z.null()])
+  .optional()
+  .transform((v, ctx) => {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 5 || n > 600) {
+      ctx.addIssue({ code: "custom", message: "Entre 5 et 600 minutes." });
+      return z.NEVER;
+    }
+    return n;
+  });
+
+/** Lien de visioconférence : https uniquement (il est ouvert dans un nouvel onglet). */
+const meetingUrl = z
+  .string()
+  .trim()
+  .max(1000, "Lien trop long.")
+  .transform((v) => (v === "" ? null : /^https?:\/\//i.test(v) ? v.replace(/^http:/i, "https:") : `https://${v}`))
+  .refine((v) => {
+    if (v === null) return true;
+    try {
+      const u = new URL(v);
+      return u.protocol === "https:" && u.hostname.includes(".");
+    } catch {
+      return false;
+    }
+  }, "Ce lien ne semble pas valide.")
+  .nullable()
+  .optional()
+  .transform((v) => v ?? null);
+
 export const callPreparationSchema = z.object({
   title: optionalText(200),
   prospect_name: optionalText(160),
@@ -170,6 +220,11 @@ export const callPreparationSchema = z.object({
   notes: optionalText(5000),
   offer_id: uuidOrNull,
   copilot_profile_id: uuidOrNull,
+  objections_to_anticipate: optionalText(5000),
+  scheduled_at: scheduledAt,
+  duration_minutes: durationMinutes,
+  meeting_url: meetingUrl,
+  calendar_event_id: uuidOrNull,
 });
 export type CallPreparationInput = z.infer<typeof callPreparationSchema>;
 
@@ -179,6 +234,25 @@ export const callUpdateSchema = z.object({
   prospect_name: optionalText(160),
   prospect_company: optionalText(160),
 });
+
+/** Résultat commercial d'un rendez-vous : un montant n'est accepté que pour un contrat signé. */
+export const callOutcomeSchema = z
+  .object({
+    outcome: z.enum(["won", "in_progress", "follow_up", "lost"]).nullable(),
+    amount: z
+      .union([z.string(), z.number(), z.null()])
+      .optional()
+      .transform((v, ctx) => {
+        if (v === null || v === undefined || v === "") return null;
+        const n = typeof v === "number" ? v : Number(String(v).replace(/\s/g, "").replace(",", "."));
+        if (!Number.isFinite(n) || n < 0 || n > 9_999_999_999) {
+          ctx.addIssue({ code: "custom", message: "Indique un montant valide." });
+          return z.NEVER;
+        }
+        return Math.round(n * 100) / 100;
+      }),
+  })
+  .transform((v) => ({ outcome: v.outcome, amount: v.outcome === "won" ? v.amount : null }));
 
 // --- API extension ------------------------------------------------------------------------
 export const extensionTokenRequestSchema = z.discriminatedUnion("grant_type", [
