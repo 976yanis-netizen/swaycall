@@ -125,19 +125,22 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
           </span>
 
           <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[64px] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
-            {t("Fais de tes", "Turn your")} {/* Logos Meet et Zoom en tuiles carrées qui se chevauchent, légèrement inclinées en sens opposés pour un effet flottant ; jamais étirés (taille fixe, object-contain) */}
-            <span aria-hidden="true" className="relative ml-[0.06em] inline-flex translate-y-[-0.06em] items-center align-middle">
-              <span className="relative z-10 inline-grid size-[0.86em] -rotate-[7deg] place-items-center overflow-hidden rounded-[0.24em] bg-white shadow-[0_0_0_0.05em_rgb(255_255_255/0.9),0_0.18em_0.5em_-0.1em_rgb(0_0_0/0.55),0_0_0.6em_rgb(95_227_201/0.25)]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique, pas besoin de next/image */}
-                <img src="/landing/logos/google-meet.png" alt="" width={192} height={192} className="size-full object-contain" />
-              </span>
-              <span className="relative -ml-[0.18em] inline-grid size-[0.86em] translate-y-[0.06em] rotate-[8deg] place-items-center overflow-hidden rounded-[0.24em] bg-[#0b5cff] shadow-[0_0_0_0.05em_rgb(255_255_255/0.9),0_0.18em_0.5em_-0.1em_rgb(0_0_0/0.55),0_0_0.6em_rgb(11_92_255/0.25)]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique, pas besoin de next/image */}
-                <img src="/landing/logos/zoom.png" alt="" width={192} height={192} className="size-full translate-x-[0.08em] object-cover" />
-              </span>
-            </span>{" "}
-            {/* Trait d'union insécable : « rendez-vous » ne se coupe pas en fin de ligne */}
-            {t("rendez\u2011vous ton meilleur levier de croissance.", "meetings into your biggest growth lever.")}
+            {t("Ton meilleur allié pour convaincre et conclure à chaque", "Your best ally to convince and close in every")}{" "}
+            {/* Logos Meet et Zoom collés à « rendez-vous » (même ligne, jamais seuls en bout de ligne) : en tuiles carrées qui se chevauchent, légèrement inclinées en sens opposés ; jamais étirés (taille fixe, object-contain) */}
+            <span className="whitespace-nowrap">
+              <span aria-hidden="true" className="relative ml-[0.06em] inline-flex translate-y-[-0.06em] items-center align-middle">
+                <span className="relative z-10 inline-grid size-[0.86em] -rotate-[7deg] place-items-center overflow-hidden rounded-[0.24em] bg-white shadow-[0_0_0_0.05em_rgb(255_255_255/0.9),0_0.18em_0.5em_-0.1em_rgb(0_0_0/0.55),0_0_0.6em_rgb(95_227_201/0.25)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique, pas besoin de next/image */}
+                  <img src="/landing/logos/google-meet.png" alt="" width={192} height={192} className="size-full object-contain" />
+                </span>
+                <span className="relative -ml-[0.18em] inline-grid size-[0.86em] translate-y-[0.06em] rotate-[8deg] place-items-center overflow-hidden rounded-[0.24em] bg-[#0b5cff] shadow-[0_0_0_0.05em_rgb(255_255_255/0.9),0_0.18em_0.5em_-0.1em_rgb(0_0_0/0.55),0_0_0.6em_rgb(11_92_255/0.25)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique, pas besoin de next/image */}
+                  <img src="/landing/logos/zoom.png" alt="" width={192} height={192} className="size-full translate-x-[0.08em] object-cover" />
+                </span>
+              </span>{" "}
+              {/* Trait d'union insécable : « rendez-vous » ne se coupe pas en fin de ligne */}
+              {t("rendez\u2011vous.", "meeting.")}
+            </span>
           </h1>
 
           <p className="sc-appear mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-pretty text-white/[0.73] [animation-delay:240ms]">
