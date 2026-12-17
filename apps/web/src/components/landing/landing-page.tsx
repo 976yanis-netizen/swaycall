@@ -124,8 +124,11 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
             {t("La plateforme de développement commercial", "The sales growth platform")}
           </span>
 
-          <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[64px] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
-            {t("Ton meilleur allié pour convaincre et conclure à chaque", "Your best ally to convince and close in every")}{" "}
+          <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[64px] lg:w-[min(1200px,calc(100vw-48px))] lg:max-w-none lg:text-[clamp(52px,5.4vw,64px)] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
+            {/* Titre sur 2 lignes à partir de lg (le titre déborde du conteneur de 960 px, jusqu'à 1200 px) ; en dessous, la largeur ne le permet pas */}
+            {t("Ton meilleur allié pour convaincre", "Your best ally to convince")}
+            <br className="hidden lg:block" />{" "}
+            {t("et conclure à chaque", "and close in every")}{" "}
             {/* Logos Meet et Zoom collés à « rendez-vous » (même ligne, jamais seuls en bout de ligne) : en tuiles carrées qui se chevauchent, légèrement inclinées en sens opposés ; jamais étirés (taille fixe, object-contain) */}
             <span className="whitespace-nowrap">
               <span aria-hidden="true" className="relative ml-[0.06em] inline-flex translate-y-[-0.06em] items-center align-middle">
