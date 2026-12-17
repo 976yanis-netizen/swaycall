@@ -163,3 +163,28 @@ export const AUDIO_SOURCE_LABELS = { user: "Toi", prospect: "Prospect" } as cons
 
 /** Version de l'écran d'information sur le consentement, tracée sur chaque appel. */
 export const CONSENT_NOTICE_VERSION = "2026-12-provisional-1";
+
+/** Intitulé d'un rendez-vous selon son type, pour l'affichage (« Rendez-vous découverte »). */
+export const MEETING_TYPE_TITLES: Record<string, string> = {
+  discovery: "Rendez-vous découverte",
+  demo: "Démonstration",
+  closing: "Rendez-vous de closing",
+  negotiation: "Négociation",
+  follow_up: "Rendez-vous de suivi",
+};
+
+/**
+ * Résultat commercial d'un rendez-vous, saisi par l'utilisateur.
+ * Seuls `won` et `lost` sont des issues conclues : `in_progress` et `follow_up` restent ouvertes
+ * et ne comptent jamais comme des ventes perdues dans le taux de closing.
+ */
+export const CALL_OUTCOMES = [
+  { value: "won", label: "Contrat signé", short: "Signé" },
+  { value: "in_progress", label: "Opportunité en cours", short: "En cours" },
+  { value: "follow_up", label: "Relance prévue", short: "Relance" },
+  { value: "lost", label: "Opportunité perdue", short: "Perdu" },
+] as const;
+export type CallOutcome = (typeof CALL_OUTCOMES)[number]["value"];
+
+/** Fuseau utilisé pour saisir et afficher les rendez-vous tant que le profil n'en porte pas. */
+export const DEFAULT_TIME_ZONE = "Europe/Paris";

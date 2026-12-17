@@ -10,9 +10,18 @@ import { Field } from "@/components/forms/form-bits";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { deleteCall, updateCall } from "@/lib/actions/calls";
 
-export function CallHeader({ id, initial }: { id: string; initial: { title: string; prospect_name: string; prospect_company: string } }) {
+export function CallHeader({
+  id,
+  initial,
+  startEditing = false,
+}: {
+  id: string;
+  initial: { title: string; prospect_name: string; prospect_company: string };
+  /** Ouvert directement en modification (lien « Renommer » de l'accueil). */
+  startEditing?: boolean;
+}) {
   const router = useRouter();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState(false);
@@ -33,16 +42,20 @@ export function CallHeader({ id, initial }: { id: string; initial: { title: stri
             }
             toast.success(r.message);
             setEditing(false);
-            router.refresh();
+            if (startEditing) router.replace(`/appels/${id}`);
+            else router.refresh();
           });
         }}
       >
+        {startEditing && (
+          <p className="text-[13.5px] text-muted-foreground">Donne un nom à ce rendez-vous pour le retrouver facilement : indique le prospect et son entreprise si tu les connais.</p>
+        )}
         <Field label="Titre du rendez-vous" htmlFor="call-title" error={errors.title}>
-          <Input id="call-title" autoFocus className="h-11 text-[15px] font-semibold" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} />
+          <Input id="call-title" autoFocus={!startEditing} className="h-11 text-[15px] font-semibold" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} />
         </Field>
         <div className="grid gap-4 @lg:grid-cols-2">
           <Field label="Prospect" htmlFor="call-prospect" optional>
-            <Input id="call-prospect" value={values.prospect_name} onChange={(e) => setValues({ ...values, prospect_name: e.target.value })} />
+            <Input id="call-prospect" autoFocus={startEditing} value={values.prospect_name} onChange={(e) => setValues({ ...values, prospect_name: e.target.value })} />
           </Field>
           <Field label="Entreprise" htmlFor="call-company" optional>
             <Input id="call-company" value={values.prospect_company} onChange={(e) => setValues({ ...values, prospect_company: e.target.value })} />

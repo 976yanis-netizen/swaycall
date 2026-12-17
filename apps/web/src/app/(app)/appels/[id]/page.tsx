@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FlaskConical } from "lucide-react";
-import { CALL_STATUS_LABELS, MEETING_TYPES } from "@swaycall/shared";
+import { CALL_STATUS_LABELS, MEETING_TYPES, type CallOutcome } from "@swaycall/shared";
+import { OutcomePicker } from "../../accueil/outcome-picker";
 import { requireAppContext } from "@/lib/server/session";
 import { PageContainer, Section, SoonBadge } from "@/components/app/page";
 import { formatDateTime, formatDuration } from "@/lib/format";
@@ -23,8 +24,8 @@ const FUTURE_ANALYSIS = [
   "Analyse de ta performance",
 ];
 
-export default async function CallDetailPage({ params }: PageProps<"/appels/[id]">) {
-  const { id } = await params;
+export default async function CallDetailPage({ params, searchParams }: PageProps<"/appels/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { supabase } = await requireAppContext();
   const { data: call } = await supabase
     .from("calls")
@@ -54,7 +55,11 @@ export default async function CallDetailPage({ params }: PageProps<"/appels/[id]
       <Link href="/appels" className="mb-6 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Mes appels
       </Link>
-      <CallHeader id={call.id} initial={{ title: call.title, prospect_name: call.prospect_name ?? "", prospect_company: call.prospect_company ?? "" }} />
+      <CallHeader
+        id={call.id}
+        startEditing={sp.renommer === "1"}
+        initial={{ title: call.title, prospect_name: call.prospect_name ?? "", prospect_company: call.prospect_company ?? "" }}
+      />
 
       {call.transcription_mode === "demo" && (
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 px-4 py-3 text-[13px] leading-relaxed text-warning">
@@ -71,6 +76,11 @@ export default async function CallDetailPage({ params }: PageProps<"/appels/[id]
           <CallTabs segments={segments ?? []} suggestions={suggestions ?? []} live={call.status === "live"} />
         </div>
         <aside className="grid content-start gap-6">
+          {call.transcription_mode !== "demo" && call.status !== "live" && (
+            <Section title="Résultat commercial" description="Il alimente ton taux de closing et ton chiffre d'affaires signé.">
+              <OutcomePicker callId={call.id} initial={(call.outcome as CallOutcome | null) ?? null} initialAmount={call.outcome_amount === null ? null : Number(call.outcome_amount)} />
+            </Section>
+          )}
           <Section title="Informations">
             <dl className="grid gap-3 text-[13.5px]">
               {meta.map(([k, v]) => (
