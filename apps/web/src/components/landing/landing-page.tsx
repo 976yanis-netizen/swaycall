@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Play } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { CtaButton } from "./cta-button";
 import { ScrollSheet } from "./scroll-sheet";
@@ -147,18 +147,11 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
             )}
           </p>
 
-          <div className="sc-appear mt-8 flex flex-col items-center gap-3 [animation-delay:320ms] sm:flex-row">
+          <div className="sc-appear mt-8 flex justify-center [animation-delay:320ms]">
             <CtaButton href={primary.href} size="lg" variant="light">
               {primary.label}
               <ArrowRight className="size-4" />
             </CtaButton>
-            <a
-              href="#piliers"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white/[0.06] px-6 text-[15px] font-semibold text-white/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/[0.1] hover:text-white"
-            >
-              <Play className="size-3.5 fill-current" />
-              {t("Voir comment ça marche", "See how it works")}
-            </a>
           </div>
         </div>
 
