@@ -56,8 +56,8 @@ const lines = (t: T): Line[] => [
     color: "var(--sg-objection)",
     hint: t("Recentrer sur la valeur", "Refocus on value"),
     say: t(
-      "Je comprends. Si on met le prix de côté une seconde, est-ce que l'accompagnement répond **exactement** à ce que tu cherches ?",
-      "I understand. Setting price aside for a second, does the program match **exactly** what you're looking for?",
+      "Hors prix, ça répond **exactement** à ton besoin ?",
+      "Price aside, does it match **exactly** what you need?",
     ),
     you: t("L'accompagnement dure trois mois, avec un point chaque semaine.", "The program runs for three months, with a check-in every week."),
     prospect: t("C'est intéressant, mais c'est trop cher pour nous en ce moment.", "It sounds interesting, but it's too expensive for us right now."),
@@ -67,8 +67,8 @@ const lines = (t: T): Line[] => [
     color: "var(--sg-question)",
     hint: t("Comprendre l'historique", "Understand the history"),
     say: t(
-      "Qu'est-ce qui **n'a pas marché** avec l'agence précédente, et qu'est-ce qui devrait changer cette fois ?",
-      "What **didn't work** with the previous agency, and what should be different this time?",
+      "Qu'est-ce qui **n'a pas marché** avec eux ?",
+      "What **didn't work** with them?",
     ),
     you: t("Vous avez déjà travaillé avec quelqu'un sur ce sujet ?", "Have you worked with anyone on this before?"),
     prospect: t("Oui, une agence l'an dernier, mais on n'a pas eu les résultats attendus.", "Yes, an agency last year, but we didn't get the results we expected."),
@@ -78,8 +78,8 @@ const lines = (t: T): Line[] => [
     color: "var(--sg-buying-signal)",
     hint: t("Proposer la suite", "Propose next steps"),
     say: t(
-      "On peut lancer **dès la semaine prochaine**. Je t'envoie la proposition aujourd'hui pour caler le démarrage ?",
-      "We can start **as early as next week**. Shall I send you the proposal today to lock in the kickoff?",
+      "On lance **la semaine prochaine** ?",
+      "Shall we start **next week**?",
     ),
     you: t("Le cadrage prend une semaine, ensuite on déroule le plan ensemble.", "Scoping takes a week, then we roll out the plan together."),
     prospect: t("Et si on part là-dessus, on pourrait commencer quand ?", "And if we go ahead, when could we start?"),
@@ -107,7 +107,8 @@ function Emphasis({ text }: { text: string }) {
             {part.slice(2, -2)}
           </strong>
         ) : (
-          <span key={i}>{part}</span>
+          // Espace insécable avant « ? ! : ; » : la ponctuation ne se retrouve jamais seule en début de ligne
+          <span key={i}>{part.replace(/ ([?!:;])/g, "\u00a0$1")}</span>
         ),
       )}
     </>
@@ -183,9 +184,9 @@ function Prompter({ line, index }: { line: Line; index: number }) {
           <Pin className="ml-auto size-3.5 shrink-0 text-black/35" />
         </header>
         <p className="mt-2 text-[16px] leading-[1.4] font-semibold tracking-[-0.01em] sm:text-[19px]">
-          <span className="text-brand-500">{t("« ", "“")}</span>
+          <span className="text-brand-500">{t("«\u00a0", "“")}</span>
           <Emphasis text={line.say} />
-          <span className="text-brand-500">{t(" »", "”")}</span>
+          <span className="text-brand-500">{t("\u00a0»", "”")}</span>
         </p>
         <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-black/45">
           {t("Détails", "Details")} <ChevronDown className="size-3.5" />
