@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EyeOff, Maximize2, Minimize2, Minus, PanelRight, PanelTop } from "lucide-react";
+import { EyeOff, Minus, PanelRight } from "lucide-react";
 import { platformFor } from "@/lib/platforms";
 import { CopilotApp } from "@/ui/copilot-app";
-import { Logo, LogoMark, Orb, Pill, ThemeButton, cn } from "@/ui/components";
+import { Logo, LogoMark, cn } from "@/ui/components";
+import { copilotStatus } from "@/ui/status";
+import { usePrefs } from "@/ui/use-prefs";
 import { useTheme } from "@/ui/use-theme";
 import { useAppState } from "@/ui/use-app-state";
 import { PrompterBar } from "./prompter";
@@ -40,6 +42,36 @@ function useInMeeting() {
   return inMeeting;
 }
 
+/**
+ * Fin du rendez-vous : une fois les commandes d'appel vues, leur disparition durable (l'utilisateur
+ * a quitté la réunion) clôt la session. Le délai évite toute fausse alerte pendant un changement de
+ * mise en page ; si les commandes ne sont jamais repérées, rien n'est déclenché (repli manuel).
+ */
+const LEFT_AFTER_MS = 5_000;
+function useMeetingEndDetection(enabled: boolean) {
+  useEffect(() => {
+    const platform = platformFor(location.href);
+    if (!enabled || !platform?.hasCallControls) return;
+    let seen = false;
+    let goneSince: number | null = null;
+    let sent = false;
+    const id = setInterval(() => {
+      if (platform.hasCallControls!(document)) {
+        seen = true;
+        goneSince = null;
+        return;
+      }
+      if (!seen || sent) return;
+      goneSince ??= Date.now();
+      if (Date.now() - goneSince >= LEFT_AFTER_MS) {
+        sent = true;
+        void safeChrome(() => chrome.runtime.sendMessage({ type: "meeting/left" }));
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [enabled]);
+}
+
 export function Overlay() {
   const inMeeting = useInMeeting();
   const { state, send, toast, ownTabId, orphaned, dismissToast } = useAppState("overlay");
@@ -48,7 +80,8 @@ export function Overlay() {
   const drag = useRef<{ x: number; y: number; start: Pos } | null>(null);
   const [size, setSize] = useState<Size>(DEFAULT_SIZE);
   const resize = useRef<{ x: number; y: number; start: Size } | null>(null);
-  const { theme, toggle: toggleTheme } = useTheme();
+  const { theme, set: setTheme } = useTheme();
+  const { prefs, update: updatePrefs } = usePrefs();
 
   useEffect(() => {
     void safeChrome(() => chrome.storage.local.get([POS_KEY, SIZE_KEY])).then((r) => {
@@ -98,6 +131,9 @@ export function Overlay() {
   const call = state.call;
   const live = call?.phase === "live";
   const callElsewhere = live && ownTabId != null && call.tabId !== ownTabId;
+  const callHere = Boolean(call && ownTabId != null && call.tabId === ownTabId);
+  const inCall = callHere && (call!.phase === "live" || call!.phase === "starting" || call!.phase === "ending");
+  useMeetingEndDetection(inMeeting && live && callHere && prefs.autoEnd);
   const view = state.ui.overlay;
   const inSidePanel = state.ui.mode === "sidepanel" && state.ui.sidePanelOpen;
   // Rouvrir depuis l'onglet masqué ramène au prompteur si c'était l'affichage choisi.
@@ -121,47 +157,52 @@ export function Overlay() {
     );
   }
 
-  // Le prompteur cohabite avec le panneau latéral ; la carte, elle, laisse la place au panneau.
-  if (!inMeeting || callElsewhere || (inSidePanel && view !== "prompter")) return null;
+  // Pendant l'appel, la réunion n'accueille que le prompteur (le détail est dans le panneau latéral).
+  // Avant et après l'appel, la carte de démarrage laisse la place au panneau s'il est ouvert.
+  if (!inMeeting || callElsewhere || (!inCall && inSidePanel && view !== "prompter" && view !== "hidden")) return null;
 
   const root = cn("sc-root fixed z-[2147483646]", theme === "dark" && "dark");
 
   if (view === "hidden") {
+    const status = callHere ? copilotStatus(state) : null;
     return (
       <button
-        className={cn(root, "top-1/2 right-0 flex -translate-y-1/2 items-center gap-1.5 rounded-l-xl border border-r-0 bg-white py-2 pr-2 pl-2.5 shadow-md")}
-        onClick={() => send({ type: "overlay", view: reopenView.current })}
-        title="Afficher SwayCall"
-        aria-label="Afficher SwayCall"
+        className={cn(root, "sc-float sc-edge top-1/2 right-0 -translate-y-1/2")}
+        onClick={() => send({ type: "overlay", view: inCall ? "prompter" : reopenView.current })}
+        data-tip={`Afficher SwayCall (Alt+Maj+H)${status ? ` · ${status.label}` : ""}`}
+        data-tip-align="end"
+        aria-label={`Afficher SwayCall${status ? `, ${status.label}` : ""}`}
       >
-        <Orb size={18} state={live ? "live" : "idle"} />
-        {live && <span className="sc-pulse size-1.5 rounded-full bg-[#e0334a]" />}
+        <LogoMark size={16} />
+        {status && (
+          <span className="sc-status !h-auto !p-0" data-tone={status.tone} aria-hidden="true">
+            <span className="sc-status-dot" />
+          </span>
+        )}
       </button>
     );
   }
 
-  if (view === "prompter") {
-    return <PrompterBar state={state} send={send} toast={toast} onDismissToast={dismissToast} theme={theme} />;
+  if (inCall || view === "prompter") {
+    return (
+      <PrompterBar state={state} send={send} toast={toast} onDismissToast={dismissToast} theme={theme} setTheme={setTheme} prefs={prefs} updatePrefs={updatePrefs} />
+    );
   }
 
   if (view === "minimized") {
-    const latest = state.suggestions.at(-1);
     return (
       <div className={root} style={{ right: pos.right, top: pos.top }} ref={cardRef}>
         <div
-          className="flex max-w-[340px] cursor-grab items-center gap-2.5 rounded-full border bg-white/95 py-1.5 pr-1.5 pl-2 shadow-lg backdrop-blur active:cursor-grabbing"
+          className="sc-float flex cursor-grab items-center gap-1 rounded-full py-1 pr-1 pl-1.5 shadow-lg active:cursor-grabbing"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
         >
-          <Orb size={26} state={live ? "live" : "ready"} />
-          <button className="min-w-0 text-left" onClick={() => send({ type: "overlay", view: "open" })}>
-            <span className="block text-[12.5px] font-bold">{live ? (latest ? latest.title : "En écoute") : "SwayCall"}</span>
-            <span className="block truncate text-[11.5px] text-[var(--muted-foreground)]">
-              {live ? `${state.suggestions.length} suggestion${state.suggestions.length > 1 ? "s" : ""}` : "Ouvrir le copilote"}
-            </span>
+          <button className="flex items-center gap-2 rounded-full py-1 pr-2.5 pl-1 text-[13px] font-bold hover:bg-[var(--pr-hover)]" onClick={() => send({ type: "overlay", view: "open" })}>
+            <LogoMark size={18} />
+            Lancer SwayCall
           </button>
-          <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "hidden" })} title="Masquer" aria-label="Masquer">
+          <button className="sc-pbtn !size-7" onClick={() => send({ type: "overlay", view: "hidden" })} data-tip="Masquer (Alt+Maj+H)" data-tip-align="end" aria-label="Masquer">
             <EyeOff className="size-3.5" />
           </button>
         </div>
@@ -178,50 +219,34 @@ export function Overlay() {
     >
       <div
         className={cn(
-          "relative flex flex-col overflow-hidden rounded-3xl border bg-[var(--background)]/95 shadow-lg backdrop-blur-xl",
+          "sc-float relative flex flex-col overflow-hidden rounded-3xl shadow-lg",
           maximized && "h-[calc(100vh-32px)] w-[440px]",
         )}
         style={maximized ? undefined : { width: size.w, height: Math.min(size.h, window.innerHeight - pos.top - 16) }}
       >
         <header
-          className="flex cursor-grab items-center justify-between gap-2 border-b bg-white px-3.5 py-2.5 select-none active:cursor-grabbing"
+          className="flex cursor-grab items-center justify-between gap-2 border-b bg-white py-2 pr-2 pl-4 select-none active:cursor-grabbing"
           onPointerDown={maximized ? undefined : onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onDoubleClick={(e) => !(e.target as HTMLElement).closest("button") && send({ type: "overlay", view: maximized ? "open" : "maximized" })}
+          title="Double-clic pour agrandir ou réduire"
         >
-          <span className="inline-flex items-center gap-2 text-[14px] font-extrabold tracking-tight">
-            <Logo height={17} />
-            {live && (
-              <Pill tone={call.transcription === "demo" ? "warn" : "danger"} pulse>
-                {call.transcription === "demo" ? "Démo" : "En écoute"}
-              </Pill>
-            )}
-          </span>
+          <Logo height={16} />
           <span className="flex items-center">
-            <ThemeButton theme={theme} onToggle={toggleTheme} />
-            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "prompter" })} title="Mode prompteur (en haut de la réunion)" aria-label="Mode prompteur">
-              <PanelTop className="size-3.5" />
-            </button>
-            <button className="sc-icon-btn" onClick={() => {
-                openSidePanelNow("overlay", -1);
-                // Le prompteur reste en haut de la réunion, le panneau prend la place de la carte.
-                send({ type: "overlay", view: "prompter" });
-              }} title="Passer au panneau latéral" aria-label="Passer au panneau latéral">
-              <PanelRight className="size-3.5" />
-            </button>
             <button
-              className="sc-icon-btn"
-              onClick={() => send({ type: "overlay", view: maximized ? "open" : "maximized" })}
-              title={maximized ? "Réduire la taille" : "Agrandir"}
-              aria-label={maximized ? "Réduire la taille" : "Agrandir"}
+              className="sc-pbtn"
+              onClick={() => {
+                openSidePanelNow("overlay", -1);
+                send({ type: "overlay", view: "minimized" });
+              }}
+              data-tip="Ouvrir dans le panneau latéral"
+              aria-label="Ouvrir dans le panneau latéral"
             >
-              {maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              <PanelRight className="size-4" />
             </button>
-            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "minimized" })} title="Minimiser" aria-label="Minimiser">
-              <Minus className="size-3.5" />
-            </button>
-            <button className="sc-icon-btn" onClick={() => send({ type: "overlay", view: "hidden" })} title="Masquer" aria-label="Masquer">
-              <EyeOff className="size-3.5" />
+            <button className="sc-pbtn" onClick={() => send({ type: "overlay", view: "minimized" })} data-tip="Réduire" data-tip-align="end" aria-label="Réduire">
+              <Minus className="size-4" />
             </button>
           </span>
         </header>

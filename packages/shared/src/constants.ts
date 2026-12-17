@@ -149,13 +149,14 @@ export const CALL_STATUS_LABELS: Record<string, string> = {
   failed: "Échec",
 };
 
+/** `short` : libellé de contexte discret, affiché au-dessus de la réplique pendant l'appel. */
 export const SUGGESTION_KINDS = {
-  reply: { label: "Réponse suggérée" },
-  objection: { label: "Objection détectée" },
-  question: { label: "Question à poser" },
-  key_info: { label: "Information importante" },
-  buying_signal: { label: "Signal d'achat" },
-  opportunity: { label: "Opportunité" },
+  reply: { label: "Réponse suggérée", short: "Réponse" },
+  objection: { label: "Objection détectée", short: "Objection" },
+  question: { label: "Question à poser", short: "Découverte" },
+  key_info: { label: "Information importante", short: "Info clé" },
+  buying_signal: { label: "Signal d'achat", short: "Signal d'intérêt" },
+  opportunity: { label: "Opportunité", short: "Opportunité" },
 } as const;
 export type SuggestionKind = keyof typeof SUGGESTION_KINDS;
 

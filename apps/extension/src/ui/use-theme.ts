@@ -32,5 +32,9 @@ export function useTheme() {
       return next;
     });
   }, []);
-  return { theme, toggle };
+  const set = useCallback((next: Theme) => {
+    setTheme(next);
+    void safeChrome(() => chrome.storage.local.set({ [KEY]: next }));
+  }, []);
+  return { theme, toggle, set };
 }

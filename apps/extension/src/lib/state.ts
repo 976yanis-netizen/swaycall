@@ -4,8 +4,20 @@ import type { ExtensionContextPayload, Suggestion, TranscriptionStatus } from "@
 export type CaptureState = "off" | "starting" | "on" | "denied" | "error";
 export type CallPhase = "starting" | "live" | "ending" | "ended" | "error";
 export type SurfaceMode = "overlay" | "sidepanel";
-/** « prompter » : barre fine en haut de la réunion, suggestion du moment en grand. */
+/**
+ * Affichage de l'overlay sur la réunion.
+ * - « prompter » : barre fine en haut de la réunion, suggestion du moment en grand (pendant l'appel) ;
+ * - « open » / « minimized » / « maximized » : carte de démarrage (avant et après l'appel) ;
+ * - « hidden » : simple languette au bord de l'écran.
+ */
 export type OverlayView = "open" | "minimized" | "maximized" | "prompter" | "hidden";
+/**
+ * Présence de SwayCall pendant l'appel (choix de l'utilisateur, jamais une interruption de l'écoute).
+ * - « discreet » : la barre seule, les suggestions s'annoncent sans s'afficher ;
+ * - « prompter » : la barre et la suggestion du moment (par défaut).
+ * Le mode « complet » n'est pas stocké : c'est le prompteur avec le panneau latéral ouvert.
+ */
+export type DisplayMode = "discreet" | "prompter";
 
 export interface UiSegment {
   id: string;
@@ -48,7 +60,7 @@ export interface AppState {
   helpPending?: boolean;
   /** Repère instantané : mot-clé reconnu dans les propos du prospect (pas une analyse). */
   cue?: { id: string; label: string; at: number } | null;
-  ui: { mode: SurfaceMode; overlay: OverlayView; sidePanelOpen: boolean };
+  ui: { mode: SurfaceMode; overlay: OverlayView; sidePanelOpen: boolean; display: DisplayMode };
   micPermission: "unknown" | "granted" | "denied";
 }
 
@@ -58,7 +70,7 @@ export const initialState: AppState = {
   call: null,
   segments: [],
   suggestions: [],
-  ui: { mode: "overlay", overlay: "minimized", sidePanelOpen: false },
+  ui: { mode: "overlay", overlay: "minimized", sidePanelOpen: false, display: "prompter" },
   micPermission: "unknown",
 };
 
