@@ -13,6 +13,8 @@ const PUBLIC_PREFIXES = [
   "/bienvenue/",
   "/auth/",
   "/api/extension/",
+  // Mesure d'audience du site public, sans cookie.
+  "/api/mesure",
   "/confidentialite",
   "/mentions-legales",
   // Version anglaise du site public.

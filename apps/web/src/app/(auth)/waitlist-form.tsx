@@ -1,14 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { CircleCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Field, FormAlert, SubmitButton } from "@/components/forms/form-bits";
+import { sendSiteEvent } from "@/components/measure/site-measure";
 import { joinWaitlist } from "./actions";
 
 /** Inscription à la liste d'attente : seulement l'adresse email. */
 export function WaitlistForm() {
   const [state, formAction] = useActionState(joinWaitlist, null);
+  const sent = state?.ok === true;
+  useEffect(() => {
+    // Sans l'adresse : seulement le fait que le formulaire a été envoyé.
+    if (sent) sendSiteEvent({ kind: "signup", path: "/liste-attente" });
+  }, [sent]);
   if (state?.ok) {
     return (
       <div className="sc-fade-up flex gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4">

@@ -361,3 +361,21 @@ export const waitlistSchema = z.object({
   website: z.string().max(0).optional(),
 });
 export type WaitlistInput = z.input<typeof waitlistSchema>;
+
+/** Pages publiques mesurées. Aucune page de l'espace connecté. */
+export const MEASURED_PATHS = ["/", "/en", "/liste-attente"] as const;
+
+const shortText = (max: number) =>
+  z.preprocess((v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) || undefined : undefined), z.string().optional());
+
+/** Mesure d'audience du site public : ni adresse email, ni identifiant, ni contenu saisi. */
+export const siteEventSchema = z
+  .object({
+    kind: z.enum(["view", "click", "signup"]),
+    path: z.enum(MEASURED_PATHS),
+    label: shortText(80),
+    zone: shortText(40),
+    source: shortText(100),
+  })
+  .refine((e) => e.kind !== "click" || e.label, { message: "Un clic doit avoir un libellé." });
+export type SiteEventInput = z.input<typeof siteEventSchema>;

@@ -43,6 +43,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"app_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"assistant_conversations": {
                   Row: {
                     "created_at": string,"id": string,"title": string,"updated_at": string,"user_id": string,"workspace_id": string
@@ -465,6 +479,34 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"site_events": {
+                  Row: {
+                    "created_at": string,"day": string,"device": string | null,"id": number,"kind": string,"label": string | null,"path": string,"source": string | null,"visitor": string,"zone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"day"?: string,"device"?: string | null,"id"?: never,"kind": string,"label"?: string | null,"path": string,"source"?: string | null,"visitor": string,"zone"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"day"?: string,"device"?: string | null,"id"?: never,"kind"?: string,"label"?: string | null,"path"?: string,"source"?: string | null,"visitor"?: string,"zone"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"site_salts": {
+                  Row: {
+                    "day": string,"salt": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"salt"?: string
+                  }
+                  Update: {
+                    "day"?: string,"salt"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"suggestions": {
                   Row: {
                     "body": string,"call_id": string,"client_id": string,"created_at": string,"engine": Database["public"]['Enums']["engine_mode"],"feedback": string | null,"id": string,"kind": Database["public"]['Enums']["suggestion_kind"],"offset_ms": number,"title": string,"trigger_text": string | null,"workspace_id": string
@@ -606,8 +648,17 @@ isOneToOne: false
 "purge_expired_transcripts":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"purge_site_events":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"record_site_event":
+{ Args: { "p_agent": string,"p_device"?: string,"p_ip": string,"p_kind": string,"p_label"?: string,"p_path": string,"p_source"?: string,"p_zone"?: string }; Returns: boolean
+                           },
 "set_default_copilot_profile":
 { Args: { "p_profile_id": string }; Returns: undefined
+                           },
+"site_stats":
+{ Args: { "p_days": number }; Returns: Json
                            },
 "storage_workspace_id":
 { Args: { "object_name": string }; Returns: string

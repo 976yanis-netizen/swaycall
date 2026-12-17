@@ -80,6 +80,18 @@ try {
   const userWait = await a.from("waitlist_entries").select("*");
   check("la liste d'attente n'est pas lisible par les utilisateurs", (userWait.data ?? []).length === 0);
 
+  // Audience du site : tables et fonctions réservées au serveur.
+  for (const table of ["site_events", "site_salts", "app_admins"]) {
+    const read = await a.from(table).select("*");
+    check(`${table} n'est pas lisible par les utilisateurs`, Boolean(read.error) || (read.data ?? []).length === 0);
+  }
+  const selfAdmin = await a.from("app_admins").insert({ user_id: userA });
+  check("un utilisateur ne peut pas se nommer administrateur", Boolean(selfAdmin.error));
+  const stats = await a.rpc("site_stats", { p_days: 7 });
+  check("un utilisateur ne peut pas appeler les statistiques du site", Boolean(stats.error));
+  const forgedEvent = await anon.rpc("record_site_event", { p_kind: "view", p_path: "/", p_ip: "1.1.1.1", p_agent: "x" });
+  check("un visiteur anonyme ne peut pas écrire directement un événement d'audience", Boolean(forgedEvent.error));
+
   for (const table of ["offers", "workspaces", "beta_invitations", "waitlist_entries", "extension_sessions"]) {
     const { data } = await anon.from(table).select("*");
     check(`un visiteur anonyme ne lit rien dans ${table}`, (data ?? []).length === 0);

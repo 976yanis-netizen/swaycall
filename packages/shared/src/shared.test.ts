@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DemoSuggestionEngine, detectCue } from "./suggestions/demo-engine";
 import { DEMO_SCRIPT } from "./suggestions/demo-script";
-import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema, waitlistSchema, suggestRequestSchema } from "./schemas";
+import { offerSchema, optionalUrl, segmentsBatchSchema, extensionTokenRequestSchema, waitlistSchema, siteEventSchema, suggestRequestSchema } from "./schemas";
 
 const seg = (text: string, source: "user" | "prospect" = "prospect") => ({
   clientId: "x", source, text, offsetMs: 1000, final: true,
@@ -64,6 +64,19 @@ describe("DemoSuggestionEngine.help", () => {
     expect(e.help({ recentSegments: [] }).title).toBeTruthy();
     const s = e.help({ recentSegments: [{ clientId: "1", source: "prospect", text: "C'est trop cher", offsetMs: 10, final: true }] });
     expect(s.title).toBe("Clarifie l'objection");
+  });
+});
+
+describe("siteEventSchema", () => {
+  it("nettoie et raccourcit les textes", () => {
+    const r = siteEventSchema.parse({ kind: "click", path: "/", label: `  Rejoindre\n la liste ${"x".repeat(200)}`, zone: "" });
+    expect(r.label).toHaveLength(80);
+    expect(r.label?.startsWith("Rejoindre la liste")).toBe(true);
+    expect(r.zone).toBeUndefined();
+  });
+  it("refuse une page non mesurée et un clic sans libellé", () => {
+    expect(siteEventSchema.safeParse({ kind: "view", path: "/accueil" }).success).toBe(false);
+    expect(siteEventSchema.safeParse({ kind: "click", path: "/" }).success).toBe(false);
   });
 });
 

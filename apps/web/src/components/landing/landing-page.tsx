@@ -12,6 +12,7 @@ import { PlatformShowcase } from "./platform-showcase";
 import { tr, type Locale, type T } from "./i18n";
 import { LocaleProvider } from "./locale-context";
 import { SiteHeader } from "./site-header";
+import { SiteMeasure } from "@/components/measure/site-measure";
 import { Grain, HeroBackdrop, SectionHeading, SiteFooter } from "./site-shell";
 
 /*
@@ -47,13 +48,15 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
   return (
     <LocaleProvider locale={locale}>
       <div lang={locale} className="sc-landing min-h-svh bg-[#030605]">
+        {/* Les comptes connectés ne sont pas comptés. */}
+        {!signedIn && <SiteMeasure path={locale === "en" ? "/en" : "/"} />}
         <SheetMain>
           <Hero signedIn={signedIn} primary={primary} t={t} />
           <ScrollSheet>
             <Audiences t={t} />
           </ScrollSheet>
 
-          <section id="fonctionnalites" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
+          <section id="fonctionnalites" data-zone="Fonctionnalités" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
             <div className="px-3 sm:px-4 lg:px-6">
               <FeatureShowcase
                 heading={
@@ -67,7 +70,7 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
             </div>
           </section>
 
-          <section id="piliers" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
+          <section id="piliers" data-zone="La plateforme" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-28">
             <div className="px-3 sm:px-4 lg:px-6">
               <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-14">
                 <SectionHeading
@@ -105,7 +108,7 @@ export function LandingPage({ signedIn, locale = "fr" }: { signedIn: boolean; lo
 
 function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t: T }) {
   return (
-    <section>
+    <section data-zone="Haut de page">
       {/* Bord à bord, sans marge ni arrondi : c'est la feuille blanche suivante qui s'arrondit au défilement */}
       <div className="relative isolate overflow-hidden bg-[#06100c] text-white">
         <HeroBackdrop />
@@ -171,7 +174,7 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
 /** Rappel d'appel à l'action sous une section, comme sur les sites de référence. */
 function SectionCta({ primary, t }: { primary: Primary; t: T }) {
   return (
-    <div className="mt-8 flex flex-col items-center gap-3">
+    <div data-zone="Milieu de page" className="mt-8 flex flex-col items-center gap-3">
       <CtaButton href={primary.href} size="md">
         {primary.label}
         <ArrowRight className="size-4" />
@@ -185,7 +188,7 @@ function SectionCta({ primary, t }: { primary: Primary; t: T }) {
 
 function Steps({ t }: { t: T }) {
   return (
-    <section id="comment-ca-marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
+    <section id="comment-ca-marche" data-zone="Comment ça marche" className="scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       {/* Même cadre que le hero : presque bord à bord, même fond et même grain */}
       {/* overflow-clip et non overflow-hidden : hidden casserait le menu collant (position: sticky) */}
       <div className="relative isolate overflow-clip rounded-[28px] bg-[#06100c] sm:rounded-[36px] lg:rounded-[40px]">
@@ -261,7 +264,7 @@ const personas = (t: T): Persona[] => [
 
 function Audiences({ t }: { t: T }) {
   return (
-    <section id="pour-qui" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
+    <section id="pour-qui" data-zone="Pour qui" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-12 sm:px-3 sm:pt-20">
       <SectionHeading
         eyebrow={t("Pour qui", "Who it's for")}
         title={t("Fait pour ceux qui vendent leur expertise.", "Built for people who sell their expertise.")}
@@ -460,7 +463,7 @@ function faqItems(signedIn: boolean, t: T): { q: string; a: React.ReactNode }[] 
 
 function Faq({ signedIn, t }: { signedIn: boolean; t: T }) {
   return (
-    <section id="faq" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-24">
+    <section id="faq" data-zone="FAQ" className="mx-auto max-w-[1304px] scroll-mt-24 px-2 pt-16 sm:px-3 sm:pt-24">
       <div className="grid gap-8 px-3 sm:px-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14 lg:px-6">
         <SectionHeading eyebrow="FAQ" title={t("Tes questions, nos réponses.", "Your questions, answered.")} align="left" small />
         <div className="divide-y divide-border border-y border-border">
@@ -485,7 +488,7 @@ function Faq({ signedIn, t }: { signedIn: boolean; t: T }) {
 
 function FinalCta({ primary, t }: { primary: Primary; t: T }) {
   return (
-    <section className="px-2 pt-12 sm:px-3 sm:pt-20">
+    <section data-zone="Appel final" className="px-2 pt-12 sm:px-3 sm:pt-20">
       {/* Bloc sombre et compact : presque noir, grain du hero, fine trame de points éclairée en haut au centre */}
       <div className="relative isolate overflow-hidden rounded-[28px] bg-[#040806] px-5 py-14 text-center ring-1 ring-white/[0.08] sm:rounded-[36px] sm:py-16 lg:rounded-[40px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">

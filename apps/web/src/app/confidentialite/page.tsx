@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MeasureChoice } from "@/components/measure/measure-choice";
 import { LEGAL, LegalPage } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
@@ -16,6 +17,10 @@ export default function ConfidentialitePage() {
         <h2>Ce qu&apos;on collecte et pourquoi</h2>
         <ul className="list-disc pl-5">
           <li>Liste d&apos;attente : ton adresse email, pour te prévenir quand ton accès est prêt.</li>
+          <li>
+            Visites du site public : pages vues, boutons cliqués, site de provenance et type d&apos;appareil, pour améliorer le site.
+            Voir « Mesure d&apos;audience ».
+          </li>
           <li>Compte : ton email et les informations que tu renseignes (activité, offres, préparations), pour faire fonctionner le service.</li>
           <li>
             Appels : la transcription, seulement quand tu lances le copilote, pour te proposer des réponses et ton historique.
@@ -79,6 +84,16 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Cookies</h2>
         <p>Uniquement les cookies nécessaires à ta connexion. Aucun cookie publicitaire ni de mesure d&apos;audience.</p>
+      </section>
+      <section id="mesure">
+        <h2>Mesure d&apos;audience</h2>
+        <p>
+          On compte les visites et les clics sur les pages publiques du site, sans cookie et sans service externe. Rien n&apos;est
+          mesuré dans l&apos;espace connecté ni pendant tes appels. Ton adresse IP et ton navigateur servent à calculer une empreinte
+          qui change chaque jour ; ils ne sont pas enregistrés, et la clé de calcul est supprimée le lendemain. Les données de visite
+          sont conservées 13 mois au maximum.
+        </p>
+        <MeasureChoice />
       </section>
     </LegalPage>
   );
