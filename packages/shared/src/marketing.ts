@@ -46,7 +46,7 @@ export const marketingPages = {
   "/guides/premier-rendez-vous": "Réussir son premier rendez-vous",
   "/bibliotheque-objections": "Bibliothèque d’objections",
   "/tarifs": "Tarifs",
-  "/affiliation": "Affiliation",
+  "/rewards": "Rewards",
   "/roadmap": "Feuille de route",
   "/nouveautes": "Nouveautés",
   "/contact": "Contact",

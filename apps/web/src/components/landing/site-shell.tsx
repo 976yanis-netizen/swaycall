@@ -125,7 +125,7 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
       group("Solutions", [...children("/solutions"), "/solutions"]),
       group("Outils gratuits", [...children("/outils").slice(0, 6), "/outils"]),
       group("Ressources", ["/exemples", "/guides", ...children("/guides"), "/bibliotheque-objections"]),
-      group("SwayCall", ["/a-propos", "/affiliation", "/roadmap", "/nouveautes", "/contact", "/securite"]),
+      group("SwayCall", ["/a-propos", "/rewards", "/roadmap", "/nouveautes", "/contact", "/securite"]),
       {
         title: "Accès",
         links: [

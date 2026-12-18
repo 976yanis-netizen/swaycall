@@ -479,6 +479,240 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rewards_admin_log": {
+                  Row: {
+                    "action": string,"admin_id": string | null,"created_at": string,"details": Json | null,"id": number,"target": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"admin_id"?: string | null,"created_at"?: string,"details"?: Json | null,"id"?: never,"target"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"admin_id"?: string | null,"created_at"?: string,"details"?: Json | null,"id"?: never,"target"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rewards_events": {
+                  Row: {
+                    "created_at": string,"description": string,"ends_at": string,"id": string,"multiplier": number,"starts_at": string,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"ends_at": string,"id"?: string,"multiplier"?: number,"starts_at": string,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"ends_at"?: string,"id"?: string,"multiplier"?: number,"starts_at"?: string,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rewards_items": {
+                  Row: {
+                    "category": string,"cost": number,"created_at": string,"description": string,"digital_content": string | null,"ends_at": string | null,"fulfillment": string,"id": string,"image_path": string | null,"per_member_limit": number,"slug": string,"sort": number,"starts_at": string | null,"status": string,"stock": number | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"cost": number,"created_at"?: string,"description"?: string,"digital_content"?: string | null,"ends_at"?: string | null,"fulfillment"?: string,"id"?: string,"image_path"?: string | null,"per_member_limit"?: number,"slug": string,"sort"?: number,"starts_at"?: string | null,"status"?: string,"stock"?: number | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string,"cost"?: number,"created_at"?: string,"description"?: string,"digital_content"?: string | null,"ends_at"?: string | null,"fulfillment"?: string,"id"?: string,"image_path"?: string | null,"per_member_limit"?: number,"slug"?: string,"sort"?: number,"starts_at"?: string | null,"status"?: string,"stock"?: number | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rewards_ledger": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string | null,"id": number,"idem_key": string,"kind": string,"label": string,"member_id": string,"ref_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: never,"idem_key": string,"kind": string,"label": string,"member_id": string,"ref_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: never,"idem_key"?: string,"kind"?: string,"label"?: string,"member_id"?: string,"ref_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_ledger_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_login_tokens": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"member_id": string,"token_hash": string,"used_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at": string,"member_id": string,"token_hash": string,"used_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"member_id"?: string,"token_hash"?: string,"used_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_login_tokens_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_members": {
+                  Row: {
+                    "created_at": string,"display_name": string | null,"email": string,"email_canonical": string,"hide_from_leaderboard": boolean,"id": string,"last_seen_at": string | null,"linked_at": string | null,"referral_code": string,"referred_by": string | null,"signup_device_hash": string | null,"signup_ip_hash": string | null,"status": string,"user_id": string | null,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name"?: string | null,"email": string,"email_canonical": string,"hide_from_leaderboard"?: boolean,"id"?: string,"last_seen_at"?: string | null,"linked_at"?: string | null,"referral_code": string,"referred_by"?: string | null,"signup_device_hash"?: string | null,"signup_ip_hash"?: string | null,"status"?: string,"user_id"?: string | null,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string | null,"email"?: string,"email_canonical"?: string,"hide_from_leaderboard"?: boolean,"id"?: string,"last_seen_at"?: string | null,"linked_at"?: string | null,"referral_code"?: string,"referred_by"?: string | null,"signup_device_hash"?: string | null,"signup_ip_hash"?: string | null,"status"?: string,"user_id"?: string | null,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_members_referred_by_fkey"
+      columns: ["referred_by"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_mission_completions": {
+                  Row: {
+                    "answers": Json | null,"created_at": string,"id": string,"member_id": string,"mission_id": string,"period_key": string,"points": number | null,"proof": string | null,"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: Json | null,"created_at"?: string,"id"?: string,"member_id": string,"mission_id": string,"period_key": string,"points"?: number | null,"proof"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "answers"?: Json | null,"created_at"?: string,"id"?: string,"member_id"?: string,"mission_id"?: string,"period_key"?: string,"points"?: number | null,"proof"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_mission_completions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rewards_mission_completions_mission_id_fkey"
+      columns: ["mission_id"]
+isOneToOne: false
+      referencedRelation: "rewards_missions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_missions": {
+                  Row: {
+                    "action_label": string | null,"action_url": string | null,"auto_rule": string | null,"cadence": string,"created_at": string,"description": string,"ends_at": string | null,"event_id": string | null,"icon": string,"id": string,"max_per_member": number | null,"points": number,"proof": string,"questions": NonNullable<Json>,"slug": string,"sort": number,"starts_at": string | null,"status": string,"title": string,"updated_at": string,"validation": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_label"?: string | null,"action_url"?: string | null,"auto_rule"?: string | null,"cadence"?: string,"created_at"?: string,"description"?: string,"ends_at"?: string | null,"event_id"?: string | null,"icon"?: string,"id"?: string,"max_per_member"?: number | null,"points": number,"proof"?: string,"questions"?: NonNullable<Json>,"slug": string,"sort"?: number,"starts_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"validation"?: string
+                  }
+                  Update: {
+                    "action_label"?: string | null,"action_url"?: string | null,"auto_rule"?: string | null,"cadence"?: string,"created_at"?: string,"description"?: string,"ends_at"?: string | null,"event_id"?: string | null,"icon"?: string,"id"?: string,"max_per_member"?: number | null,"points"?: number,"proof"?: string,"questions"?: NonNullable<Json>,"slug"?: string,"sort"?: number,"starts_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"validation"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_missions_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "rewards_events"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_redemptions": {
+                  Row: {
+                    "cancelled_at": string | null,"cost": number,"created_at": string,"fulfilled_at": string | null,"id": string,"item_id": string,"member_id": string,"note": string | null,"shipping": Json | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_at"?: string | null,"cost": number,"created_at"?: string,"fulfilled_at"?: string | null,"id"?: string,"item_id": string,"member_id": string,"note"?: string | null,"shipping"?: Json | null,"status"?: string
+                  }
+                  Update: {
+                    "cancelled_at"?: string | null,"cost"?: number,"created_at"?: string,"fulfilled_at"?: string | null,"id"?: string,"item_id"?: string,"member_id"?: string,"note"?: string | null,"shipping"?: Json | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_redemptions_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "rewards_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rewards_redemptions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_referrals": {
+                  Row: {
+                    "available_at": string,"created_at": string,"credited_at": string | null,"flags": (string)[],"id": string,"referee_id": string,"referrer_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "available_at": string,"created_at"?: string,"credited_at"?: string | null,"flags"?: (string)[],"id"?: string,"referee_id": string,"referrer_id": string,"status"?: string
+                  }
+                  Update: {
+                    "available_at"?: string,"created_at"?: string,"credited_at"?: string | null,"flags"?: (string)[],"id"?: string,"referee_id"?: string,"referrer_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_referrals_referee_id_fkey"
+      columns: ["referee_id"]
+isOneToOne: true
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rewards_referrals_referrer_id_fkey"
+      columns: ["referrer_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_sessions": {
+                  Row: {
+                    "created_at": string,"expires_at": string,"member_id": string,"revoked_at": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at": string,"member_id": string,"revoked_at"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string,"member_id"?: string,"revoked_at"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rewards_sessions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rewards_settings": {
+                  Row: {
+                    "id": boolean,"referee_bonus": number,"referral_hold_hours": number,"referral_weekly_cap": number,"signups_per_ip_daily": number,"tiers": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"referee_bonus"?: number,"referral_hold_hours"?: number,"referral_weekly_cap"?: number,"signups_per_ip_daily"?: number,"tiers"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"referee_bonus"?: number,"referral_hold_hours"?: number,"referral_weekly_cap"?: number,"signups_per_ip_daily"?: number,"tiers"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_events": {
                   Row: {
                     "created_at": string,"day": string,"device": string | null,"id": number,"kind": string,"label": string | null,"path": string,"source": string | null,"visitor": string,"zone": string | null
@@ -575,17 +809,23 @@ isOneToOne: false
                   ]
                 },"waitlist_entries": {
                   Row: {
-                    "activity": string | null,"created_at": string,"email": string,"first_name": string | null,"id": string,"invited_at": string | null
+                    "activity": string | null,"created_at": string,"email": string,"first_name": string | null,"id": string,"invited_at": string | null,"rewards_member_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity"?: string | null,"created_at"?: string,"email": string,"first_name"?: string | null,"id"?: string,"invited_at"?: string | null
+                    "activity"?: string | null,"created_at"?: string,"email": string,"first_name"?: string | null,"id"?: string,"invited_at"?: string | null,"rewards_member_id"?: string | null
                   }
                   Update: {
-                    "activity"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string | null,"id"?: string,"invited_at"?: string | null
+                    "activity"?: string | null,"created_at"?: string,"email"?: string,"first_name"?: string | null,"id"?: string,"invited_at"?: string | null,"rewards_member_id"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "waitlist_entries_rewards_member_id_fkey"
+      columns: ["rewards_member_id"]
+isOneToOne: false
+      referencedRelation: "rewards_members"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"workspace_members": {
                   Row: {
@@ -653,6 +893,31 @@ isOneToOne: false
                            },
 "record_site_event":
 { Args: { "p_agent": string,"p_device"?: string,"p_ip": string,"p_kind": string,"p_label"?: string,"p_path": string,"p_source"?: string,"p_zone"?: string }; Returns: boolean
+                           },
+"rewards_cancel_redemption":
+{ Args: { "p_admin": string,"p_redemption": string }; Returns: boolean
+                           },
+"rewards_canonical_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"rewards_leaderboard":
+{ Args: { "p_limit"?: number,"p_month": boolean }; Returns: {
+              "display_name": string,"member_id": string,"points": number,"rank": number,"referral_code": string
+            }[]
+                           },
+"rewards_member_rank":
+{ Args: { "p_member": string,"p_month": boolean }; Returns: number
+                           },
+"rewards_member_totals":
+{ Args: { "p_member": string }; Returns: {
+              "balance": number,"earned": number,"earned_month": number
+            }[]
+                           },
+"rewards_redeem":
+{ Args: { "p_item": string,"p_member": string,"p_shipping"?: Json }; Returns: Json
+                           },
+"rewards_stats":
+{ Args: { "p_days": number }; Returns: Json
                            },
 "set_default_copilot_profile":
 { Args: { "p_profile_id": string }; Returns: undefined

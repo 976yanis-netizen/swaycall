@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // L'ancienne page Affiliation est remplacée par le programme Rewards.
+    return [{ source: "/affiliation", destination: "/rewards", permanent: true }];
+  },
   async headers() {
     return [
       {
