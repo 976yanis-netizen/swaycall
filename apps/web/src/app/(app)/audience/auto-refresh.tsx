@@ -3,10 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-// 10 s : assez court pour le bloc « En direct », sans charge notable (page réservée à l'administratrice).
-const EVERY_MS = 10_000;
+// 5 s : un visiteur apparaît dans « En direct » quelques secondes après son arrivée (page réservée à l'administratrice).
+const EVERY_MS = 5_000;
 
-/** Recharge les chiffres toutes les 10 s, seulement quand l'onglet est visible, et dès qu'on y revient. */
+/** Recharge les chiffres toutes les 5 s, seulement quand l'onglet est visible, et dès qu'on y revient. */
 export function AutoRefresh({ updatedAt }: { updatedAt: string }) {
   const router = useRouter();
   useEffect(() => {

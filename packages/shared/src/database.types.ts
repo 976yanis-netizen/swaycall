@@ -727,6 +727,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"site_presence": {
+                  Row: {
+                    "device": string | null,"first_seen": string,"last_seen": string,"path": string,"source": string | null,"visitor": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "device"?: string | null,"first_seen"?: string,"last_seen"?: string,"path": string,"source"?: string | null,"visitor": string
+                  }
+                  Update: {
+                    "device"?: string | null,"first_seen"?: string,"last_seen"?: string,"path"?: string,"source"?: string | null,"visitor"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_salts": {
                   Row: {
                     "day": string,"salt": string
@@ -922,11 +936,17 @@ isOneToOne: false
 "set_default_copilot_profile":
 { Args: { "p_profile_id": string }; Returns: undefined
                            },
+"site_fingerprint":
+{ Args: { "p_agent": string,"p_ip": string }; Returns: string
+                           },
 "site_stats":
 { Args: { "p_days": number }; Returns: Json
                            },
 "storage_workspace_id":
 { Args: { "object_name": string }; Returns: string
+                           },
+"touch_site_presence":
+{ Args: { "p_agent": string,"p_device"?: string,"p_ip": string,"p_path": string,"p_present": boolean,"p_source"?: string }; Returns: undefined
                            }
           }
           Enums: {

@@ -2,17 +2,14 @@ import { siteEventSchema } from "@swaycall/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp } from "@/lib/server/rate-limit";
 import { logError } from "@/lib/server/log";
+import { deviceOf, isMeasurableRequest } from "@/lib/server/measure";
 
-const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|facebookexternalhit|whatsapp/i;
 const done = () => new Response(null, { status: 204 });
 
 /** Mesure d'audience du site public, sans cookie. Répond toujours 204 : rien à apprendre de la réponse. */
 export async function POST(request: Request) {
-  // Uniquement depuis nos propres pages.
-  const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return done();
   const agent = request.headers.get("user-agent") ?? "";
-  if (!agent || BOTS.test(agent)) return done();
+  if (!isMeasurableRequest(request, agent)) return done();
 
   try {
     const raw = await request.text();
@@ -28,7 +25,7 @@ export async function POST(request: Request) {
       p_label: label,
       p_zone: zone,
       p_source: source,
-      p_device: /mobile|android|iphone|ipad/i.test(agent) ? "mobile" : "ordinateur",
+      p_device: deviceOf(agent),
     });
     if (error) throw error;
   } catch (e) {

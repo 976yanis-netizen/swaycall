@@ -381,6 +381,14 @@ export const siteEventSchema = z
   .refine((e) => e.kind !== "click" || e.label, { message: "Un clic doit avoir un libellé." });
 export type SiteEventInput = z.input<typeof siteEventSchema>;
 
+/** Présence en direct : page ouverte (present) ou quittée. */
+export const sitePresenceSchema = z.object({
+  present: z.boolean(),
+  path: z.enum(MEASURED_PATHS),
+  source: shortText(100),
+});
+export type SitePresenceInput = z.input<typeof sitePresenceSchema>;
+
 /** Outil gratuit du site public, généré par l'IA : la page de l'outil et les valeurs de ses champs, dans l'ordre. */
 export const freeToolRequestSchema = z.object({
   path: z.string().startsWith("/outils/").max(80),
