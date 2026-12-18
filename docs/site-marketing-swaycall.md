@@ -58,7 +58,7 @@ Les pages sur les fonctions futures présentent des exercices ou des exemples et
 | Réussir son premier rendez-vous | `/guides/premier-rendez-vous` |
 | Bibliothèque d’objections | `/bibliotheque-objections` |
 | Tarifs | `/tarifs` |
-| Affiliation | `/affiliation` |
+| Rewards (programme de points, remplace l’Affiliation) | `/rewards` |
 | Feuille de route | `/roadmap` |
 | Nouveautés | `/nouveautes` |
 | Contact | `/contact` |
