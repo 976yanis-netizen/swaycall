@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { ArrowRight, Check, CircleCheck, Copy, Link2, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -100,6 +101,14 @@ type Question = { label: string; options: string[] };
 /** Envoi d'une mission : questionnaire, lien ou texte selon la mission. */
 export function MissionForm({ missionId, validation, proof, questions }: { missionId: string; validation: string; proof: string; questions: Question[] }) {
   const [state, action] = useActionState<ActionResult | null, FormData>(submitMission, null);
+  const router = useRouter();
+  // Message d'abord, puis rafraîchissement : la carte passe à son nouvel état et le solde se met à jour.
+  useEffect(() => {
+    if (!state?.ok) return;
+    if (state.message) toast.success(state.message);
+    const t = setTimeout(() => router.refresh(), 1200);
+    return () => clearTimeout(t);
+  }, [state, router]);
   if (state?.ok) return <Success>{state.message}</Success>;
   return (
     <form action={action} className="rw-mission-form">
@@ -153,6 +162,13 @@ function syncAnswer(form: HTMLFormElement | null, index: number, value: string) 
 export function RedeemForm({ itemId, shipping, disabled, label }: { itemId: string; shipping: boolean; disabled: boolean; label: string }) {
   const [state, action] = useActionState(redeemItem, null);
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    if (!state?.ok) return;
+    if (state.message) toast.success(state.message);
+    const t = setTimeout(() => router.refresh(), 1200);
+    return () => clearTimeout(t);
+  }, [state, router]);
   if (state?.ok) return <Success>{state.message}</Success>;
   if (shipping && !open) {
     return (

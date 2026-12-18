@@ -7,7 +7,7 @@ export const LEGAL = {
   siren: "992 563 106",
   address: "7F rue de l'Ermitage, 76700 Rogerville",
   email: "teamswaycall@gmail.com",
-  updated: "16 décembre 2026",
+  updated: "18 décembre 2026",
 };
 
 /** Mise en page sobre des pages légales : logo, titre, texte court. */

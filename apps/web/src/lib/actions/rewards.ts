@@ -189,7 +189,7 @@ export async function submitMission(_: ActionResult | null, formData: FormData):
     if (error) throw error;
     if (!completion) return fail("Mission déjà envoyée.");
     if (approved) await credit(member.id, points, "mission", mission.title, completion.id, `mission:${completion.id}`);
-    revalidatePath("/rewards/espace", "layout");
+    // Pas de revalidatePath ici : le formulaire affiche d'abord son message, puis rafraîchit la page.
     return {
       ok: true,
       message: approved ? `Bravo, +${points} points !` : "Merci ! L'équipe vérifie ton envoi, tes points arrivent dès validation.",
@@ -237,7 +237,6 @@ export async function redeemItem(_: ActionResult | null, formData: FormData): Pr
     if (error) throw error;
     const result = data as { error?: string; redemption?: string };
     if (result.error) return fail(REDEEM_ERRORS[result.error] ?? "Échange impossible.");
-    revalidatePath("/rewards/espace", "layout");
     return { ok: true, message: "C'est à toi ! Retrouve ta récompense dans ton historique." };
   } catch (e) {
     logError("rewards-redeem", e);

@@ -56,7 +56,7 @@ export default async function RewardsOverview() {
 
       {goal && (
         <div className="rw-card mt-6 flex flex-wrap items-center gap-5">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[240px] flex-1">
             <small className="text-[13px] font-semibold text-muted-foreground">Prochaine récompense</small>
             <h3 className="mt-1 text-[18px] font-extrabold tracking-tight">{goal.title}</h3>
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#eef3f0]">

@@ -155,7 +155,7 @@ Points d'attention :
   NEXT_PUBLIC_APP_URL=https://<url du worker ou app.swaycall.fr>
   NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=false
   ```
-- **Les secrets se mettent dans Cloudflare**, jamais dans un fichier du build : tableau de bord Cloudflare > Workers > `swaycall-web` > Settings > Variables and Secrets, type « Secret » : `SUPABASE_SECRET_KEY` (obligatoire), puis `OPENAI_API_KEY` et les autres variables serveur de `.env.example` au besoin.
+- **Les secrets se mettent dans Cloudflare**, jamais dans un fichier du build : tableau de bord Cloudflare > Workers > `swaycall-web` > Settings > Variables and Secrets, type « Secret » : `SUPABASE_SECRET_KEY` (obligatoire), puis `OPENAI_API_KEY` et les autres variables serveur de `.env.example` au besoin. Pour le programme Rewards : `RESEND_API_KEY` (clé API Resend, domaine swaycall.fr vérifié), qui envoie les liens de connexion.
 - Une variable `NEXT_PUBLIC_*` modifiée demande un nouveau build et un nouveau déploiement.
 - Le `proxy.ts` (rafraîchissement de session) tourne en mode Node, signalé « expérimental » par OpenNext : testé en local avec `pnpm cf:preview` (connexion, pages protégées, server actions).
 - Après la mise en ligne : Supabase > Authentication > URL Configuration, mets la Site URL sur l'adresse publique et ajoute `<adresse>/**` aux Redirect URLs. Même chose pour les origines Google OAuth quand il sera activé, et `WXT_APP_URL` pour l'extension.

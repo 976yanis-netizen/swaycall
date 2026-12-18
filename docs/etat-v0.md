@@ -61,6 +61,17 @@ Mis à jour le 17 décembre 2026.
 - Transcription OpenAI en temps réel (partiels et finaux, par source, reconnexion, limites) ; segments sauvegardés et visibles dans l'app.
 - Mode démonstration clairement identifié ; six types de cartes de suggestions ; retour utile / pas utile enregistré.
 
+### Programme Rewards (site vitrine, 18/12)
+
+- Remplace la page Affiliation (`/affiliation` redirige vers `/rewards`). Vit entièrement sur le site vitrine : aucune page de l'application n'est modifiée.
+- Compte Rewards distinct du compte SwayCall : connexion par lien e-mail à usage unique (15 min, jeton stocké en empreinte, consommé au clic sur un bouton pour résister aux antivirus de messagerie), cookie `sc_rewards` httpOnly de 30 jours. E-mails envoyés par l'API Resend (`RESEND_API_KEY`) ; sans clé en local, le lien s'affiche dans la console du serveur.
+- Inscription commune avec la liste d'attente (`enrollMember`) : une adresse = une entrée de liste d'attente + un membre. Les inscrits existants sont repris par la migration et reçoivent leurs points à leur première connexion.
+- Espace membre `/rewards/espace` : vue d'ensemble (solde, palier, progression), missions (automatiques, questionnaire validé à l'envoi, preuve vérifiée par l'équipe ; permanentes, hebdomadaires, répétables, événements avec multiplicateur), boutique (drops, stocks, limite par membre, échange transactionnel en SQL), parrainage, classement (mois et général, pseudonyme, retrait possible), historique.
+- Administration `/rewards/admin` (comptes `app_admins`) : statistiques, validations, membres (ajustement, suspension), missions, récompenses avec visuel (stockage public `rewards`), échanges (remise, annulation remboursée), parrainages signalés, événements, réglages. Actions tracées dans `rewards_admin_log`.
+- Anti-fraude : points après confirmation de l'adresse, adresses jetables refusées, adresse canonique (Gmail), limite d'inscriptions par réseau, empreintes salées réseau et appareil, parrainages signalés en attente de décision, période de vérification et plafond hebdomadaire, grand livre à clé unique (pas de double attribution).
+- Testé en local le 18/12 (Playwright) : inscription depuis `/rewards` et un lien de parrainage, connexion par lien, questionnaire (+50), retour produit validé, partage refusé avec motif, parrainage signalé « même réseau » puis accepté (+150 parrain, +50 filleul), échange « Accès anticipé » (stock 100 → 99, adresse ajoutée à `beta_invitations`), variante `+` d'une adresse existante sans doublon. `pnpm test:rls` : 82 contrôles, dont les tables et fonctions Rewards.
+- Limites : les avantages d'abonnement (mois offerts, réductions, heures) sont réservés jusqu'à l'existence de la facturation ; association à un compte SwayCall seulement avec la même adresse ; « Suivre sur LinkedIn / X » est vérifié à la main (pas d'API d'abonnés) ; site en français uniquement. Captures : `apercus/rewards/`.
+
 ## Fonctionnalités expérimentales
 
 - **Moteur de suggestions OpenAI** (`SUGGESTIONS_ENGINE=openai`), désactivé par défaut, signalé « expérimental » dans l'extension.
@@ -123,6 +134,7 @@ Légende : **Testé** = exécuté automatiquement dans un vrai Chrome (headless)
 4. **Limites** : baisser `TRANSCRIPTION_MAX_SESSION_MINUTES` à 1 et vérifier l'arrêt propre.
 5. **Moteur expérimental** : `SUGGESTIONS_ENGINE=openai`, vérifier la pertinence et le repli en cas d'erreur.
 6. **Supabase hébergé** : migrations poussées, hook activé, e-mails reçus via SMTP.
+7. **Rewards en ligne** : après la migration `20261218150000_rewards.sql` et le secret `RESEND_API_KEY`, s'inscrire sur `/rewards`, recevoir le lien, ouvrir l'espace ; publier les missions sociales (liens LinkedIn et X) et les récompenses depuis `/rewards/admin`.
 
 ## Prochaines étapes techniques
 

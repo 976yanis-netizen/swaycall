@@ -20,3 +20,9 @@ export const formatWhen = (iso: string) => dateFmt.format(new Date(iso));
 export const formatDay = (iso: string) => dayFmt.format(new Date(iso));
 
 export const ordinal = (n: number) => (n === 1 ? "1er" : `${nf.format(n)}e`);
+export const FLAG_LABEL: Record<string, string> = {
+  meme_reseau: "Même réseau que le parrain",
+  meme_appareil: "Même appareil que le parrain",
+  parrain_inactif: "Parrain suspendu ou non confirmé",
+};
+export const flagsText = (flags: string[]) => flags.map((f) => FLAG_LABEL[f] ?? f).join(", ");
