@@ -70,6 +70,12 @@ export default function ConfidentialitePage() {
       <section>
         <h2>Combien de temps</h2>
         <p>
+          Programme Rewards : ton adresse, ton pseudonyme éventuel, tes missions, points, échanges et parrainages, tant que tu
+          participes au programme. Pour lutter contre la fraude (comptes multiples, auto-parrainage), seules des empreintes non
+          réversibles de ton réseau et de ton navigateur sont conservées, jamais l&apos;adresse IP en clair. L&apos;adresse de
+          livraison d&apos;un produit physique sert uniquement à l&apos;envoi.
+        </p>
+        <p>
           Liste d&apos;attente : jusqu&apos;à ce que tu demandes sa suppression. Compte et transcriptions : tant que ton compte
           existe, ou selon la durée de conservation que tu choisis dans tes paramètres.
         </p>

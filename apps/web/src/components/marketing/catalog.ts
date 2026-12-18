@@ -47,9 +47,9 @@ const pages: Partial<Record<MarketingPath, [string, string]>> = {
     "Accède à la bêta privée.",
     "SwayCall ouvre progressivement les accès. Inscris-toi pour être prévenu quand tu pourras essayer le copilote sur tes appels.",
   ],
-  "/affiliation": [
-    "Envie de faire découvrir SwayCall ?",
-    "Le programme d’affiliation est en préparation. Présente-nous ton audience et la façon dont tu aimerais lui montrer le produit.",
+  "/rewards": [
+    "Fais grandir SwayCall, gagne des récompenses.",
+    "Rejoins le programme, réalise des missions, invite tes contacts et échange tes points contre des mois offerts, des accès anticipés et des ressources commerciales.",
   ],
   "/roadmap": [
     "Ce que l’on construit pour tes appels.",

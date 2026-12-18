@@ -18,6 +18,8 @@ const PUBLIC_PREFIXES = [
   "/api/mesure",
   // Outils gratuits du site public (IA limitée par adresse IP).
   "/api/outils",
+  // Programme Rewards du site vitrine : session propre (cookie), vérifiée par chaque page.
+  "/rewards",
   "/confidentialite",
   "/mentions-legales",
   // Version anglaise du site public.

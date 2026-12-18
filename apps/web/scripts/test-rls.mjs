@@ -92,6 +92,29 @@ try {
   const forgedEvent = await anon.rpc("record_site_event", { p_kind: "view", p_path: "/", p_ip: "1.1.1.1", p_agent: "x" });
   check("un visiteur anonyme ne peut pas écrire directement un événement d'audience", Boolean(forgedEvent.error));
 
+  // Rewards : tables et fonctions réservées au serveur (session Rewards propre, vérifiée côté serveur).
+  const rewardsTables = ["rewards_settings", "rewards_members", "rewards_login_tokens", "rewards_sessions", "rewards_ledger", "rewards_events",
+    "rewards_missions", "rewards_mission_completions", "rewards_referrals", "rewards_items", "rewards_redemptions", "rewards_admin_log"];
+  for (const table of rewardsTables) {
+    const read = await a.from(table).select("*");
+    check(`${table} n'est pas lisible par les utilisateurs`, Boolean(read.error) || (read.data ?? []).length === 0);
+    const anonRead = await anon.from(table).select("*");
+    check(`${table} n'est pas lisible par un visiteur anonyme`, Boolean(anonRead.error) || (anonRead.data ?? []).length === 0);
+  }
+  const forgedPoints = await anon.from("rewards_ledger").insert({ member_id: crypto.randomUUID(), amount: 1000, kind: "adjustment", label: "x", idem_key: `x-${stamp}` });
+  check("un visiteur anonyme ne peut pas se créditer des points", Boolean(forgedPoints.error));
+  const forgedMember = await a.from("rewards_members").insert({ email: `intrus-rw-${stamp}@example.com`, email_canonical: `intrus-rw-${stamp}@example.com`, referral_code: "ABCDEFGH" });
+  check("un utilisateur ne peut pas créer de membre Rewards directement", Boolean(forgedMember.error));
+  for (const [fn, args] of [
+    ["rewards_redeem", { p_member: crypto.randomUUID(), p_item: crypto.randomUUID() }],
+    ["rewards_stats", { p_days: 7 }],
+    ["rewards_leaderboard", { p_month: true }],
+    ["rewards_cancel_redemption", { p_redemption: crypto.randomUUID(), p_admin: userA }],
+  ]) {
+    const call = await a.rpc(fn, args);
+    check(`un utilisateur ne peut pas appeler ${fn}`, Boolean(call.error));
+  }
+
   for (const table of ["offers", "workspaces", "beta_invitations", "waitlist_entries", "extension_sessions"]) {
     const { data } = await anon.from(table).select("*");
     check(`un visiteur anonyme ne lit rien dans ${table}`, (data ?? []).length === 0);

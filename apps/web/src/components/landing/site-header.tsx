@@ -118,7 +118,7 @@ export function SiteHeader({ signedIn, primary, page }: { signedIn: boolean; pri
     locale === "fr"
       ? [
           ["/tarifs", "Tarifs"],
-          ["/affiliation", "Affiliation"],
+          ["/rewards", "Rewards"],
         ]
       : [
           ["/en#fonctionnalites", "Features"],

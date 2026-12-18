@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createEmailLinkClient } from "@/lib/supabase/email-link";
 import { safeNext } from "@/lib/supabase/proxy";
+import { enrollMember } from "@/lib/server/rewards/core";
 import { publicEnv } from "@/lib/env";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
 import { logError } from "@/lib/server/log";
@@ -110,23 +111,24 @@ export async function joinWaitlist(_: ActionResult | null, formData: FormData): 
     if (parsed.error.issues.some((i) => i.path[0] === "website")) return done;
     return fail(parsed.error.issues[0]?.message ?? "Vérifie les informations saisies.");
   }
-  const { email, firstName, activity } = parsed.data;
+  const { email } = parsed.data;
 
   const ip = await clientIp();
   if (!(await rateLimit(`waitlist-ip:${ip}`, 10, 3600)) || !(await rateLimit(`waitlist-email:${email}`, 3, 3600))) {
     return fail("Trop de demandes. Réessaie un peu plus tard.");
   }
 
-  try {
-    const admin = createAdminClient();
-    // Table sans espace de travail (publique, côté serveur uniquement) ; doublon ignoré.
-    const { error } = await admin
-      .from("waitlist_entries")
-      .upsert({ email, first_name: firstName, activity }, { onConflict: "email", ignoreDuplicates: true });
-    if (error) throw error;
-  } catch (e) {
-    logError("waitlist", e);
-    return fail("Impossible d'enregistrer ton inscription pour le moment. Réessaie dans un instant.");
+  // Inscription commune avec Rewards : même adresse, un seul membre, lien d'activation envoyé.
+  const outcome = await enrollMember(email, { source: "waitlist" });
+  if (outcome === "disposable") return fail("Utilise une adresse e-mail durable : les adresses jetables ne sont pas acceptées.");
+  if (outcome === "rate_limited") return fail("Trop d'inscriptions depuis ce réseau aujourd'hui. Réessaie demain.");
+  if (outcome === "error") return fail("Impossible d'enregistrer ton inscription pour le moment. Réessaie dans un instant.");
+  if (outcome === "sent") {
+    return {
+      ok: true,
+      message:
+        "C'est noté, tu fais partie de la liste d'attente ! Vérifie ta boîte mail : ton lien pour activer ton espace Rewards et récupérer tes premiers points t'attend.",
+    };
   }
   return done;
 }

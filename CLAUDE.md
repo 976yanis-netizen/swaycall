@@ -29,7 +29,7 @@ pnpm invite ajouter|retirer|liste <email>
 - **Pas de fausses fonctionnalités** : aucun bouton inactif, aucune statistique inventée, aucune analyse IA simulée présentée comme réelle. Ce qui est futur est marqué « Bientôt disponible » et les aperçus sont étiquetés illustratifs.
 - Pas d'emoji comme icône, pas de chat IA généraliste, **pas de chronomètre visible pendant l'appel**, pas de questions libres au copilote pendant l'appel (seul le bouton « Aide » demande une suggestion, sans texte saisi). Aucun son.
 - Le mode démonstration doit toujours être clairement identifié.
-- Hors périmètre V0 : paiement, Stripe, crédits, back-office, équipes et rôles, CRM, calendrier, apps natives, coaching avancé, détection automatique des réunions, RAG complexe, vidéo.
+- Hors périmètre V0 : paiement, Stripe, crédits, back-office, équipes et rôles, CRM, calendrier, apps natives, coaching avancé, détection automatique des réunions, RAG complexe, vidéo. Exception décidée le 18/12 : le programme Rewards du site vitrine (`/rewards`, points, boutique, administration `/rewards/admin`), séparé de l'application.
 
 ## Règles de sécurité
 

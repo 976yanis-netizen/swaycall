@@ -11,7 +11,7 @@ import { guides } from "./guides";
 import { tools } from "./tools";
 import { describe } from "./catalog";
 import { Demo, Objections } from "./demo";
-import { Partner, Directory } from "./directory";
+import { Directory } from "./directory";
 import { Workbench, Training } from "./workbench";
 import { ProductView, Meet } from "./product-view";
 import { FAQ, Rows, Related, More, Pricing, Results } from "./blocks";
@@ -262,29 +262,6 @@ export function Content({ path, primary }: { path: MarketingPath; primary: Prima
           <Related paths={["/demo", "/outils", "/contact", "/roadmap"]} />
         </>
       );
-    case "/affiliation":
-      return (
-        <>
-          <Partner email={LEGAL.email} />
-          <section className="mk-block">
-            <h2>À qui s’adresse le programme ?</h2>
-            <p className="max-w-2xl">
-              Tu formes des indépendants, accompagnes une équipe commerciale ou publies des contenus sur la vente ? Pour illustrer un
-              atelier, tu peux déjà partager ces ressources publiques.
-            </p>
-            <Rows paths={["/demo", "/guides", "/exemples", "/outils"]} />
-          </section>
-          <FAQ
-            items={[
-              [
-                "Puis-je déjà obtenir un lien affilié ?",
-                "Le programme n’est pas ouvert. Les liens publics servent uniquement à faire découvrir le produit.",
-              ],
-              ["Quelle rémunération est prévue ?", "Les conditions restent à définir. Aucun revenu ni avantage n’est garanti."],
-            ]}
-          />
-        </>
-      );
     case "/roadmap":
     case "/nouveautes":
       return (
@@ -329,7 +306,7 @@ export function Content({ path, primary }: { path: MarketingPath; primary: Prima
               {LEGAL.email}
             </a>
           </section>
-          <Related paths={["/tarifs", "/affiliation", "/securite", "/roadmap"]} />
+          <Related paths={["/tarifs", "/rewards", "/securite", "/roadmap"]} />
         </>
       );
     case "/securite":

@@ -88,6 +88,17 @@ export const serverEnv = {
   get freeToolsMaxDaily() {
     return int(process.env.FREE_TOOLS_MAX_DAILY, 1000);
   },
+  /** Clé API Resend pour les liens de connexion Rewards (secret Cloudflare). Vide en local : le lien est affiché dans la console. */
+  get resendApiKey() {
+    return (process.env.RESEND_API_KEY ?? "").trim();
+  },
+  get rewardsEmailFrom() {
+    return process.env.REWARDS_EMAIL_FROM ?? "SwayCall <bonjour@swaycall.fr>";
+  },
+  /** Sel des empreintes anti-fraude (IP, appareil). Par défaut dérivé de la clé secrète Supabase. */
+  get rewardsHashSalt() {
+    return process.env.REWARDS_HASH_SALT || process.env.SUPABASE_SECRET_KEY || "";
+  },
   /** Identifiants d'extension autorisés à s'associer (séparés par des virgules). Vide = tous (développement). */
   get allowedExtensionIds() {
     return (process.env.EXTENSION_ALLOWED_IDS ?? "")
