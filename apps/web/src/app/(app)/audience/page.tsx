@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AutoRefresh } from "./auto-refresh";
 import { DailyChart } from "./daily-chart";
+import { LiveSection } from "./live";
 
 export const metadata: Metadata = { title: "Audience du site" };
 
@@ -34,6 +35,7 @@ interface SiteStats {
 
 const clock = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const nowLabel = () => clock.format(new Date());
+const nowMs = () => Date.now();
 const nf = new Intl.NumberFormat("fr-FR");
 const pct = (n: number, total: number) => new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 1 }).format(n / total);
 
@@ -98,6 +100,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
         <p className="rounded-2xl border bg-card p-5 text-[13.5px] text-muted-foreground">Les chiffres n&apos;ont pas pu être chargés. Recharge la page dans un instant.</p>
       ) : (
         <div className="grid gap-6">
+          <LiveSection admin={admin} now={nowMs()} />
           {!stats.first_event_at ? (
             <EmptyState icon={ChartColumn} title="Aucune visite mesurée pour l'instant" description="Les visites et les clics apparaîtront ici dès le prochain passage sur le site." />
           ) : (
