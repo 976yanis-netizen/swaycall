@@ -209,7 +209,7 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
             {t("La plateforme de développement commercial", "The sales growth platform")}
           </span>
 
-          <h1 className="sc-appear mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[64px] lg:w-[min(1200px,calc(100vw-48px))] lg:max-w-none lg:text-[clamp(52px,5.4vw,64px)] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
+          <h1 className="sc-rise mt-7 bg-[linear-gradient(180deg,#fff_35%,rgb(255_255_255/0.7))] bg-clip-text text-[38px] leading-[1.1] font-extrabold md:text-[64px] lg:w-[min(1200px,calc(100vw-48px))] lg:max-w-none lg:text-[clamp(52px,5.4vw,64px)] tracking-[-0.04em] text-balance text-transparent [animation-delay:160ms]">
             {/* Titre sur 2 lignes à partir de lg (le titre déborde du conteneur de 960 px, jusqu'à 1200 px) ; en dessous, la largeur ne le permet pas */}
             {t("Ton meilleur allié pour convaincre", "Your best ally to convince")}
             <br className="hidden lg:block" /> {t("et conclure à chaque", "and close in every")}{" "}
@@ -231,7 +231,7 @@ function Hero({ signedIn, primary, t }: { signedIn: boolean; primary: Primary; t
             </span>
           </h1>
 
-          <p className="sc-appear mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-pretty text-white/[0.73] [animation-delay:240ms]">
+          <p className="sc-rise mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-pretty text-white/[0.73] [animation-delay:240ms]">
             {t(
               "Prépare tes rendez-vous, trouve les bons mots face aux objections et progresse après chaque appel.",
               "Prepare your meetings, find the right words when objections come up, and improve after every call.",

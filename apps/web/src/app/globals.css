@@ -179,11 +179,15 @@ html:has(.sc-landing)::-webkit-scrollbar { display: none; }
 /* Hero : apparition (montée + fondu), comme le modèle de référence */
 @keyframes sc-appear { from { opacity: 0; transform: translateY(var(--appear-y, 18px)); } to { opacity: 1; transform: none; } }
 .sc-appear { animation: sc-appear 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Titre et sous-titre du hero : visibles dès le premier affichage, ils glissent sans fondu.
+   Un fondu depuis l'invisible retarde le moment où Chrome (et Google) les considère affichés. */
+@keyframes sc-rise { from { transform: translateY(var(--appear-y, 18px)); } to { transform: none; } }
+.sc-rise { animation: sc-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
 /* Hero : nappes de lumière qui dérivent lentement */
 @keyframes sc-field { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(8%, -6%, 0) scale(1.08); } }
 .sc-field { animation: sc-field 18s ease-in-out infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
-  .sc-appear, .sc-field { animation: none; }
+  .sc-appear, .sc-rise, .sc-field { animation: none; }
 }
 
 /* Galerie « Pour qui » : défilement natif sans barre visible (landing uniquement). */
