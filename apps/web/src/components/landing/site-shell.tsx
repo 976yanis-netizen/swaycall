@@ -1,8 +1,10 @@
+import { MarketingContainer } from "../marketing/container";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { marketingPages, marketingPaths, type MarketingPath } from "@swaycall/shared/marketing";
+import { primaryCta } from "../marketing/config";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
-import { homeSection, ROUTES, tr, type Locale, type PublicPage } from "./i18n";
+import { ENGLISH_ENABLED, homeSection, ROUTES, tr, type Locale, type PublicPage } from "./i18n";
 
 /*
  * Pièces communes aux pages publiques (accueil et sa version anglaise) : fond du hero, titres de section, pied de page.
@@ -24,7 +26,10 @@ export function Grain({ id, className }: { id: string; className?: string }) {
 /** Fond du hero : base sombre, champ de lumière verte qui monte du bas en ondulant, quadrillage qui s'efface vers le haut, grain. */
 export function HeroBackdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [--field-ceiling:490px] sm:[--field-ceiling:590px] lg:[--field-ceiling:640px]">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [--field-ceiling:490px] sm:[--field-ceiling:590px] lg:[--field-ceiling:640px]"
+    >
       {/* Champ lumineux : dégradé plein en bas, bord supérieur ondulant (nappes floues qui dérivent lentement) */}
       <div className="absolute inset-x-0 bottom-0 h-(--field-ceiling) bg-[linear-gradient(to_top,rgb(31_174_122/0.95),rgb(22_120_86/0.45)_45%,transparent)]" />
       <div className="sc-field absolute bottom-[calc(var(--field-ceiling)*0.3)] left-[-20%] h-[calc(var(--field-ceiling)*0.55)] w-[75%] rounded-[50%] bg-[rgb(31_174_122/0.45)] blur-[90px]" />
@@ -55,27 +60,9 @@ export function SectionHeading({
   small?: boolean;
 }) {
   return (
-    <div className={cn(wide ? "max-w-[860px]" : "max-w-[720px]", align === "center" && "mx-auto text-center", !dark && "px-3 sm:px-0")}>
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold tracking-[0.02em]",
-          dark ? "bg-white/[0.07] text-brand-300 ring-1 ring-white/10" : "bg-brand-50 text-brand-700 ring-1 ring-brand-100",
-        )}
-      >
-        <Sparkles className="size-3" />
-        {eyebrow}
-      </span>
-      <h2
-        className={cn(
-          "mt-5 font-extrabold tracking-[-0.04em] text-balance",
-          small ? "text-[28px] sm:text-[34px]" : "text-[32px] sm:text-[44px]",
-          // Après la taille : tailwind-merge retire un « leading-* » placé avant un « text-[…px] ».
-          "leading-[1.08]",
-          dark ? "text-white" : "text-foreground",
-        )}
-      >
-        {title}
-      </h2>
+    <div className={cn(wide ? "max-w-[860px]" : "max-w-[720px]", align === "center" && "mx-auto text-center")}>
+      <span className={cn("mk-kicker", dark && "!text-brand-300")}>{eyebrow}</span>
+      <h2 className={cn("mk-title", small && "mk-small", dark && "text-white")}>{title}</h2>
       {children && (
         <p className={cn("mt-4 text-[16px] leading-relaxed text-balance", dark ? "text-white/60" : "text-muted-foreground")}>{children}</p>
       )}
@@ -124,19 +111,45 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
           ],
     },
   ];
+  if (locale === "fr") {
+    const group = (title: string, paths: MarketingPath[]) => ({
+      title,
+      links: paths.map((href) => ({ href, label: marketingPages[href] })),
+    });
+    const children = (prefix: string) => marketingPaths.filter((path) => path.startsWith(prefix + "/"));
+    const access = primaryCta(signedIn, t);
+    columns.splice(
+      0,
+      columns.length,
+      group("Produit", [...children("/fonctionnalites"), "/extension-chrome", "/integrations", "/tarifs"]),
+      group("Solutions", [...children("/solutions"), "/solutions"]),
+      group("Outils gratuits", [...children("/outils").slice(0, 6), "/outils"]),
+      group("Ressources", ["/exemples", "/guides", ...children("/guides"), "/bibliotheque-objections"]),
+      group("SwayCall", ["/a-propos", "/affiliation", "/roadmap", "/nouveautes", "/contact", "/securite"]),
+      {
+        title: "Accès",
+        links: [
+          { href: access.href, label: access.short },
+          ...(!signedIn ? [{ href: "/connexion", label: "Connexion" }] : []),
+          { href: "/demo", label: "Démo interactive" },
+          { href: "/#faq", label: "FAQ" },
+        ],
+      },
+    );
+  }
   const langs: { key: Locale; label: string }[] = [
     { key: "fr", label: "Français" },
     { key: "en", label: "English" },
   ];
   const linkClass =
-    "rounded-sm text-white/55 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400";
+    "rounded-sm text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400";
 
   return (
     // Noir uni comme Trendtrack : fond posé sur le footer lui-même (pas de grain ni de halo).
     <footer data-zone="Pied de page" className="bg-[#030605] text-white">
-      <div className="mx-auto max-w-[1304px] px-5 pt-16 pb-10 sm:px-7 sm:pt-24 lg:px-9">
-        <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
-          <div className="flex flex-col gap-6">
+      <MarketingContainer className="mk-band pb-10">
+        <div className="flex flex-col gap-12">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href={ROUTES.home[locale]}
               aria-label={t("SwayCall, accueil", "SwayCall, home")}
@@ -144,10 +157,13 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
             >
               <Logo onDark className="h-7 xl:h-[30px]" />
             </Link>
-            <p className="max-w-[300px] text-[14px] leading-relaxed text-white/55">
+            <p className="max-w-[300px] text-[14px] leading-relaxed text-white/70">
               {t("Mieux répondre aujourd'hui. Mieux vendre demain.", "Answer better today. Sell better tomorrow.")}
             </p>
-            <nav aria-label={t("Langue", "Language")} className="inline-flex self-start rounded-[12px] bg-white/[0.06] p-1 ring-1 ring-white/10">
+            {ENGLISH_ENABLED && <nav
+              aria-label={t("Langue", "Language")}
+              className="inline-flex self-start rounded-[12px] bg-white/[0.06] p-1 ring-1 ring-white/10"
+            >
               {langs.map((l) => (
                 <Link
                   key={l.key}
@@ -156,16 +172,16 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
                   aria-current={l.key === locale ? "true" : undefined}
                   className={cn(
                     "rounded-[9px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-400",
-                    l.key === locale ? "bg-white/[0.1] text-white" : "text-white/55 hover:text-white",
+                    l.key === locale ? "bg-white/[0.1] text-white" : "text-white/70 hover:text-white",
                   )}
                 >
                   {l.label}
                 </Link>
               ))}
-            </nav>
+            </nav>}
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:gap-x-20">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:gap-x-8 sm:grid-cols-3 xl:grid-cols-6">
             {columns.map((c) => (
               <div key={c.title}>
                 <p className="text-[16px] font-bold tracking-[-0.01em]">{c.title}</p>
@@ -206,7 +222,7 @@ export function SiteFooter({ signedIn, locale, page = "home" }: { signedIn: bool
             {t("Bêta privée", "Private beta")}
           </span>
         </div>
-      </div>
+      </MarketingContainer>
     </footer>
   );
 }

@@ -76,6 +76,18 @@ export const serverEnv = {
   get maxDailySuggestions() {
     return int(process.env.SUGGESTIONS_MAX_DAILY, 4000);
   },
+  /** Modèle des outils gratuits du site public. */
+  get freeToolsModel() {
+    return process.env.OPENAI_TOOLS_MODEL ?? process.env.OPENAI_SUGGESTIONS_MODEL ?? "gpt-5.4-mini";
+  },
+  /** Générations IA par visiteur (adresse IP) et par jour sur les outils gratuits. */
+  get freeToolsMaxPerIp() {
+    return int(process.env.FREE_TOOLS_MAX_PER_IP_DAILY, 15);
+  },
+  /** Plafond global quotidien des outils gratuits, pour borner le coût. */
+  get freeToolsMaxDaily() {
+    return int(process.env.FREE_TOOLS_MAX_DAILY, 1000);
+  },
   /** Identifiants d'extension autorisés à s'associer (séparés par des virgules). Vide = tous (développement). */
   get allowedExtensionIds() {
     return (process.env.EXTENSION_ALLOWED_IDS ?? "")

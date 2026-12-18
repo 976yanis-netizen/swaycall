@@ -63,7 +63,7 @@ export default function ConfidentialitePage() {
         <h2>Prestataires</h2>
         <p>
           Supabase (base de données, Paris), Cloudflare (hébergement du site), Resend (envoi des emails), ElevenLabs (transcription
-          en direct) et OpenAI (suggestions, résumé de l&apos;appel et transcription de secours), uniquement quand tu les utilises. Certains sont situés aux États-Unis : les transferts sont encadrés par les garanties prévues par le RGPD
+          en direct) et OpenAI (suggestions, résumé de l&apos;appel, transcription de secours et outils gratuits du site), uniquement quand tu les utilises. Le texte saisi dans un outil gratuit n&apos;est pas enregistré par SwayCall. Certains sont situés aux États-Unis : les transferts sont encadrés par les garanties prévues par le RGPD
           (Data Privacy Framework ou clauses contractuelles types, selon le prestataire).
         </p>
       </section>

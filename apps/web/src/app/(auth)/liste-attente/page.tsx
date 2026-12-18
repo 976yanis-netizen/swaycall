@@ -4,14 +4,19 @@ import { AuthHeading } from "../auth-heading";
 import { WaitlistForm } from "../waitlist-form";
 import { SiteMeasure } from "@/components/measure/site-measure";
 
-export const metadata: Metadata = { title: "Rejoindre la liste d'attente" };
+export const metadata: Metadata = {
+  robots: { index: true, follow: true },
+  title: "Rejoindre la liste d'attente",
+  alternates: { canonical: "/liste-attente" },
+  description: "Demande ton accès à la bêta privée de SwayCall pour préparer et mener tes rendez-vous Google Meet.",
+};
 
 export default function WaitlistPage() {
   return (
     <div className="sc-fade-up" data-zone="Page d'inscription">
       <SiteMeasure path="/liste-attente" />
       <AuthHeading badge="Liste d'attente" title="Rejoins la liste d'attente">
-        SwayCall ouvre ses accès progressivement. Laisse ton adresse : on t&apos;écrit dès qu&apos;une place se libère pour toi.
+        Prépare tes rendez-vous et retrouve tes arguments en pleine visio. On t&apos;écrit dès que ton accès à la bêta est prêt.
       </AuthHeading>
       <div className="mt-8">
         <WaitlistForm />

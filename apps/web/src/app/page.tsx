@@ -8,9 +8,10 @@ const description =
   "SwayCall écoute tes rendez-vous Google Meet et te souffle, en direct, la bonne réplique : objections, questions, signaux d'achat.";
 
 export const metadata: Metadata = {
+  robots: { index: true, follow: true },
   title: { absolute: title },
   description,
-  // L'image d'aperçu (le hero) vient de opengraph-image.jpg, à régénérer si le hero change.
+  // Les visuels de partage de chaque langue reprennent le logo et les portraits SwayCall.
   openGraph: { type: "website", siteName: "SwayCall", locale: "fr_FR", url: "/", title, description },
   twitter: { card: "summary_large_image", title, description },
   alternates: alternates("home", "fr"),

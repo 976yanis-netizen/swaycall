@@ -1,0 +1,44 @@
+/* Width of the original header and product showcase, excluding their insets. */
+.sc-landing {
+  --mk-width: 1232px;
+  --mk-gutter: clamp(20px, 4vw, 40px);
+  --mk-gap: clamp(16px, 2vw, 24px);
+  --mk-split: clamp(32px, 5vw, 72px);
+  --mk-section: clamp(64px, 7.5vw, 104px);
+  --mk-inset: clamp(20px, 3.5vw, 48px);
+  --mk-radius: clamp(20px, 2.4vw, 28px);
+  --mk-card: 16px;
+  --mk-control: 10px;
+  --mk-ink: #0c2019;
+  --mk-muted: #52635c;
+  --mk-accent: #106649;
+  --mk-line: #dce5df;
+  --mk-mint: #e8f4ee;
+  --mk-paper: #f7f6f1;
+  --mk-shadow: 0 2px 4px #0e362309, 0 16px 40px -22px #113b2c33;
+  --mk-h2: clamp(29px, 3.15vw, 42px);
+  --mk-h3: clamp(18px, 1.65vw, 21px);
+  overflow-x: clip;
+}
+.mk-container {
+  width: min(var(--mk-width), 100% - 2 * var(--mk-gutter));
+  margin-inline: auto;
+}
+.sc-landing :is(h1,h2,h3) {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.sc-landing :is(button, input, time, table, output) {
+  font-variant-numeric: tabular-nums;
+}
+.mk-band,.mk-block { padding-top: var(--mk-section); }
+.mk-pair,.mk-editorial,.mk-grid {
+  display:grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mk-split);
+  align-items:center;
+}
+.mk-grid { gap:0 var(--mk-split); align-items:stretch; }
+@media (max-width: 879px) {
+  .mk-pair,.mk-editorial,.mk-grid { grid-template-columns: minmax(0, 1fr); }
+}

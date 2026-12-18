@@ -1,100 +1,105 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PORTRAITS, type PortraitKey } from "./scene-bits";
 import { useT } from "./locale-context";
 
-/*
- * Galerie « Pour qui » : cinq panneaux presque jointifs, un portrait 3D par profil,
- * le nom du métier posé en cartouche sur le bas du portrait, la phrase toujours lisible dessous.
- * Grand écran : 5 colonnes. Plus petit : défilement natif avec ancrage, la carte suivante dépasse.
- */
-
-export type Persona = { title: string; text: string; portrait: PortraitKey; tint: string };
+export type Persona = { title: string; text: string; href?: string; portrait: PortraitKey; tint: string };
 
 export function PersonaGallery({ personas }: { personas: Persona[] }) {
   const t = useT();
   const track = useRef<HTMLUListElement>(null);
-  const [current, setCurrent] = useState(0);
+  const [range, setRange] = useState({ first: 1, last: 1 });
 
-  // Carte visible (mobile) : suit le défilement natif, au doigt comme aux flèches.
+  // Compter les portraits entièrement visibles, y compris à la dernière butée sur tablette.
   useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const onScroll = () => {
-      const card = el.querySelector("li");
-      if (!card) return;
-      const step = card.getBoundingClientRect().width + 6;
-      setCurrent(Math.min(personas.length - 1, Math.max(0, Math.round(el.scrollLeft / step))));
+    const list = track.current;
+    if (!list) return;
+    const measure = () => {
+      const bounds = list.getBoundingClientRect();
+      let first = 0, last = 0;
+      Array.from(list.children).forEach((item, index) => {
+        const card = item.getBoundingClientRect();
+        if (card.left >= bounds.left - 1 && card.right <= bounds.right + 1) {
+          if (!first) first = index + 1;
+          last = index + 1;
+        }
+      });
+      if (first) setRange(prev => prev.first === first && prev.last === last ? prev : { first, last });
     };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    list.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener("scroll", measure);
+    };
   }, [personas.length]);
 
   const scrollBy = (dir: 1 | -1) => {
-    const el = track.current;
-    if (!el) return;
-    const card = el.querySelector("li");
-    const step = card ? card.getBoundingClientRect().width + 6 : el.clientWidth * 0.8;
-    el.scrollBy({ left: dir * step, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const list = track.current;
+    const [first, second] = list?.children ?? [];
+    if (!list || !first || !second) return;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    list.scrollBy({ left: dir * step, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   return (
-    <div className="relative">
+    <div>
       <ul
         ref={track}
-        className="sc-noscrollbar -mx-2 flex snap-x snap-mandatory scroll-px-2 gap-2 overflow-x-auto px-2 pb-1 sm:-mx-3 sm:scroll-px-3 sm:px-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-1.5 lg:overflow-visible lg:px-0"
+        className="sc-noscrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto lg:grid lg:grid-cols-5 lg:overflow-visible xl:gap-4"
         aria-label={t("Profils", "Profiles")}
       >
         {personas.map((p) => (
-          <li key={p.title} className="group w-[78%] max-w-[300px] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-auto lg:max-w-none">
+          <li key={p.title} className="group w-[80%] max-w-[272px] min-w-0 shrink-0 snap-start sm:w-[39%] md:w-[31%] lg:w-auto lg:max-w-none">
             <div
-              className="relative h-[376px] overflow-hidden rounded-[22px] ring-1 ring-black/[0.05] lg:h-[348px]"
-              style={{ background: `linear-gradient(160deg, ${p.tint}, #ffffff 120%)` }}
+              className="relative isolate aspect-[5/7] overflow-hidden rounded-[var(--mk-card)] bg-[radial-gradient(ellipse_at_55%_25%,#ffffffb0,transparent_72%)] ring-1 ring-black/[0.05] ring-inset"
+              style={{ backgroundColor: p.tint }}
             >
-              {/* Sol du studio */}
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(to_top,rgb(0_0_0/0.05),transparent)]" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- portrait statique, dimensions fixées pour éviter les sauts de mise en page */}
-              <img
-                src={`${PORTRAITS[p.portrait]}.webp`}
+              <Image
+                src={PORTRAITS[p.portrait] + ".webp"}
                 alt=""
                 width={480}
                 height={780}
-                loading="lazy"
-                decoding="async"
-                className="absolute top-2 left-1/2 h-auto w-[118%] max-w-none -translate-x-1/2 transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-1"
+                unoptimized
+                className="absolute top-[2%] left-1/2 h-auto w-[116%] max-w-none -translate-x-1/2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:-translate-y-1"
               />
-              <h3 className="absolute inset-x-[9%] bottom-4 flex min-h-[62px] items-center justify-center rounded-[14px] bg-[linear-gradient(180deg,#fff,#f6f8f7)] px-3 py-2 text-center text-[16px] leading-[1.25] font-extrabold tracking-[-0.02em] text-balance text-foreground shadow-[inset_0_1px_0_#fff,0_12px_26px_-12px_rgb(13_40_30/0.5)] ring-1 ring-black/[0.06]">
-                {p.title}
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/20" />
+              <h3 className="absolute inset-x-3 bottom-3 flex min-h-15 items-center rounded-[var(--mk-control)] bg-white/95 px-3 py-2 text-[14px] leading-[1.3] font-bold tracking-[-0.015em] text-foreground shadow-[0_6px_18px_-8px_#0c201947] ring-1 ring-black/[0.06] backdrop-blur-md xl:text-[15px]">
+                {p.href ? (
+                  <a href={p.href} className="flex w-full items-center justify-between gap-1 after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                    <span>{p.title}</span>
+                    <ArrowRight className="size-4 shrink-0 text-brand-700 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+                  </a>
+                ) : p.title}
               </h3>
             </div>
-            <p className="mx-auto max-w-[190px] px-1 pt-4 text-center text-[13.5px] leading-relaxed text-muted-foreground lg:max-w-[210px]">
-              {/* Trait d'union insécable : « e-commerce » ne se coupe pas en fin de ligne. */}
+            <p className="mt-4 text-[14px] leading-relaxed text-pretty text-[var(--mk-muted)]">
               {p.text.replace(/-/g, "\u2011")}
             </p>
           </li>
         ))}
       </ul>
-
-      {/* Flèches accessibles et position, seulement quand la galerie défile */}
       <div className="mt-6 flex items-center justify-center gap-4 lg:hidden">
         <button
           type="button"
           onClick={() => scrollBy(-1)}
-          disabled={current === 0}
+          disabled={range.first === 1}
           aria-label={t("Profil précédent", "Previous profile")}
           className="grid size-11 place-items-center rounded-full bg-card text-foreground ring-1 ring-border transition-colors hover:bg-secondary disabled:opacity-40"
         >
           <ArrowLeft className="size-4" />
         </button>
-        <span className="min-w-[44px] text-center text-[14px] font-bold tabular-nums" aria-live="polite">
-          {current + 1} / {personas.length}
+        <span className="min-w-[64px] text-center text-[14px] font-bold tabular-nums" aria-live="polite">
+          {range.first}{range.last > range.first && "–" + range.last} / {personas.length}
         </span>
         <button
           type="button"
           onClick={() => scrollBy(1)}
-          disabled={current === personas.length - 1}
+          disabled={range.last === personas.length}
           aria-label={t("Profil suivant", "Next profile")}
           className="grid size-11 place-items-center rounded-full bg-card text-foreground ring-1 ring-border transition-colors hover:bg-secondary disabled:opacity-40"
         >

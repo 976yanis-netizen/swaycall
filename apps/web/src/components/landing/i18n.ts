@@ -4,6 +4,9 @@
  * Le français reste la langue de référence ; l'anglais vit sous /en.
  */
 
+/** Version anglaise : false masque /en (redirection vers l’accueil) et les sélecteurs de langue. */
+export const ENGLISH_ENABLED = false;
+
 export type Locale = "fr" | "en";
 
 export type T = <V>(fr: V, en: V) => V;
@@ -26,5 +29,5 @@ export const homeSection = (locale: Locale, id: string) => `${ROUTES.home[locale
 /** Balises hreflang communes aux deux versions d'une page. */
 export const alternates = (page: PublicPage, locale: Locale) => ({
   canonical: ROUTES[page][locale],
-  languages: { fr: ROUTES[page].fr, en: ROUTES[page].en },
+  ...(ENGLISH_ENABLED ? { languages: { fr: ROUTES[page].fr, en: ROUTES[page].en } } : {}),
 });
