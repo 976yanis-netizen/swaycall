@@ -134,7 +134,7 @@ Légende : **Testé** = exécuté automatiquement dans un vrai Chrome (headless)
 4. **Limites** : baisser `TRANSCRIPTION_MAX_SESSION_MINUTES` à 1 et vérifier l'arrêt propre.
 5. **Moteur expérimental** : `SUGGESTIONS_ENGINE=openai`, vérifier la pertinence et le repli en cas d'erreur.
 6. **Supabase hébergé** : migrations poussées, hook activé, e-mails reçus via SMTP.
-7. **Rewards en ligne** : après la migration `20261218150000_rewards.sql` et le secret `RESEND_API_KEY`, s'inscrire sur `/rewards`, recevoir le lien, ouvrir l'espace ; publier les missions sociales (liens LinkedIn et X) et les récompenses depuis `/rewards/admin`.
+7. **Rewards en ligne** : après la migration `20261218151714_rewards.sql` (appliquée le 18/12) et le secret `RESEND_API_KEY`, s'inscrire sur `/rewards`, recevoir le lien, ouvrir l'espace ; publier les missions sociales (liens LinkedIn et X) et les récompenses depuis `/rewards/admin`.
 
 ## Prochaines étapes techniques
 
