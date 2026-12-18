@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AutoRefresh } from "./auto-refresh";
 import { DailyChart } from "./daily-chart";
+import { LiveVisitors } from "./live-visitors";
 
 export const metadata: Metadata = { title: "Audience du site" };
 
@@ -94,6 +95,8 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
         }
       />
 
+      <LiveVisitors />
+
       {!stats ? (
         <p className="rounded-2xl border bg-card p-5 text-[13.5px] text-muted-foreground">Les chiffres n&apos;ont pas pu être chargés. Recharge la page dans un instant.</p>
       ) : (
@@ -104,7 +107,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
             <>
               <section aria-label="Chiffres clés" className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
                 <Tile label="Visiteurs" value={stats.visitors} note={stats.visitors ? `${pct(stats.mobile, stats.visitors)} sur mobile` : "Aucun sur la période"} />
-                <Tile label="Pages vues" value={stats.views} note="Accueil et page d'inscription" />
+                <Tile label="Pages vues" value={stats.views} note="Toutes les pages publiques du site" />
                 <Tile label="Clics" value={stats.clicks} note="Boutons, liens et questions" />
                 <Tile label="Inscriptions" value={stats.signups} note="Adresses ajoutées à la liste d'attente" />
               </section>

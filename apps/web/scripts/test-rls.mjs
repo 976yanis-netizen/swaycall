@@ -81,7 +81,7 @@ try {
   check("la liste d'attente n'est pas lisible par les utilisateurs", (userWait.data ?? []).length === 0);
 
   // Audience du site : tables et fonctions réservées au serveur.
-  for (const table of ["site_events", "site_salts", "app_admins"]) {
+  for (const table of ["site_events", "site_salts", "app_admins", "site_presence"]) {
     const read = await a.from(table).select("*");
     check(`${table} n'est pas lisible par les utilisateurs`, Boolean(read.error) || (read.data ?? []).length === 0);
   }
@@ -89,6 +89,10 @@ try {
   check("un utilisateur ne peut pas se nommer administrateur", Boolean(selfAdmin.error));
   const stats = await a.rpc("site_stats", { p_days: 7 });
   check("un utilisateur ne peut pas appeler les statistiques du site", Boolean(stats.error));
+  const live = await a.rpc("site_live");
+  check("un utilisateur ne peut pas voir les visiteurs en direct", Boolean(live.error));
+  const forgedPing = await anon.rpc("ping_site_presence", { p_path: "/", p_ip: "1.1.1.1", p_agent: "x" });
+  check("un visiteur anonyme ne peut pas écrire directement une présence", Boolean(forgedPing.error));
   const forgedEvent = await anon.rpc("record_site_event", { p_kind: "view", p_path: "/", p_ip: "1.1.1.1", p_agent: "x" });
   check("un visiteur anonyme ne peut pas écrire directement un événement d'audience", Boolean(forgedEvent.error));
 

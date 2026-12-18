@@ -727,6 +727,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"site_presence": {
+                  Row: {
+                    "device": string | null,"last_seen": string,"path": string,"source": string | null,"started_at": string,"visitor": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "device"?: string | null,"last_seen"?: string,"path": string,"source"?: string | null,"started_at"?: string,"visitor": string
+                  }
+                  Update: {
+                    "device"?: string | null,"last_seen"?: string,"path"?: string,"source"?: string | null,"started_at"?: string,"visitor"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_salts": {
                   Row: {
                     "day": string,"salt": string
@@ -885,6 +899,9 @@ isOneToOne: false
 "notify_user":
 { Args: { "p_body"?: string,"p_kind": string,"p_link"?: string,"p_title": string,"p_user_id": string }; Returns: undefined
                            },
+"ping_site_presence":
+{ Args: { "p_agent": string,"p_device"?: string,"p_ip": string,"p_leave"?: boolean,"p_path": string,"p_source"?: string }; Returns: undefined
+                           },
 "purge_expired_transcripts":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -921,6 +938,12 @@ isOneToOne: false
                            },
 "set_default_copilot_profile":
 { Args: { "p_profile_id": string }; Returns: undefined
+                           },
+"site_fingerprint":
+{ Args: { "p_agent": string,"p_ip": string }; Returns: string
+                           },
+"site_live":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "site_stats":
 { Args: { "p_days": number }; Returns: Json

@@ -97,7 +97,8 @@ export default function ConfidentialitePage() {
           On compte les visites et les clics sur les pages publiques du site, sans cookie et sans service externe. Rien n&apos;est
           mesuré dans l&apos;espace connecté ni pendant tes appels. Ton adresse IP et ton navigateur servent à calculer une empreinte
           qui change chaque jour ; ils ne sont pas enregistrés, et la clé de calcul est supprimée le lendemain. Les données de visite
-          sont conservées 13 mois au maximum.
+          sont conservées 13 mois au maximum. Tant qu&apos;une page est ouverte, un signal toutes les 15 secondes indique que la visite
+          est en cours ; il est effacé dès que tu quittes la page, ou au plus tard 2 minutes après.
         </p>
         <MeasureChoice />
       </section>

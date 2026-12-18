@@ -41,6 +41,9 @@ function source() {
 
 let lastView = { path: "", at: 0 };
 
+/** Signal de présence pendant que la page est visible : le tableau voit le visiteur « en ce moment ». */
+const PING_EVERY_MS = 15_000;
+
 /** Compte la vue de la page et les clics sur ses liens et boutons. À poser sur les pages publiques uniquement. */
 export function SiteMeasure({ path }: { path: SiteEventInput["path"] }) {
   useEffect(() => {
@@ -58,7 +61,20 @@ export function SiteMeasure({ path }: { path: SiteEventInput["path"] }) {
       if (label?.trim()) sendSiteEvent({ kind: "click", path, label, zone });
     };
     document.addEventListener("click", onClick, { capture: true });
-    return () => document.removeEventListener("click", onClick, { capture: true });
+
+    // La vue compte déjà comme présence ; ensuite un signal toutes les 15 s, seulement onglet visible.
+    const ping = () => document.visibilityState === "visible" && sendSiteEvent({ kind: "ping", path });
+    const timer = setInterval(ping, PING_EVERY_MS);
+    const onVisibility = () => (document.visibilityState === "visible" ? ping() : sendSiteEvent({ kind: "leave", path }));
+    const onLeave = () => sendSiteEvent({ kind: "leave", path });
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onLeave);
+    return () => {
+      document.removeEventListener("click", onClick, { capture: true });
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onLeave);
+      clearInterval(timer);
+    };
   }, [path]);
   return null;
 }

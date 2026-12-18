@@ -372,7 +372,8 @@ const shortText = (max: number) =>
 /** Mesure d'audience du site public : ni adresse email, ni identifiant, ni contenu saisi. */
 export const siteEventSchema = z
   .object({
-    kind: z.enum(["view", "click", "signup"]),
+    // ping : la page est toujours ouverte (présence en direct) ; leave : elle se ferme.
+    kind: z.enum(["view", "click", "signup", "ping", "leave"]),
     path: z.enum(MEASURED_PATHS),
     label: shortText(80),
     zone: shortText(40),
