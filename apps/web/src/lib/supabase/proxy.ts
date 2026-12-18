@@ -1,3 +1,4 @@
+import { isMarketingPath } from "@swaycall/shared/marketing";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
@@ -15,6 +16,8 @@ const PUBLIC_PREFIXES = [
   "/api/extension/",
   // Mesure d'audience du site public, sans cookie.
   "/api/mesure",
+  // Outils gratuits du site public (IA limitée par adresse IP).
+  "/api/outils",
   "/confidentialite",
   "/mentions-legales",
   // Version anglaise du site public.
@@ -22,7 +25,7 @@ const PUBLIC_PREFIXES = [
 ];
 
 const isPublic = (pathname: string) =>
-  pathname === "/" || PUBLIC_PREFIXES.some((p) => pathname === p.replace(/\/$/, "") || pathname.startsWith(p));
+  pathname === "/" || pathname === "/sitemap.xml" || pathname === "/robots.txt" || isMarketingPath(pathname) || PUBLIC_PREFIXES.some((p) => pathname === p.replace(/\/$/, "") || pathname.startsWith(p));
 
 /** Rafraîchit la session Supabase et protège les routes privées. */
 export async function updateSession(request: NextRequest) {

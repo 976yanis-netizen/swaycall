@@ -1,3 +1,4 @@
+import { marketingPaths } from "./marketing";
 import { z } from "zod";
 import { ACTIVITY_TYPES, DEFAULT_TIME_ZONE, type ActivityType } from "./constants";
 import { zonedLocalToIso } from "./time";
@@ -363,7 +364,7 @@ export const waitlistSchema = z.object({
 export type WaitlistInput = z.input<typeof waitlistSchema>;
 
 /** Pages publiques mesurées. Aucune page de l'espace connecté. */
-export const MEASURED_PATHS = ["/", "/en", "/liste-attente"] as const;
+export const MEASURED_PATHS = ["/", "/en", "/liste-attente", ...marketingPaths] as const;
 
 const shortText = (max: number) =>
   z.preprocess((v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) || undefined : undefined), z.string().optional());
@@ -379,3 +380,10 @@ export const siteEventSchema = z
   })
   .refine((e) => e.kind !== "click" || e.label, { message: "Un clic doit avoir un libellé." });
 export type SiteEventInput = z.input<typeof siteEventSchema>;
+
+/** Outil gratuit du site public, généré par l'IA : la page de l'outil et les valeurs de ses champs, dans l'ordre. */
+export const freeToolRequestSchema = z.object({
+  path: z.string().startsWith("/outils/").max(80),
+  values: z.array(z.string().max(20000)).min(1).max(8),
+});
+export type FreeToolRequest = z.infer<typeof freeToolRequestSchema>;

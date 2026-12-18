@@ -6,6 +6,7 @@
   "description": "Types, schémas, constantes et moteurs (démo) partagés entre le web et l'extension.",
   "exports": {
     ".": "./src/index.ts",
+    "./marketing": "./src/marketing.ts",
     "./database": "./src/database.types.ts"
   },
   "scripts": {

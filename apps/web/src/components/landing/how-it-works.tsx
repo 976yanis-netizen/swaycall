@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Briefcase, Check, History, LifeBuoy, Mic, MonitorSpeaker, Puzzle, UserRound, Video } from "lucide-react";
+import { Briefcase, History, Puzzle, Video } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "./use-reduced-motion";
@@ -9,9 +9,9 @@ import type { T } from "./i18n";
 import { useT } from "./locale-context";
 
 /*
- * « Comment ça marche » : liste d'étapes collante à gauche, grandes cartes en dégradé vert à droite.
+ * « Comment ça marche » : liste d'étapes collante à gauche, grandes cartes en dégradé vert à droite.
  * L'étape active suit la carte visible au défilement ; un clic fait défiler jusqu'à la carte.
- * Chaque carte montre un fait du produit (nombre d'étapes, sources captées…) ou un exemple étiqueté.
+ * Chaque carte montre un fait du produit ou un exemple étiqueté.
  */
 
 type Step = {
@@ -25,24 +25,13 @@ type Step = {
 
 const steps = (t: T): Step[] => [
   {
-    key: "activite",
-    nav: t("Ton activité", "Your business"),
-    icon: UserRound,
-    title: t("Présente ton activité", "Describe your business"),
-    text: t(
-      "Quelques questions sur ce que tu vends et à qui. Ton copilote apprend ton offre, et tu reprends là où tu t'étais arrêté.",
-      "A few questions about what you sell and to whom. Your copilot learns your offer, and you pick up where you left off.",
-    ),
-    scene: <ActivityScene />,
-  },
-  {
-    key: "offres",
-    nav: t("Tes offres", "Your offers"),
+    key: "offre",
+    nav: t("Ton offre", "Your offer"),
     icon: Briefcase,
-    title: t("Prépare tes offres et tes objections", "Prepare your offers and objections"),
+    title: t("Présente ton offre, une seule fois", "Describe your offer, once"),
     text: t(
-      "Ajoute tes arguments et tes réponses aux objections une fois. Ton copilote les ressort au bon moment.",
-      "Add your arguments and objection responses once. Your copilot brings them up at the right moment.",
+      "Ce que tu vends, à qui, et ce que tes prospects te répondent le plus souvent. SwayCall s’en sert pour préparer chacun de tes rendez-vous.",
+      "What you sell, to whom, and what your prospects push back with most. SwayCall uses it to prepare every meeting.",
     ),
     scene: <OfferScene />,
   },
@@ -50,32 +39,21 @@ const steps = (t: T): Step[] => [
     key: "extension",
     nav: t("L'extension", "The extension"),
     icon: Puzzle,
-    title: t("Installe l'extension", "Install the extension"),
+    title: t("Ajoute l’extension Chrome", "Add the Chrome extension"),
     text: t(
-      "Ajoute-la à Chrome et connecte-la à ton compte en un clic, sans ressaisir de mot de passe.",
-      "Add it to Chrome and connect it to your account in one click, without typing your password again.",
+      "Elle se connecte à ton compte en un clic, sans mot de passe à ressaisir.",
+      "It connects to your account in one click, with no password to type again.",
     ),
     scene: <ExtensionScene />,
   },
   {
-    key: "rendez-vous",
+    key: "aide",
     nav: t("Ton rendez-vous", "Your meeting"),
     icon: Video,
-    title: t("Lance ton rendez-vous", "Start your meeting"),
+    title: t("Fais ton rendez-vous sur Google Meet", "Run your meeting on Google Meet"),
     text: t(
-      "Ouvre Google Meet, choisis ta préparation, valide le consentement. Le micro et l'onglet de la réunion sont captés séparément.",
-      "Open Google Meet, pick your preparation, confirm consent. Your mic and the meeting tab are captured separately.",
-    ),
-    scene: <MeetingScene />,
-  },
-  {
-    key: "aide",
-    nav: t("Le copilote", "The copilot"),
-    icon: LifeBuoy,
-    title: t("Reçois la bonne réplique", "Get the right reply"),
-    text: t(
-      "Face à une objection, la réplique à dire s'affiche en haut de ta réunion. Bloqué ? Le bouton « Aide » en propose une, sans rien taper.",
-      "When an objection comes up, what to say appears at the top of your meeting. Stuck? The “Help” button suggests one, no typing needed.",
+      "Lance l’écoute avec l’accord de ton prospect. Quand une objection tombe, ta réponse s’affiche en haut de ton écran. Lui ne voit rien.",
+      "Start listening with your prospect’s consent. When an objection comes up, your answer shows at the top of your screen. They see nothing.",
     ),
     scene: <HelpScene />,
   },
@@ -83,10 +61,10 @@ const steps = (t: T): Step[] => [
     key: "apres",
     nav: t("Après l'appel", "After the call"),
     icon: History,
-    title: t("Retrouve ton appel", "Review your call"),
+    title: t("Retrouve tout ce qui s’est dit", "Find everything that was said"),
     text: t(
-      "La transcription et les suggestions reçues t'attendent dans ton espace. L'audio brut n'est jamais conservé.",
-      "The transcript and the suggestions you received are waiting in your workspace. Raw audio is never stored.",
+      "La transcription et les réponses proposées t’attendent dans ton espace. Aucun audio n’est gardé.",
+      "The transcript and the suggestions you received are waiting in your workspace. SwayCall doesn’t keep an audio recording.",
     ),
     scene: <AfterScene />,
   },
@@ -208,20 +186,6 @@ function Big({ value, label }: { value: string; label: string }) {
 
 /* --- Scènes -------------------------------------------------------------------------- */
 
-function ActivityScene() {
-  const t = useT();
-  return (
-    <Panel badge={<><Check className="size-3.5 text-brand-400" /> {t("Reprise là où tu t'étais arrêté", "Picks up where you left off")}</>}>
-      <Head icon={<LogoMark className="size-3.5" />} label={t("Configuration du copilote", "Copilot setup")} />
-      <Big value={t("6 étapes", "6 steps")} label={t("toi, activité, domaine, offre, objectif, extension", "you, business, field, offer, goal, extension")} />
-      <div className="mt-6 grid grid-cols-6 gap-1.5" aria-hidden="true">
-        {[1, 1, 1, 1, 0, 0].map((on, i) => (
-          <span key={i} className={cn("h-2 rounded-full", on ? "bg-brand-400" : "bg-white/10")} />
-        ))}
-      </div>
-    </Panel>
-  );
-}
 
 function OfferScene() {
   const t = useT();
@@ -236,7 +200,7 @@ function OfferScene() {
           t("On verra après les fêtes.", "Let's see after the holidays."),
         ].map((o) => (
           <li key={o} className="truncate rounded-lg bg-white/[0.05] px-3 py-1.5 text-white/75 ring-1 ring-white/[0.06]" style={{ borderLeft: "3px solid var(--sg-objection)" }}>
-            {t(`« ${o} »`, `“${o}”`)}
+            {t(`« ${o} »`, `“${o}”`)}
           </li>
         ))}
       </ul>
@@ -266,37 +230,13 @@ function ExtensionScene() {
   );
 }
 
-function MeetingScene() {
-  const t = useT();
-  return (
-    <Panel badge={<><Check className="size-3.5 text-brand-400" /> {t("J'ai informé tous les participants", "I've informed all participants")}</>}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- petite icône statique */}
-      <Head icon={<img src="/landing/logos/google-meet.png" alt="" width={14} height={14} className="size-3.5 object-contain" />} label="Google Meet" />
-      <Big value={t("2 sources", "2 sources")} label={t("captées séparément, après ton accord", "captured separately, after your consent")} />
-      <div className="mt-5 grid grid-cols-2 gap-2" aria-hidden="true">
-        {[
-          { icon: Mic, label: t("Micro", "Mic"), who: t("Toi", "You") },
-          { icon: MonitorSpeaker, label: t("Onglet", "Tab"), who: t("Ton prospect", "Your prospect") },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl bg-white/[0.05] px-3 py-2.5 ring-1 ring-white/[0.06]">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-300">
-              <s.icon className="size-3.5" />
-              {s.label}
-            </p>
-            <p className="mt-0.5 text-[11.5px] text-white/50">{s.who}</p>
-          </div>
-        ))}
-      </div>
-    </Panel>
-  );
-}
 
 function HelpScene() {
   const t = useT();
   return (
     <Panel badge={<><span className="size-1.5 rounded-full bg-[var(--sg-objection)]" /> {t("Objection · exemple", "Objection · example")}</>}>
       <Head icon={<LogoMark className="size-3.5" />} label={t("Prompteur", "Prompter")} />
-      <Big value={t("1 bouton", "1 button")} label={t("« Aide » : une suggestion, sans rien taper", "“Help”: a suggestion, no typing")} />
+      <Big value={t("1 bouton", "1 button")} label={t("« Aide » : une réponse, sans rien taper", "“Help”: an answer, no typing")} />
       <div className="mt-5 rounded-xl bg-white px-3.5 py-2.5 text-[#1c2420]" aria-hidden="true">
         <p className="flex items-center gap-1.5 text-[11px]">
           <span className="size-1.5 rounded-full bg-[var(--sg-objection)]" />
@@ -305,7 +245,7 @@ function HelpScene() {
         </p>
         <p className="mt-1 text-[13px] leading-snug font-semibold">
           {t(
-            "« Qu'est-ce que cet autre devis inclut pour le suivi après la mise en ligne ? »",
+            "« Qu'est-ce que cet autre devis inclut pour le suivi après la mise en ligne ? »",
             "“What does that other quote include for support after launch?”",
           )}
         </p>
@@ -317,7 +257,7 @@ function HelpScene() {
 function AfterScene() {
   const t = useT();
   return (
-    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> {t("Audio brut jamais stocké", "Raw audio never stored")}</>}>
+    <Panel badge={<><span className="size-1.5 rounded-full bg-brand-400" /> {t("Historique de l’appel", "Call history")}</>}>
       <Head icon={<History className="size-3.5" />} label={t("Rendez-vous · exemple", "Meeting · example")} />
       <Big value={t("2 onglets", "2 tabs")} label={t("la transcription et les suggestions reçues", "the transcript and the suggestions received")} />
       <div className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-white/[0.06] p-1 text-[12px] font-semibold" aria-hidden="true">

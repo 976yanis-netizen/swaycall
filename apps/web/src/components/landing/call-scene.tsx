@@ -1,22 +1,9 @@
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  Hand,
-  LayoutPanelLeft,
-  LifeBuoy,
-  Mic,
-  MonitorUp,
-  Pause,
-  Phone,
-  Pin,
-  Video,
-  X,
-} from "lucide-react";
+"use client";
+
+import { ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Hand, LifeBuoy, Mic, MonitorUp, Phone, Video } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
-import type { T } from "./i18n";
+import { DEMO_NAMES } from "./demo-call";
 import { useT } from "./locale-context";
 
 /*
@@ -26,105 +13,77 @@ import { useT } from "./locale-context";
  * index de suggestion, « Aide ». Noms et répliques fictifs.
  */
 
-export const demoCall = (t: T) => ({
-  prospect: "Clara Martin",
-  company: "Atelier Nord",
-  offer: t("Refonte du site + suivi 3 mois", "Website redesign + 3-month follow-up"),
-  goal: t("Valider le périmètre et la prochaine étape", "Agree on scope and the next step"),
-  objection: t("J'ai reçu un devis moins cher.", "I got a cheaper quote."),
-});
-
-/** Noms fictifs, identiques dans les deux langues. */
-export const DEMO_NAMES = { prospect: "Clara Martin", company: "Atelier Nord" } as const;
-
 /** Portrait du prospect : un asset du projet (personnage 3D détouré) posé dans un vrai décor de bureau. */
 const PROSPECT_PORTRAIT = "/landing/personas/prestataire.webp";
 
-function Sep() {
-  return <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-black/10" />;
-}
 
-/** Barre du prompteur, telle qu'en mode démo dans Google Meet. `compact` retire les commandes secondaires. */
+/** Reprise statique de la barre compacte de l’extension. Les actions secondaires sont dans le menu. */
 export function PrompterBar({ index = 2, total = 3, compact = false, className }: { index?: number; total?: number; compact?: boolean; className?: string }) {
   const t = useT();
   return (
-    <div
-      className={cn(
-        "flex h-10 items-center gap-0.5 rounded-full border border-brand-400/50 bg-white/[0.97] pr-1.5 pl-2 text-[#1c2420] shadow-[0_10px_28px_-12px_rgb(12_26_21/0.55),0_0_0_4px_rgb(255_255_255/0.35)] backdrop-blur-xl",
-        className,
-      )}
-    >
-      <span className="grid size-6 place-items-center">
-        <LogoMark className="size-4" />
-      </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6e5] px-2 py-0.5 text-[11.5px] font-bold text-[#9a5b00]">
+    <div className={cn(
+      "inline-flex h-10 max-w-full items-center gap-1 rounded-full bg-white px-2 text-[12px] font-semibold text-foreground shadow-[0_8px_24px_-10px_#0c201955] ring-1 ring-black/[0.07]",
+      className,
+    )}>
+      <LogoMark className="mx-1 size-4" />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6e5] px-2 py-1 font-bold text-[#8b5000]">
         <span className="size-1.5 rounded-full bg-current" />
         {t("Démo", "Demo")}
       </span>
-      <Sep />
-      <ChevronLeft className={cn("size-3.5 text-black/50", compact && "hidden sm:block")} />
-      <span className="min-w-[28px] text-center text-[11.5px] font-semibold text-black/55 tabular-nums">
-        {index}/{total}
-      </span>
-      <ChevronRight className={cn("size-3.5 text-black/25", compact && "hidden sm:block")} />
-      <Sep />
-      <span className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-50 px-2.5 text-[12px] font-bold text-brand-700 ring-1 ring-brand-200">
+      {total > 1 && (
+        <span className="flex items-center gap-1.5 px-1 text-muted-foreground tabular-nums">
+          <ChevronLeft className={cn("size-3.5", compact && "hidden sm:block")} />
+          {index}/{total}
+          <ChevronRight className={cn("size-3.5", compact && "hidden sm:block")} />
+        </span>
+      )}
+      <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+      <span className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-50 px-2 font-bold text-brand-700">
         <LifeBuoy className="size-3.5" />
         {t("Aide", "Help")}
       </span>
-      {!compact && (
-        <>
-          <span className="hidden size-7 place-items-center text-black/60 sm:grid">
-            <Pause className="size-3.5" />
-          </span>
-          <Sep />
-          <span className="grid size-7 place-items-center text-black/60">
-            <ChevronUp className="size-3.5" />
-          </span>
-          <span className="hidden size-7 place-items-center text-black/60 sm:grid">
-            <LayoutPanelLeft className="size-3.5" />
-          </span>
-          <span className="grid size-7 place-items-center text-black/60">
-            <X className="size-3.5" />
-          </span>
-        </>
-      )}
+      <Ellipsis className="mx-1 size-4" />
     </div>
   );
 }
 
-/** Mot-clé surligné en menthe, comme `.sc-key` dans le prompteur réel. */
 export function Key({ children }: { children: React.ReactNode }) {
   return <strong className="rounded-[2px] bg-[linear-gradient(transparent_62%,color-mix(in_oklab,var(--color-brand-300)_55%,transparent)_62%)] font-extrabold">{children}</strong>;
 }
 
-/** Carte « À dire » sous la barre (objection tarifaire, réplique d'exemple). */
-export function SuggestionCard({ className, details = true }: { className?: string; details?: boolean }) {
+type SuggestionProps = {
+  className?: string;
+  children?: React.ReactNode;
+  label?: string;
+  topic?: string;
+  details?: boolean;
+  type?: "objection" | "question" | "reply";
+};
+
+/** Réplique illustrative dans le format du prompteur, partagée par les scènes du site public. */
+export function SuggestionCard({ className, children, label = "Objection", topic, details = true, type = "objection" }: SuggestionProps) {
   const t = useT();
   return (
-    <article className={cn("w-full rounded-[20px] border border-brand-400/50 bg-white/[0.97] px-4 pt-3 pb-3 text-left text-[#1c2420] shadow-[0_18px_40px_-18px_rgb(12_26_21/0.55)] backdrop-blur-xl sm:px-[18px]", className)}>
-      <header className="flex items-center gap-2 text-[12px]">
-        <span className="size-2 shrink-0 rounded-full bg-[var(--sg-objection)]" />
-        <span className="font-bold text-[var(--sg-objection)]">{t("À dire", "Say")}</span>
-        <span className="truncate text-black/50">· {t("Objection tarifaire", "Price objection")}</span>
-        <Pin className="ml-auto size-3.5 shrink-0 text-black/35" />
-      </header>
-      <p className="mt-1.5 text-[15px] leading-[1.4] font-semibold tracking-[-0.005em] text-pretty sm:text-[17px]">
-        <span className="mr-[0.18em] font-extrabold text-brand-500">«</span>
-        {t(
-          <>
-            Qu&apos;est-ce que cet autre devis inclut pour <Key>le suivi après la mise en ligne</Key> ?
-          </>,
-          <>
-            What does that other quote include for <Key>support after launch</Key>?
-          </>,
+    <article className={cn("w-full rounded-[var(--mk-card)] border border-black/[0.07] bg-white p-4 text-left text-foreground shadow-[0_2px_5px_#0c201913,0_18px_40px_-18px_#0c20194d]", className)}>
+      <div className="flex items-center gap-2 text-[12px] font-semibold text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 font-bold text-foreground">
+          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: "var(--sg-" + type + ")" }} />
+          {label}
+        </span>
+        {topic && <span>{topic}</span>}
+      </div>
+      <div className="mt-1.5 text-[15px] leading-[1.4] font-semibold tracking-[-0.012em] text-pretty sm:text-[17px]">
+        <span className="mr-[0.18em] font-extrabold text-brand-600">{t("«", "“")}</span>
+        {children ?? t(
+          <>Qu’est-ce que cet autre devis inclut pour <Key>le suivi après la mise en ligne</Key> ?</>,
+          <>What does that other quote include for <Key>support after launch</Key>?</>,
         )}
-        <span className="ml-[0.18em] font-extrabold text-brand-500">»</span>
-      </p>
+        <span className="ml-[0.18em] font-extrabold text-brand-600">{t("»", "”")}</span>
+      </div>
       {details && (
-        <p className="mt-1.5 hidden items-center gap-1 text-[12px] font-semibold text-black/45 sm:inline-flex">
-          {t("Détails", "Details")} <ChevronDown className="size-3.5" />
-        </p>
+        <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-muted-foreground">
+          {t("Pourquoi cette réponse ?", "Why this answer?")} <ChevronDown className="size-3.5" />
+        </span>
       )}
     </article>
   );
@@ -137,12 +96,18 @@ export function SuggestionCard({ className, details = true }: { className?: stri
 export function WebcamScene({
   className,
   children,
+  prospect = DEMO_NAMES.prospect,
   selfView = true,
+  portrait = PROSPECT_PORTRAIT,
+  showControls = true,
   portraitClassName = "top-[22%]",
 }: {
   className?: string;
   children?: React.ReactNode;
+  prospect?: string;
   selfView?: boolean;
+  portrait?: string;
+  showControls?: boolean;
   /** Position verticale du portrait, selon la place prise par le prompteur. */
   portraitClassName?: string;
 }) {
@@ -188,7 +153,7 @@ export function WebcamScene({
       {/* Prospect : regard à hauteur de caméra, visage dans la zone centrale */}
       {/* eslint-disable-next-line @next/next/no-img-element -- image statique du projet, cadrée en CSS */}
       <img
-        src={PROSPECT_PORTRAIT}
+        src={portrait}
         alt=""
         width={480}
         height={780}
@@ -200,7 +165,7 @@ export function WebcamScene({
       {/* Lumière douce et léger vignetage */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_20%_20%,rgb(255_247_232/0.28),transparent_60%),radial-gradient(120%_90%_at_50%_50%,transparent_55%,rgb(40_30_20/0.28))]" />
 
-      <span className="absolute bottom-3 left-3.5 rounded-md bg-black/35 px-2 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">{DEMO_NAMES.prospect}</span>
+      {showControls && <span className="absolute bottom-3 left-3.5 hidden lg:block rounded-md bg-black/35 px-2 py-0.5 text-[12px] font-semibold text-white backdrop-blur-sm">{prospect}</span>}
 
       {selfView && (
         <div aria-hidden="true" className="absolute right-3 bottom-12 hidden aspect-video w-[20%] min-w-[96px] overflow-hidden rounded-lg bg-[#2b322e] ring-1 ring-white/15 sm:block">
@@ -210,7 +175,7 @@ export function WebcamScene({
       )}
 
       {/* Commandes de visio : en bas, au second plan */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-2.5 flex justify-center">
+      {showControls && <div aria-hidden="true" className="absolute inset-x-0 bottom-2.5 hidden justify-center sm:flex">
         <div className="flex items-center gap-1.5 rounded-full bg-black/30 p-1 backdrop-blur-md">
           {[Mic, Video, MonitorUp, Hand].map((Icon, i) => (
             <span key={i} className={cn("size-7 place-items-center rounded-full bg-white/15 text-white/85", i > 1 ? "hidden sm:grid" : "grid")}>
@@ -221,7 +186,7 @@ export function WebcamScene({
             <Phone className="size-3.5 rotate-[135deg]" />
           </span>
         </div>
-      </div>
+      </div>}
 
       {children}
     </div>
