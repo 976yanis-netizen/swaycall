@@ -77,7 +77,7 @@
   background:
     radial-gradient(60% 90% at 80% 55%, rgb(32 174 122 / 34%) 0%, transparent 70%),
     linear-gradient(118deg, #101d1b 0%, #0f2a23 48%, #11493a 100%);
-  box-shadow: 0 14px 30px -18px rgb(8 46 34 / 60%);
+  box-shadow: 0 2px 8px -4px rgb(8 46 34 / 25%);
 }
 /* Halos concentriques derrière le personnage. */
 .hero::before {
@@ -103,6 +103,7 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+.heroTitle[data-oneline] { max-width: none; white-space: nowrap; font-size: clamp(20px, 2.3cqi, 24px) }
 .who { display: flex; align-items: center; gap: 14px; margin-top: 12px }
 .initials {
   flex-shrink: 0;
@@ -152,7 +153,7 @@
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 8px 20px -10px rgb(142 240 196 / 70%);
+  box-shadow: none;
   transition: background .15s, transform .15s ease-out;
 }
 .mint:hover { background: #a6f5d2 }

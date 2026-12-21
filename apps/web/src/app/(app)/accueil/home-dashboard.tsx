@@ -201,7 +201,7 @@ function PlanCard({ agendaError }: { agendaError: boolean }) {
         <p className={styles.heroLabel}>
           <CalendarPlus size={20} aria-hidden="true" /> Ton prochain appel
         </p>
-        <h2 id="focus-titre" className={styles.heroTitle}>
+        <h2 id="focus-titre" className={styles.heroTitle} data-oneline="">
           {agendaError ? "Ton agenda n'a pas pu être chargé." : "Aucun rendez-vous planifié."}
         </h2>
         <p className={styles.heroText}>
