@@ -252,19 +252,22 @@ function PlanCard({ agendaError }: { agendaError: boolean }) {
         <p className={styles.heroLabel}>
           <CalendarPlus size={19} aria-hidden="true" /> Prochain rendez-vous
         </p>
-        <h2 id="focus-titre" className={styles.heroTitle} data-size="sm">
-          {agendaError ? "Ton agenda n'a pas pu être chargé." : "Aucun rendez-vous planifié."}
-        </h2>
-        <p className={styles.heroText}>
-          {agendaError
-            ? "Recharge la page dans un instant."
-            : "Planifie ton prochain rendez-vous pour le préparer : le copilote retrouvera ton objectif et ton contexte dans Google Meet."}
-        </p>
-        <div className={styles.heroActions}>
-          <Link href="/preparation/nouvelle" className={styles.primary}>
-            Planifier un rendez-vous <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-          <span className={styles.soon}>Synchronisation Google Agenda · Bientôt disponible</span>
+        {/* Sans rendez-vous, le contenu se cale en bas : la carte garde la hauteur de « Ton copilote » sans vide sous le bouton. */}
+        <div className={styles.heroBottom}>
+          <h2 id="focus-titre" className={styles.heroTitle} data-size="sm">
+            {agendaError ? "Ton agenda n'a pas pu être chargé." : "Aucun rendez-vous planifié."}
+          </h2>
+          <p className={styles.heroText}>
+            {agendaError
+              ? "Recharge la page dans un instant."
+              : "Planifie ton prochain rendez-vous pour le préparer : le copilote retrouvera ton objectif et ton contexte dans Google Meet."}
+          </p>
+          <div className={styles.heroActions}>
+            <Link href="/preparation/nouvelle" className={styles.primary}>
+              Planifier un rendez-vous <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <span className={styles.soon}>Synchronisation Google Agenda · Bientôt disponible</span>
+          </div>
         </div>
       </div>
     </section>
