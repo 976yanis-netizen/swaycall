@@ -1,4 +1,3 @@
-import { plans } from "./config";
 import { marketingPages, type MarketingPath } from "@swaycall/shared/marketing";
 import { features } from "./product";
 import { stories } from "./stories";
@@ -44,8 +43,8 @@ const pages: Partial<Record<MarketingPath, [string, string]>> = {
     "Pour le direct, ouvre ton rendez-vous Google Meet dans Chrome sur ordinateur. Pour la préparation et le suivi, retrouve ton espace sur le web.",
   ],
   "/tarifs": [
-    "Accède à la bêta privée.",
-    "SwayCall ouvre progressivement les accès. Inscris-toi pour être prévenu quand tu pourras essayer le copilote sur tes appels.",
+    "Le copilote qui grandit avec toi.",
+    "De tes premiers rendez-vous à tes semaines de vente les plus chargées, choisis le volume de copilote qui correspond à ton rythme.",
   ],
   "/rewards": [
     "Fais grandir SwayCall, gagne des récompenses.",
@@ -73,11 +72,6 @@ const pages: Partial<Record<MarketingPath, [string, string]>> = {
   ],
 };
 export function describe(path: MarketingPath) {
-  if (path === "/tarifs" && plans.length)
-    return {
-      title: "Choisis ton offre SwayCall.",
-      intro: "Compare les usages inclus dans chaque offre pour trouver celle qui correspond à tes rendez-vous.",
-    };
   const article = features[path] ?? audiences[path] ?? guides[path];
   if (article) return { title: article.title, intro: article.intro };
   const story = stories.find((s) => s.path === path);

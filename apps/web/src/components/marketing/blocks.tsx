@@ -7,7 +7,7 @@ import { features } from "./product";
 import { audiences } from "./audiences";
 import { stories } from "./stories";
 import { describe } from "./catalog";
-import { plans, proof, type Primary } from "./config";
+import { proof } from "./config";
 
 export function More({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -62,64 +62,6 @@ export function FAQ({ items }: { items: [string, string][] }) {
   );
 }
 export { Results } from "./performance";
-export function Access({ primary }: { primary: Primary }) {
-  return (
-    <div className="mk-panel" data-zone="Accès">
-      <span className="mk-kicker">Bêta privée</span>
-      <h2>Prépare ton offre et teste le prompteur.</h2>
-      <p>
-        Une fois invité, tu peux préparer un rendez-vous, lancer le copilote sur Google Meet et retrouver tes échanges dans ton espace. Les
-        tarifs publics restent à définir.
-      </p>
-      <Link className="mk-button" href={primary.href}>
-        {primary.label}
-        <ArrowRight size={18} />
-      </Link>
-    </div>
-  );
-}
-export function Pricing({ primary }: { primary: Primary }) {
-  if (!plans.length) return <Access primary={primary} />;
-  return (
-    <>
-      <div className="mk-grid">
-        {plans.map((plan) => (
-          <article className="mk-panel" key={plan.name}>
-            <h2>{plan.name}</h2>
-            <p>{plan.monthly} par mois</p>
-            {plan.yearly && <p>{plan.yearly} par an</p>}
-            <Link className="mk-button" href={plan.href}>
-              Choisir {plan.name}
-            </Link>
-          </article>
-        ))}
-      </div>
-      <div className="overflow-auto">
-        <table className="mt-8 w-full text-left">
-          <caption>Fonctionnalités et limites</caption>
-          <thead>
-            <tr>
-              <th>Offre</th>
-              {plans.map((plan) => (
-                <th key={plan.name}>{plan.name}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from(new Set(plans.flatMap((p) => Object.keys(p.limits)))).map((key) => (
-              <tr key={key} className="border-b">
-                <th className="py-4">{key}</th>
-                {plans.map((plan) => (
-                  <td key={plan.name}>{plan.limits[key] ?? "—"}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
-}
 export function Proof() {
   return proof.length ? (
     <section className="mk-band mk-container">

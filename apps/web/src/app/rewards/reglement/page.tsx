@@ -4,7 +4,7 @@ import { LEGAL } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Règlement du programme Rewards",
-  description: "Conditions de participation au programme SwayCall Rewards : points, missions, parrainage, boutique et lutte contre la fraude.",
+  description: "Conditions de participation au programme SwayCall Rewards : points, missions, parrainage, avantages et lutte contre la fraude.",
   alternates: { canonical: "/rewards/reglement" },
 };
 
@@ -32,7 +32,7 @@ const SECTIONS: [string, string[]][] = [
     ],
   ],
   [
-    "Boutique",
+    "Avantages",
     [
       "Les récompenses sont échangées dans la limite des stocks et des dates affichés. Un échange confirmé débite immédiatement les points.",
       "Les avantages liés à l'abonnement (mois offerts, réductions, heures de copilote, offres fondatrices) sont réservés sur le compte Rewards et utilisables au lancement officiel de SwayCall, une fois le compte Rewards associé au compte SwayCall. Aucune date de lancement n'est garantie.",
