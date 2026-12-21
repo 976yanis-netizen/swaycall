@@ -2,7 +2,6 @@ import "server-only";
 import type { AppContext } from "@/lib/server/session";
 import { logError } from "@/lib/server/log";
 import {
-  ACTIVITY_WINDOW_DAYS,
   AGENDA_WINDOW_DAYS,
   DAY_MS,
   RECENT_CALLS_LIMIT,
@@ -31,7 +30,11 @@ import {
 
 /** Lecture des données de l'accueil, strictement côté serveur (RLS + filtre explicite sur l'espace). */
 
-export type ActivityStats = { calls: number; seconds: number; suggestions: Known<number>; preparations: Known<number> };
+export type ActivityStats = { calls: number; seconds: number; won: Known<number>; suggestions: Known<number>; preparations: Known<number> };
+
+/** Périodes proposées pour « Ton activité ». */
+export const ACTIVITY_PERIODS = [7, 30, 90] as const;
+export type ActivityPeriod = (typeof ACTIVITY_PERIODS)[number];
 
 export type HomeView = {
   now: string;
@@ -42,11 +45,12 @@ export type HomeView = {
   agenda: { state: "error" } | { state: "ok"; items: AgendaItem[] };
   calls: { state: "error" } | { state: "ok"; rows: CallRow[] };
   setup: (SetupView & { hidden: boolean }) | null;
-  /** `null` : rien à montrer (aucun appel réel). */
-  activity: null | { state: "error" } | ({ state: "ok" } & ActivityStats);
+  activityDays: ActivityPeriod;
+  activity: { state: "error" } | ({ state: "ok" } & ActivityStats);
   sales: null | { state: "error" } | { state: "ok"; stats: SalesStats; pending: { count: number; firstId: string | null } };
   progress: null | { useful: number; rated: number };
   extension: Known<boolean>;
+  unreadNotifications: number;
 };
 
 function exactCount(scope: string, res: { count: number | null; error: unknown }): Known<number> {
@@ -57,7 +61,7 @@ function exactCount(scope: string, res: { count: number | null; error: unknown }
   return res.count ?? null;
 }
 
-export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
+export async function loadHomeView(ctx: AppContext, activityDays: ActivityPeriod = 30): Promise<HomeView> {
   const { supabase, user, profile, workspaceId } = ctx;
   const now = new Date();
   const nowIso = now.toISOString();
@@ -87,6 +91,8 @@ export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
     pendingRows,
     rated,
     useful,
+    wonInPeriod,
+    unread,
   ] = await Promise.all([
     realCalls(),
     supabase.from("calls").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).eq("status", "completed").in("transcription_mode", ["openai", "demo"]),
@@ -138,7 +144,7 @@ export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
       .eq("workspace_id", workspaceId)
       .eq("status", "completed")
       .eq("transcription_mode", "openai")
-      .gte("started_at", ago(ACTIVITY_WINDOW_DAYS))
+      .gte("started_at", ago(activityDays))
       .limit(2000),
     supabase
       .from("suggestions")
@@ -147,8 +153,8 @@ export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
       .eq("engine", "openai")
       .eq("calls.workspace_id", workspaceId)
       .eq("calls.transcription_mode", "openai")
-      .gte("calls.started_at", ago(ACTIVITY_WINDOW_DAYS)),
-    supabase.from("call_preparations").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).gte("created_at", ago(ACTIVITY_WINDOW_DAYS)),
+      .gte("calls.started_at", ago(activityDays)),
+    supabase.from("call_preparations").select("id", { count: "exact", head: true }).eq("workspace_id", workspaceId).gte("created_at", ago(activityDays)),
     supabase
       .from("calls")
       .select("outcome, outcome_amount")
@@ -183,6 +189,14 @@ export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
       .eq("calls.workspace_id", workspaceId)
       .gte("calls.started_at", ago(30))
       .eq("feedback", "useful"),
+    supabase
+      .from("calls")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId)
+      .eq("transcription_mode", "openai")
+      .eq("outcome", "won")
+      .gte("started_at", ago(activityDays)),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null),
   ]);
 
   /* --- Configuration --- */
@@ -215,23 +229,22 @@ export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
 
   const realCompleted = exactCount("appels_reels", realAllTime);
 
-  /* --- Activité (30 jours, appels réels) --- */
-  let activity: HomeView["activity"] = null;
-  if (realCompleted !== null && realCompleted > 0) {
-    if (activityCalls.error) {
-      logError("accueil.activite", activityCalls.error);
-      activity = { state: "error" };
-    } else {
-      const rows = activityCalls.data ?? [];
-      activity = {
-        state: "ok",
-        calls: rows.length,
-        seconds: rows.reduce((s, r) => s + (r.duration_seconds ?? 0), 0),
-        suggestions: exactCount("activite_suggestions", activitySuggestions),
-        preparations: exactCount("activite_preparations", activityPreps),
-      };
-    }
-  } else if (realCompleted === null) activity = { state: "error" };
+  /* --- Activité (période choisie, appels réels) : affichée dès le départ, zéro compris --- */
+  let activity: HomeView["activity"];
+  if (activityCalls.error) {
+    logError("accueil.activite", activityCalls.error);
+    activity = { state: "error" };
+  } else {
+    const rows = activityCalls.data ?? [];
+    activity = {
+      state: "ok",
+      calls: rows.length,
+      seconds: rows.reduce((s, r) => s + (r.duration_seconds ?? 0), 0),
+      won: exactCount("activite_contrats", wonInPeriod),
+      suggestions: exactCount("activite_suggestions", activitySuggestions),
+      preparations: exactCount("activite_preparations", activityPreps),
+    };
+  }
 
   /* --- Résultats commerciaux (90 jours) --- */
   let sales: HomeView["sales"] = null;
@@ -273,5 +286,7 @@ export async function loadHomeView(ctx: AppContext): Promise<HomeView> {
     sales,
     progress,
     extension,
+    activityDays,
+    unreadNotifications: exactCount("notifications", unread) ?? 0,
   };
 }
