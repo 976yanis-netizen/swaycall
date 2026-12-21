@@ -203,8 +203,8 @@ export async function submitMission(_: ActionResult | null, formData: FormData):
 const REDEEM_ERRORS: Record<string, string> = {
   member: "Confirme d'abord ton adresse avec le lien reçu par e-mail.",
   unavailable: "Cette récompense n'est plus disponible.",
-  not_started: "Ce drop n'est pas encore ouvert.",
-  ended: "Ce drop est terminé.",
+  not_started: "Cet avantage n'est pas encore disponible.",
+  ended: "Cet avantage n'est plus disponible.",
   sold_out: "Plus aucune pièce disponible.",
   limit: "Tu as déjà échangé cette récompense le nombre de fois autorisé.",
   balance: "Il te manque des points pour cette récompense.",
@@ -237,7 +237,7 @@ export async function redeemItem(_: ActionResult | null, formData: FormData): Pr
     if (error) throw error;
     const result = data as { error?: string; redemption?: string };
     if (result.error) return fail(REDEEM_ERRORS[result.error] ?? "Échange impossible.");
-    return { ok: true, message: "C'est à toi ! Retrouve ta récompense dans ton historique." };
+    return { ok: true, message: "C'est à toi ! Retrouve ton avantage dans ton historique." };
   } catch (e) {
     logError("rewards-redeem", e);
     return GENERIC_ERROR;

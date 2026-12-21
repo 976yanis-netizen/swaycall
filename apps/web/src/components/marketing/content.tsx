@@ -3,7 +3,7 @@ import Image from "next/image";
 import { marketingPaths, type MarketingPath } from "@swaycall/shared/marketing";
 import { LEGAL } from "../legal/legal-page";
 import { PORTRAITS } from "../landing/scene-bits";
-import { featureGroups, plans, toolGroups, type Primary } from "./config";
+import { featureGroups, toolGroups, type Primary } from "./config";
 import { features } from "./product";
 import { stories } from "./stories";
 import { audiences } from "./audiences";
@@ -14,7 +14,8 @@ import { Demo, Objections } from "./demo";
 import { Directory } from "./directory";
 import { Workbench, Training } from "./workbench";
 import { ProductView, Meet } from "./product-view";
-import { FAQ, Rows, Related, More, Pricing, Results } from "./blocks";
+import { FAQ, Rows, Related, More, Results } from "./blocks";
+import { Pricing } from "./pricing";
 
 const toolStory: Partial<Record<MarketingPath,number>> = {
  "/outils/generateur-questions-decouverte":1,
@@ -237,27 +238,13 @@ export function Content({ path, primary }: { path: MarketingPath; primary: Prima
         <>
           <Pricing primary={primary} />
           <FAQ
-            items={
-              plans.length
-                ? [
-                    ["Où comparer les limites ?", "Le tableau indique les usages inclus dans chaque offre."],
-                    ["Comment poser une question sur mon usage ?", "Décris tes rendez-vous sur la page Contact."],
-                  ]
-                : [
-                    [
-                      "Quand pourrai-je me connecter ?",
-                      "Les invitations sont progressives. L’inscription sur la liste ne crée pas immédiatement un compte.",
-                    ],
-                    [
-                      "Combien coûtera SwayCall ?",
-                      "Aucun prix public n’est annoncé. La liste d’attente ne demande pas de carte bancaire et ne déclenche aucun achat.",
-                    ],
-                    [
-                      "Puis-je essayer avant de m’inscrire ?",
-                      "Oui. La démonstration et les dix outils gratuits sont utilisables sans invitation.",
-                    ],
-                  ]
-            }
+            items={[
+              ["Ces tarifs sont-ils définitifs ?", "Non. Les prix et les volumes affichés sont indicatifs et pourront évoluer avant le lancement. L’inscription à la liste d’attente est gratuite et ne déclenche aucun achat."],
+              ["À quoi correspondent les heures incluses ?", "Les heures représentent le temps d’utilisation du copilote pendant tes rendez-vous Google Meet. Le volume prévu est renouvelé chaque mois, même avec une facturation annuelle."],
+              ["Quelle formule choisir ?", "Starter est pensée pour les rendez-vous occasionnels, Pro pour un rythme régulier et Business pour les usages intensifs. Toutes prévoient les fonctionnalités essentielles du copilote."],
+              ["Puis-je essayer SwayCall avant de m’inscrire ?", "Oui. La démonstration interactive et les dix outils gratuits sont utilisables sans invitation, sans carte bancaire."],
+              ["Sur quelles plateformes fonctionne le copilote ?", "Le copilote en direct fonctionne sur Google Meet via Chrome sur ordinateur. La préparation et le suivi se font dans ton espace web."],
+            ]}
           />
           <Related paths={["/demo", "/outils", "/contact", "/roadmap"]} />
         </>

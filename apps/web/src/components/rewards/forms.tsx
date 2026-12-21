@@ -11,6 +11,7 @@ import { FormAlert, SubmitButton } from "@/components/forms/form-bits";
 import { sendSiteEvent } from "@/components/measure/site-measure";
 import { joinRewards, linkSwayCallAccount, redeemItem, requestRewardsLink, submitMission, updateRewardsProfile } from "@/lib/actions/rewards";
 import type { ActionResult } from "@/lib/server/action-result";
+import { pts } from "./labels";
 
 function Honeypot() {
   return (
@@ -84,9 +85,13 @@ export function CopyLink({ url }: { url: string }) {
         type="button"
         size="sm"
         onClick={async () => {
-          await navigator.clipboard.writeText(url);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
+          try {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          } catch {
+            toast.error("Sélectionne le lien pour le copier manuellement.");
+          }
         }}
       >
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
@@ -158,8 +163,8 @@ function syncAnswer(form: HTMLFormElement | null, index: number, value: string) 
   if (field) field.value = value;
 }
 
-/** Bouton d'échange (avec adresse de livraison pour les produits physiques). */
-export function RedeemForm({ itemId, shipping, disabled, label }: { itemId: string; shipping: boolean; disabled: boolean; label: string }) {
+/** Confirmation avant de débiter les points (avec adresse si livraison). */
+export function RedeemForm({ itemId, shipping, disabled, label, cost }: { itemId: string; shipping: boolean; disabled: boolean; label: string; cost: number }) {
   const [state, action] = useActionState(redeemItem, null);
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -170,7 +175,7 @@ export function RedeemForm({ itemId, shipping, disabled, label }: { itemId: stri
     return () => clearTimeout(t);
   }, [state, router]);
   if (state?.ok) return <Success>{state.message}</Success>;
-  if (shipping && !open) {
+  if (!open || disabled) {
     return (
       <Button type="button" className="w-full" disabled={disabled} onClick={() => setOpen(true)}>
         {label}
@@ -194,9 +199,11 @@ export function RedeemForm({ itemId, shipping, disabled, label }: { itemId: stri
         </>
       )}
       {state && !state.ok && <FormAlert>{state.error}</FormAlert>}
+      <p className="rw-subtle">{pts(cost)} seront déduits de ton solde.</p>
       <SubmitButton className="w-full" disabled={disabled} pendingLabel="Échange…">
-        {shipping ? "Confirmer l'échange" : label}
+        Confirmer l’échange
       </SubmitButton>
+      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Annuler</Button>
     </form>
   );
 }
@@ -206,13 +213,10 @@ export function ProfileForm({ displayName, hidden }: { displayName: string | nul
   return (
     <form action={action} className="grid gap-3">
       <label className="grid gap-2 text-[13px] font-semibold">
-        Pseudonyme dans le classement
+        Pseudonyme (facultatif)
         <Input name="displayName" defaultValue={displayName ?? ""} maxLength={24} placeholder="Ex. Julie M." className="h-10 font-normal" />
       </label>
-      <label className="flex items-center gap-2 text-[13px]">
-        <input type="checkbox" name="hide" defaultChecked={hidden} className="size-4 accent-[var(--brand-700)]" />
-        Ne pas apparaître dans le classement
-      </label>
+      {hidden && <input type="hidden" name="hide" value="on" />}
       {state && <FormAlert tone={state.ok ? "success" : "error"}>{state.ok ? state.message : state.error}</FormAlert>}
       <SubmitButton size="sm" variant="outline" className="justify-self-start" pendingLabel="Enregistrement…">
         Enregistrer
