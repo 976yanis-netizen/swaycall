@@ -29,23 +29,23 @@
 .inner {
   width: min(100%, 1240px);
   margin-inline: auto;
-  padding: 26px clamp(16px, 3cqi, 32px) 40px;
+  padding: 18px clamp(16px, 3cqi, 32px) 36px;
   display: grid;
-  gap: 22px;
+  gap: 16px;
 }
-.hello { display: grid; gap: 4px }
+.hello { display: grid; gap: 2px }
 .date { font-size: 13.5px; font-weight: 550; color: var(--muted) }
-.hello h1 { font-size: 26px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15 }
+.hello h1 { font-size: 24px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15 }
 .dot { color: var(--brand-500) }
 
-.row { display: grid; gap: 18px; align-items: stretch }
+.row { display: grid; gap: 16px; align-items: stretch }
 @container (min-width: 900px) {
   .row { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) }
 }
 
 .card {
   min-width: 0;
-  padding: 22px 24px;
+  padding: 18px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -55,7 +55,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: 14px;
   font-weight: 650;
   color: var(--accent);
@@ -69,9 +69,9 @@
   overflow: hidden;
   isolation: isolate;
   min-width: 0;
-  min-height: 252px;
+  min-height: 0;
   display: flex;
-  padding: 24px 28px;
+  padding: 20px 24px;
   border-radius: 18px;
   color: #fff;
   background:
@@ -95,21 +95,21 @@
 .heroBody { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start }
 .heroLabel { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; color: var(--mint-cta) }
 .heroTitle {
-  margin-top: 12px;
+  margin-top: 8px;
   max-width: 18ch;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -.03em;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.who { display: flex; align-items: center; gap: 14px; margin-top: 16px }
+.who { display: flex; align-items: center; gap: 14px; margin-top: 12px }
 .initials {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   background: linear-gradient(145deg, #2b7a60, #17503f);
   border: 1px solid rgb(255 255 255 / 14%);
@@ -138,13 +138,13 @@
 .heroStatus[data-prep="ready"] > span, .rowStatus[data-prep="ready"] > span { background: var(--brand-500) }
 .heroText { margin-top: 10px; max-width: 46ch; font-size: 14.5px; line-height: 1.55; color: #cfe5da }
 .heroText strong { color: #fff }
-.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: auto; padding-top: 22px }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: auto; padding-top: 16px }
 .mint {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 44px;
-  padding: 0 20px;
+  min-height: 42px;
+  padding: 0 18px;
   border-radius: 12px;
   background: var(--mint-cta);
   color: #062b1e;
@@ -165,13 +165,13 @@
   position: relative;
   flex: 0 0 auto;
   align-self: flex-end;
-  width: 230px;
-  height: 296px;
-  margin: -24px -10px -24px 8px;
+  width: 200px;
+  height: 246px;
+  margin: -20px -8px -20px 8px;
 }
 .character img { object-fit: contain; object-position: bottom center }
 @container (max-width: 1080px) {
-  .character { width: 190px; height: 250px }
+  .character { width: 170px; height: 220px }
 }
 @container (max-width: 640px) {
   .character { display: none }
@@ -184,16 +184,16 @@
 .copilotHead h2 { font-size: 19px; font-weight: 750; letter-spacing: -.02em }
 .copilotText p { margin-top: 2px; font-size: 14px; color: var(--muted) }
 .pct { align-self: flex-start; margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -.03em; color: var(--accent); white-space: nowrap }
-.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 18px }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 14px }
 .segments span { height: 5px; border-radius: 99px; background: #e3e9e5 }
 .segments span[data-done] { background: var(--brand-500) }
-.stepCount { margin-top: 10px; font-size: 13.5px; color: #3d4641 }
+.stepCount { margin-top: 8px; font-size: 13.5px; color: #3d4641 }
 .nextStep {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 14px;
-  padding: 12px 14px;
+  margin-top: 10px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: var(--soft);
   color: inherit;
@@ -214,13 +214,13 @@
 }
 
 /* ---------- Sections ---------- */
-.block { display: grid; gap: 14px; margin-top: 4px }
+.block { display: grid; gap: 10px }
 .blockHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
 .blockHead h2 { white-space: nowrap; font-size: 19px; font-weight: 750; letter-spacing: -.025em }
 .tabsHead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
 .tabs { display: inline-flex; padding: 3px; border-radius: 11px; background: #eaefeb }
 .tabs button {
-  min-height: 34px;
+  min-height: 32px;
   padding: 0 14px;
   border: 0;
   border-radius: 8px;
@@ -236,9 +236,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 12px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 11px;
   background: var(--action);
   color: #fff;
   font-size: 14px;
@@ -250,14 +250,14 @@
 .newButton:hover { background: var(--action-hover) }
 
 /* ---------- Lignes de rendez-vous ---------- */
-.meetings { display: grid; gap: 10px }
+.meetings { display: grid; gap: 8px }
 .meeting {
   position: relative;
   display: grid;
-  grid-template-columns: 4px 56px 40px minmax(0, 1fr) 150px 190px auto;
+  grid-template-columns: 4px 56px 36px minmax(0, 1fr) 140px 200px auto;
   align-items: center;
   gap: 16px;
-  padding: 12px 16px 12px 14px;
+  padding: 8px 14px 8px 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -268,16 +268,16 @@
 .dateTile {
   display: grid;
   justify-items: center;
-  padding: 7px 0 6px;
+  padding: 5px 0 4px;
   border-radius: 10px;
   background: var(--soft);
   line-height: 1.1;
 }
-.dateTile strong { font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: var(--action) }
+.dateTile strong { font-size: 18px; font-weight: 800; letter-spacing: -.03em; color: var(--action) }
 .dateTile span { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted) }
 .dateTile[data-faded] strong { color: #4a544e }
 .rowIcon, .clock { display: grid; place-items: center; border-radius: 10px; background: var(--soft); color: var(--accent) }
-.rowIcon { width: 40px; height: 40px }
+.rowIcon { width: 36px; height: 36px }
 .clock { width: 30px; height: 30px; border-radius: 50%; color: #4a544e }
 .meetingText { display: grid; gap: 2px; min-width: 0; padding-left: 16px; border-left: 1px solid var(--line) }
 .meetingText strong { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -291,9 +291,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 11px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
   background: #e2f5eb;
   color: var(--action);
   font-size: 14px;
@@ -326,8 +326,12 @@
 .emptyRow strong { color: var(--ink) }
 
 @container (max-width: 1080px) {
-  .meeting { grid-template-columns: 4px 52px minmax(0, 1fr) auto auto }
-  .rowIcon, .meetingTime { display: none }
+  .meeting { grid-template-columns: 4px 52px minmax(0, 1fr) 140px 200px auto }
+  .rowIcon { display: none }
+}
+@container (max-width: 860px) {
+  .meeting { grid-template-columns: 4px 52px minmax(0, 1fr) 200px auto }
+  .meetingTime { display: none }
 }
 @container (max-width: 640px) {
   .meeting { grid-template-columns: 4px 48px minmax(0, 1fr) auto; gap: 12px; padding: 12px }
