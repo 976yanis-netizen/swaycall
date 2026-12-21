@@ -426,22 +426,26 @@ export function formatMinutes(seconds: number) {
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 }
 
+/** Pastille d'un appel : son résultat, sinon ce qu'il reste à faire, sinon son état. */
+export function callChip(c: Pick<CallInput, "outcome" | "status" | "transcription_mode">): CallRow["chip"] {
+  if (c.outcome) return { label: outcomeLabel(c.outcome), tone: c.outcome === "won" ? "won" : c.outcome === "lost" ? "lost" : "open" };
+  if (c.transcription_mode === "demo") return { label: "Démo", tone: "muted" };
+  if (c.status === "live") return { label: "En cours", tone: "open" };
+  if (c.status === "failed") return { label: "Échec", tone: "muted" };
+  if (isRealCall(c) && c.status === "completed") return { label: "Résultat à renseigner", tone: "todo" };
+  return null;
+}
+
 export function toCallRow(c: CallInput): CallRow {
   const identity = meetingIdentity({ prospectName: c.prospect_name, company: c.prospect_company, title: c.title, meetingType: c.meeting_type });
   const demo = c.transcription_mode === "demo";
-  let chip: CallRow["chip"] = null;
-  if (c.outcome) chip = { label: outcomeLabel(c.outcome), tone: c.outcome === "won" ? "won" : c.outcome === "lost" ? "lost" : "open" };
-  else if (demo) chip = { label: "Démo", tone: "muted" };
-  else if (c.status === "live") chip = { label: "En cours", tone: "open" };
-  else if (c.status === "failed") chip = { label: "Échec", tone: "muted" };
-  else if (isRealCall(c) && c.status === "completed") chip = { label: "Résultat à renseigner", tone: "todo" };
   return {
     id: c.id,
     identity,
     startedAt: c.started_at,
     duration: c.duration_seconds && c.duration_seconds > 0 ? formatMinutes(c.duration_seconds) : null,
     demo,
-    chip,
+    chip: callChip(c),
     href: identity.identified ? `/appels/${c.id}` : `/appels/${c.id}?renommer=1`,
   };
 }

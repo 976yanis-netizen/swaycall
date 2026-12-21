@@ -48,7 +48,7 @@ export function CallHeader({
         }}
       >
         {startEditing && (
-          <p className="text-[13.5px] text-muted-foreground">Donne un nom à ce rendez-vous pour le retrouver facilement : indique le prospect et son entreprise si tu les connais.</p>
+          <p className="text-[14px] text-muted-foreground">Donne un nom à ce rendez-vous pour le retrouver facilement : indique le prospect et son entreprise si tu les connais.</p>
         )}
         <Field label="Titre du rendez-vous" htmlFor="call-title" error={errors.title}>
           <Input id="call-title" autoFocus={!startEditing} className="h-11 text-[15px] font-semibold" value={values.title} onChange={(e) => setValues({ ...values, title: e.target.value })} />
@@ -83,7 +83,7 @@ export function CallHeader({
   return (
     <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.03em]">{initial.title}</h1>
+        <h1 className="text-[clamp(30px,3.5cqi,40px)] leading-[1.08] font-extrabold tracking-[-0.045em]">{initial.title}</h1>
         <p className="mt-1 text-[15px] text-muted-foreground">
           {[initial.prospect_name, initial.prospect_company].filter(Boolean).join(" · ") || "Prospect non renseigné"}
         </p>

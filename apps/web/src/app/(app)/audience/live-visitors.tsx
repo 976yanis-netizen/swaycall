@@ -61,12 +61,12 @@ export function LiveVisitors() {
         <p aria-live="polite" className="text-[15px] font-bold tabular-nums">
           {!live ? (failed ? "" : "…") : count === 0 ? "personne sur le site" : `${count} visiteur${count > 1 ? "s" : ""} sur le site`}
         </p>
-        <span className="ml-auto text-[12.5px] text-muted-foreground">
+        <span className="ml-auto text-[13px] text-muted-foreground">
           {failed ? "Connexion perdue, nouvel essai dans 5 s" : "Mis à jour toutes les 5 s"}
         </span>
       </div>
       {live && count > 0 && (
-        <ul className="mt-3 divide-y text-[13.5px]">
+        <ul className="mt-3 divide-y text-[14px]">
           {live.visitors.map((v, i) => (
             <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
               <span className="font-semibold break-all">{v.path === "/" ? "Accueil" : v.path}</span>

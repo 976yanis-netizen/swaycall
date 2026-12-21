@@ -92,7 +92,7 @@ function StatusBadge({ status }: { status: string }) {
       <TooltipTrigger asChild>
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-bold whitespace-nowrap",
+            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-bold whitespace-nowrap",
             processed && "bg-success/10 text-success",
             status === "error" && "bg-destructive/10 text-destructive",
             !processed && status !== "error" && "bg-secondary text-muted-foreground",
@@ -129,7 +129,7 @@ function Row({ source: s, onEdit }: { source: Source; onEdit: () => void }) {
       </span>
       <button type="button" onClick={onEdit} className="min-w-0 flex-1 text-left outline-none focus-visible:underline">
         <span className="block truncate text-[14px] font-semibold">{s.title}</span>
-        <span className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted-foreground">
+        <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
           <span>{kindLabel}</span>
           {s.category && (
             <>

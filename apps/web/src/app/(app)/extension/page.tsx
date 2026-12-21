@@ -45,7 +45,7 @@ export default async function ExtensionPage() {
                     <p className="text-[14px] font-bold">
                       {i + 1}. {s.title}
                     </p>
-                    <p className="text-[13.5px] text-muted-foreground">{s.text}</p>
+                    <p className="text-[14px] text-muted-foreground">{s.text}</p>
                   </div>
                 </li>
               ))}
@@ -58,10 +58,10 @@ export default async function ExtensionPage() {
               <CopilotOrb size={40} state="live" />
               <div>
                 <p className="text-[14px] font-bold">Deux modes d&apos;affichage</p>
-                <p className="text-[12.5px] text-muted-foreground">Bascule sans interrompre ta session</p>
+                <p className="text-[13px] text-muted-foreground">Bascule sans interrompre ta session</p>
               </div>
             </div>
-            <ul className="grid gap-3 p-5 text-[13.5px]">
+            <ul className="grid gap-3 p-5 text-[14px]">
               <li className="flex gap-3">
                 <Mic className="mt-0.5 size-4 shrink-0 text-brand-600" />
                 <span>
@@ -87,7 +87,7 @@ export default async function ExtensionPage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-[13.5px] text-muted-foreground">Aucune extension associée.</p>
+              <p className="text-[14px] text-muted-foreground">Aucune extension associée.</p>
             )}
             <Link href="/parametres?section=extension" className="mt-3 inline-block text-[13px] font-semibold text-primary hover:underline">
               Gérer les accès

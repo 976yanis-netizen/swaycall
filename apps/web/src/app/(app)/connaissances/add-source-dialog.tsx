@@ -176,7 +176,7 @@ export function AddSourceDialog({ label = "Ajouter une source", ...options }: Kn
       }}
     >
       <DialogTrigger asChild>
-        <Button>
+        <Button size="page">
           <Plus /> {label}
         </Button>
       </DialogTrigger>
@@ -250,7 +250,7 @@ export function AddSourceDialog({ label = "Ajouter une source", ...options }: Kn
                 ) : (
                   <p className="mt-3 text-[14px] font-semibold">Glisse ton fichier ici</p>
                 )}
-                <p className="mt-1 text-[12.5px] text-muted-foreground">PDF, Word, PowerPoint, texte ou Markdown · 20 Mo maximum</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">PDF, Word, PowerPoint, texte ou Markdown · 20 Mo maximum</p>
                 <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => inputRef.current?.click()}>
                   {file ? "Choisir un autre fichier" : "Parcourir"}
                 </Button>
@@ -268,7 +268,7 @@ export function AddSourceDialog({ label = "Ajouter une source", ...options }: Kn
               <Field label="Titre" htmlFor="u-title" error={errors.title}>
                 <Input id="u-title" value={url.title} onChange={(e) => setUrl({ ...url, title: e.target.value })} />
               </Field>
-              <p className="text-[12.5px] text-muted-foreground">Le lien est enregistré. L&apos;analyse automatique de son contenu n&apos;est pas encore disponible.</p>
+              <p className="text-[13px] text-muted-foreground">Le lien est enregistré. L&apos;analyse automatique de son contenu n&apos;est pas encore disponible.</p>
             </TabsContent>
           </Tabs>
           <SharedMetaFields values={meta} set={(k, v) => setMeta((m) => ({ ...m, [k]: v }))} errors={errors} options={options} withCopilots={tab !== "file"} />

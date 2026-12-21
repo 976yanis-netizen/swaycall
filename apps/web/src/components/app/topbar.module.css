@@ -1,0 +1,68 @@
+/* Barre du haut commune à tout l'espace (reprise de la maquette de l'accueil). */
+.topbar {
+  --ink: #111915;
+  --muted: #5b6660;
+  --line: #e4e9e5;
+  --soft: #f4f7f4;
+  --surface: #fff;
+  --accent: var(--brand-700);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  padding: 8px clamp(16px, 3.4cqi, 34px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.crumb { font-size: 15px; font-weight: 650; color: #2b332e }
+.topActions { display: flex; align-items: center; gap: 16px }
+.extension {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.extension > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9c2bc;
+}
+.extension[data-on] { color: var(--accent) }
+.extension[data-on] > span { background: var(--brand-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 18%, transparent) }
+a.extension:hover { color: var(--ink) }
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: #3b443f;
+  background: var(--surface);
+  transition: background .15s;
+}
+.bell:hover { background: var(--soft) }
+.bellDot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.topbar p { margin: 0 }
+.topbar a:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 3px; border-radius: 8px }
+
+@container (max-width: 520px) {
+  .extension { font-size: 0; gap: 0 }
+  .extension > span { width: 10px; height: 10px }
+}

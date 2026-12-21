@@ -24,7 +24,7 @@ export function ExtensionSetup({ storeUrl, compact = false }: { storeUrl: string
     <div className="grid gap-4">
       <div
         className={cn(
-          "flex items-center gap-3 rounded-xl border px-4 py-3 text-[13.5px] font-semibold",
+          "flex items-center gap-3 rounded-xl border px-4 py-3 text-[14px] font-semibold",
           status.tone === "success" && "border-success/25 bg-success/5 text-success",
           status.tone === "brand" && "border-brand-200 bg-brand-50 text-brand-800",
           status.tone === "muted" && "bg-secondary/60 text-muted-foreground",
@@ -64,7 +64,7 @@ export function ExtensionSetup({ storeUrl, compact = false }: { storeUrl: string
       </div>
 
       {presence.state === "absent" && !storeUrl && (showDev || !compact) && (
-        <div className={cn("rounded-xl border bg-card p-4 text-[13.5px] leading-relaxed", !showDev && compact && "hidden")}>
+        <div className={cn("rounded-xl border bg-card p-4 text-[14px] leading-relaxed", !showDev && compact && "hidden")}>
           <p className="font-semibold">L&apos;extension n&apos;est pas encore publiée sur le Chrome Web Store.</p>
           <p className="mt-1 text-muted-foreground">Pendant la bêta, installe la version de développement :</p>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted-foreground">

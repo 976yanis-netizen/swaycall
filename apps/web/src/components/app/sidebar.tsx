@@ -253,7 +253,7 @@ function NavLink({
       <Icon className={cn("size-4 shrink-0", active ? "text-white" : "text-sidebar-muted group-hover:text-white")} />
       {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
       {!collapsed && item.badge ? (
-        <span className="rounded-full bg-brand-500 px-1.5 py-px text-[11px] font-bold text-white tabular-nums">{item.badge > 99 ? "99+" : item.badge}</span>
+        <span className="rounded-full bg-brand-700 px-1.5 py-px text-[11px] font-bold text-white tabular-nums">{item.badge > 99 ? "99+" : item.badge}</span>
       ) : null}
       {collapsed && item.badge ? <span className="absolute top-1.5 right-3 size-2 rounded-full bg-brand-500" /> : null}
       {!collapsed && trailing}

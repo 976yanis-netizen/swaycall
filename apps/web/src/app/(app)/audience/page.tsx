@@ -43,12 +43,12 @@ function Tile({ label, value, note }: { label: string; value: number; note: stri
     <div className="rounded-2xl border bg-card p-5 shadow-xs">
       <p className="text-[13px] font-semibold text-muted-foreground">{label}</p>
       <p className="mt-2 text-[30px] leading-tight font-extrabold tracking-tight">{nf.format(value)}</p>
-      <p className="mt-1 text-[12.5px] text-muted-foreground">{note}</p>
+      <p className="mt-1 text-[13px] text-muted-foreground">{note}</p>
     </div>
   );
 }
 
-const th = "pb-2 text-left text-[12.5px] font-semibold text-muted-foreground";
+const th = "pb-2 text-left text-[13px] font-semibold text-muted-foreground";
 const num = "text-right tabular-nums";
 
 /** Tableau de bord interne : réservé aux comptes de app_admins, introuvable pour les autres. */
@@ -98,7 +98,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
       <LiveVisitors />
 
       {!stats ? (
-        <p className="rounded-2xl border bg-card p-5 text-[13.5px] text-muted-foreground">Les chiffres n&apos;ont pas pu être chargés. Recharge la page dans un instant.</p>
+        <p className="rounded-2xl border bg-card p-5 text-[14px] text-muted-foreground">Les chiffres n&apos;ont pas pu être chargés. Recharge la page dans un instant.</p>
       ) : (
         <div className="grid gap-6">
           {!stats.first_event_at ? (
@@ -118,7 +118,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
 
               <Section title="De la visite à l'inscription" description="Visiteurs de la page d'accueil qui vont au bout le même jour.">
                 {stats.home === 0 ? (
-                  <p className="text-[13.5px] text-muted-foreground">Aucune visite de l&apos;accueil sur cette période.</p>
+                  <p className="text-[14px] text-muted-foreground">Aucune visite de l&apos;accueil sur cette période.</p>
                 ) : (
                   <ol className="grid gap-4">
                     {[
@@ -127,7 +127,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
                       { label: "Envoient le formulaire", n: stats.home_then_signup },
                     ].map((s) => (
                       <li key={s.label}>
-                        <div className="flex items-baseline justify-between gap-4 text-[13.5px]">
+                        <div className="flex items-baseline justify-between gap-4 text-[14px]">
                           <span className="font-semibold">{s.label}</span>
                           <span className="text-muted-foreground tabular-nums">
                             <span className="font-bold text-foreground">{nf.format(s.n)}</span> · {pct(s.n, stats.home)}
@@ -145,9 +145,9 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
               <div className="grid items-start gap-6 @4xl:grid-cols-2">
                 <Section title="Boutons les plus cliqués">
                   {stats.buttons.length === 0 ? (
-                    <p className="text-[13.5px] text-muted-foreground">Aucun clic sur cette période.</p>
+                    <p className="text-[14px] text-muted-foreground">Aucun clic sur cette période.</p>
                   ) : (
-                    <table className="w-full text-[13.5px]">
+                    <table className="w-full text-[14px]">
                       <thead>
                         <tr>
                           <th className={th}>Bouton</th>
@@ -160,7 +160,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
                           <tr key={`${b.zone}-${b.label}`} className="border-t align-top">
                             <td className="py-2.5 pr-4">
                               <span className="font-semibold break-words">{b.label}</span>
-                              {b.zone && <span className="block text-[12.5px] text-muted-foreground">{b.zone}</span>}
+                              {b.zone && <span className="block text-[13px] text-muted-foreground">{b.zone}</span>}
                             </td>
                             <td className={cn(num, "py-2.5")}>{nf.format(b.visitors)}</td>
                             <td className={cn(num, "py-2.5 pl-4 font-bold")}>{nf.format(b.clicks)}</td>
@@ -173,9 +173,9 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
 
                 <Section title="Provenance">
                   {stats.sources.length === 0 ? (
-                    <p className="text-[13.5px] text-muted-foreground">Aucune visite sur cette période.</p>
+                    <p className="text-[14px] text-muted-foreground">Aucune visite sur cette période.</p>
                   ) : (
-                    <table className="w-full text-[13.5px]">
+                    <table className="w-full text-[14px]">
                       <thead>
                         <tr>
                           <th className={th}>Source</th>
@@ -194,7 +194,7 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
                       </tbody>
                     </table>
                   )}
-                  <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
+                  <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
                     Pour distinguer tes publications, ajoute <code className="font-mono">?utm_source=instagram</code> à la fin du lien que tu partages.
                   </p>
                 </Section>
@@ -204,11 +204,11 @@ export default async function AudiencePage({ searchParams }: PageProps<"/audienc
 
           <Section title="Dernières inscriptions" description={waitRes.error ? undefined : `${nf.format(waitRes.count ?? 0)} au total sur la liste d'attente.`}>
             {waitRes.error ? (
-              <p className="text-[13.5px] text-muted-foreground">La liste n&apos;a pas pu être chargée.</p>
+              <p className="text-[14px] text-muted-foreground">La liste n&apos;a pas pu être chargée.</p>
             ) : waiting.length === 0 ? (
-              <p className="text-[13.5px] text-muted-foreground">Personne pour l&apos;instant.</p>
+              <p className="text-[14px] text-muted-foreground">Personne pour l&apos;instant.</p>
             ) : (
-              <ul className="divide-y text-[13.5px]">
+              <ul className="divide-y text-[14px]">
                 {waiting.map((w) => (
                   <li key={w.email} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
                     <span className="font-semibold break-all">{w.email}</span>

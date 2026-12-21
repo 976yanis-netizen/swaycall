@@ -6,9 +6,9 @@ export function PageContainer({ children, className, width = "default" }: { chil
     <main
       id="contenu"
       className={cn(
-        "mx-auto w-full px-6 pt-10 pb-20 lg:px-10",
+        "mx-auto w-full px-[clamp(16px,3.4cqi,34px)] pt-[34px] pb-20",
         width === "narrow" && "max-w-3xl",
-        width === "default" && "max-w-6xl",
+        width === "default" && "max-w-[1240px]",
         width === "wide" && "max-w-7xl",
         className,
       )}
@@ -33,8 +33,8 @@ export function PageHeader({
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow && <div className="mb-2">{eyebrow}</div>}
-        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.03em] text-balance">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
+        <h1 className="text-[clamp(30px,3.5cqi,40px)] leading-[1.08] font-extrabold tracking-[-0.045em] text-balance">{title}</h1>
+        {description && <p className="mt-2.5 max-w-2xl text-[16px] leading-relaxed text-pretty text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </div>
@@ -70,7 +70,7 @@ export function SoonBadge({ className, children = "Bientôt disponible" }: { cla
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-dashed border-brand-300 bg-brand-50/60 px-2 py-0.5 text-[11px] font-bold text-brand-700",
+        "inline-flex items-center gap-1 rounded-full border border-dashed border-brand-300 bg-brand-50/60 px-2 py-0.5 text-[12px] font-bold text-brand-700",
         className,
       )}
     >
@@ -97,8 +97,8 @@ export function Section({
       {(title || actions) && (
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            {title && <h2 className="text-[15px] font-bold">{title}</h2>}
-            {description && <p className="mt-1 text-[13.5px] leading-relaxed text-muted-foreground">{description}</p>}
+            {title && <h2 className="text-[18px] font-bold tracking-[-0.02em]">{title}</h2>}
+            {description && <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{description}</p>}
           </div>
           {actions}
         </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Bell, BookOpen, CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Clock3, ExternalLink, Phone, Plus, Tag, Video } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Clock3, ExternalLink, Phone, Plus, Tag, Video } from "lucide-react";
+import { Topbar } from "@/components/app/topbar";
 import { CopilotOrb } from "@/components/brand/copilot-orb";
 import { ACTIVITY_PERIODS, type HomeView } from "./dashboard-data";
 import {
@@ -35,16 +36,7 @@ export function HomeDashboard({ view }: { view: HomeView }) {
 
   return (
     <main id="contenu" className={styles.page}>
-      <header className={styles.topbar}>
-        <p className={styles.crumb}>Accueil</p>
-        <div className={styles.topActions}>
-          <ExtensionStatus connected={view.extension} />
-          <Link href="/notifications" className={styles.bell} aria-label={view.unreadNotifications > 0 ? `Notifications, ${view.unreadNotifications} non lues` : "Notifications"}>
-            <Bell size={18} aria-hidden="true" />
-            {view.unreadNotifications > 0 && <span className={styles.bellDot} aria-hidden="true" />}
-          </Link>
-        </div>
-      </header>
+      <Topbar title="Accueil" extension={view.extension} unread={view.unreadNotifications} />
 
       <div className={styles.inner}>
         <div className={styles.hello}>
@@ -103,23 +95,6 @@ export function HomeDashboard({ view }: { view: HomeView }) {
         </div>
       </div>
     </main>
-  );
-}
-
-/* ---------- Barre du haut ---------- */
-
-function ExtensionStatus({ connected }: { connected: boolean | null }) {
-  if (connected === null) return null;
-  if (connected)
-    return (
-      <p className={styles.extension} data-on="true">
-        <span aria-hidden="true" /> Extension connectée
-      </p>
-    );
-  return (
-    <Link href="/extension" className={styles.extension}>
-      <span aria-hidden="true" /> Connecter l&apos;extension
-    </Link>
   );
 }
 

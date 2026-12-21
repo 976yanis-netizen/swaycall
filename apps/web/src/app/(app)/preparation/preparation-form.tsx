@@ -98,7 +98,7 @@ export function PreparationForm({
       {isEdit && (
         <div className="mb-6 flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/70 p-4">
           <Puzzle className="mt-0.5 size-5 shrink-0 text-brand-600" />
-          <div className="text-[13.5px] leading-relaxed text-brand-900">
+          <div className="text-[14px] leading-relaxed text-brand-900">
             <p className="font-bold">Prête pour ton rendez-vous</p>
             <p>Ouvre ton appel Google Meet puis l&apos;extension SwayCall : sélectionne cette préparation avant de démarrer ton copilote.</p>
           </div>

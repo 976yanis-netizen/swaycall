@@ -14,7 +14,7 @@ export function CopilotTabs({ active }: { active: "profils" | "activite" }) {
           href={t.href}
           aria-current={active === t.key ? "page" : undefined}
           className={cn(
-            "rounded-lg px-3.5 py-1.5 text-[13.5px] font-semibold transition-colors",
+            "rounded-lg px-3.5 py-1.5 text-[14px] font-semibold transition-colors",
             active === t.key ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
           )}
         >

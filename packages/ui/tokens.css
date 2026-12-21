@@ -22,6 +22,8 @@
 
   /* Surfaces */
   --background: #f5f9f7;
+  /* Fond du panneau de contenu de l'espace privé */
+  --canvas: #f8faf8;
   --foreground: #0c1a15;
   --card: #ffffff;
   --card-foreground: #0c1a15;
@@ -71,6 +73,7 @@
 
 .dark {
   --background: #0b0e1a;
+  --canvas: #0b0e1a;
   --foreground: #eef0f7;
   --card: #121628;
   --card-foreground: #eef0f7;

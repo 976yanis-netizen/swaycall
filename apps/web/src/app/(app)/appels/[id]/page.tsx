@@ -82,7 +82,7 @@ export default async function CallDetailPage({ params, searchParams }: PageProps
             </Section>
           )}
           <Section title="Informations">
-            <dl className="grid gap-3 text-[13.5px]">
+            <dl className="grid gap-3 text-[14px]">
               {meta.map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">{k}</dt>
