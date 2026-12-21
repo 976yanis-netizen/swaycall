@@ -103,6 +103,7 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+.heroTitle[data-oneline] { max-width: none; white-space: nowrap; font-size: clamp(20px, 2.3cqi, 24px) }
 .who { display: flex; align-items: center; gap: 14px; margin-top: 12px }
 .initials {
   flex-shrink: 0;
