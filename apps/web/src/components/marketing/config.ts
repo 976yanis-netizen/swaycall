@@ -26,7 +26,6 @@ export const drafts = [
   "/ambassadeurs",
   ...["google-agenda", "gmail", "zoom", "microsoft-teams", "calendly", "hubspot", "pipedrive"].map((name) => "/integrations/" + name),
 ];
-export const plans: { name: string; monthly: string; yearly?: string; limits: Record<string, string>; href: string }[] = [];
 export const proof: {
   kind: "avis" | "témoignage" | "cas client" | "logo" | "statistique";
   source: string;
