@@ -1,45 +1,18 @@
 import type { Metadata } from "next";
-import { Award } from "lucide-react";
-import { requireRewardsContext, memberName } from "@/lib/server/rewards/member";
 import { RewardsShell } from "@/components/rewards/shell";
-import { RewardsTabs } from "@/components/rewards/tabs";
-import { Balance } from "@/components/rewards/balance";
-import { pts } from "@/components/rewards/labels";
+import { requireRewardsContext } from "@/lib/server/rewards/member";
 
 export const metadata: Metadata = { title: { default: "Mon espace Rewards", template: "%s · Rewards" }, robots: { index: false, follow: false } };
 
 export default async function RewardsSpaceLayout({ children }: LayoutProps<"/rewards/espace">) {
-  const { member, totals, tier, todo } = await requireRewardsContext();
+  await requireRewardsContext();
   return (
     <RewardsShell
-      heroClassName="rw-member-hero"
-      crumbs={[
-        { href: "/rewards", label: "Rewards" },
-        { href: "/rewards/espace", label: "Mon espace" },
-      ]}
-      hero={
-        <div className="rw-member-top">
-          <span>Bonjour {memberName(member)}</span>
-          <Balance value={totals.balance} />
-          <span className="rw-tier-badge mt-2">
-            <Award className="size-4" />
-            {tier.current.name}
-          </span>
-          <div className="rw-progress">
-            <div className="rw-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(tier.progress * 100)}>
-              <span style={{ width: `${Math.max(3, tier.progress * 100)}%` }} />
-            </div>
-            <p>
-              {tier.next
-                ? `Encore ${pts(tier.next.min - totals.earned)} à gagner pour devenir ${tier.next.name}`
-                : `Tu as atteint le palier le plus haut. ${pts(totals.earned)} gagnés au total.`}
-            </p>
-          </div>
-        </div>
-      }
+      heroClassName="rw-simple-member-hero"
+      crumbs={[{ href: "/rewards", label: "Rewards" }, { href: "/rewards/espace", label: "Mon espace" }]}
+      hero={<><h1>Mon espace Rewards</h1><p>Invite ton réseau et débloque des avantages SwayCall.</p></>}
     >
-      <RewardsTabs todo={todo} />
-      <div className="rw-page">{children}</div>
+      <div className="rw-simple rw-dashboard">{children}</div>
     </RewardsShell>
   );
 }
