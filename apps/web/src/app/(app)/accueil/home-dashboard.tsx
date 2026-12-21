@@ -1,189 +1,144 @@
-import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Building2,
-  CalendarDays,
-  CalendarPlus,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Circle,
-  CircleDashed,
-  CirclePlay,
-  Clock3,
-  ExternalLink,
-  Globe,
-  MessageSquareQuote,
-  Package,
-  PhoneCall,
-  Puzzle,
-  ShieldQuestion,
-  Tag,
-  UserRound,
-  Users,
-  Video,
-} from "lucide-react";
-import type { HomeView } from "./dashboard-data";
+import { ArrowRight, Bell, BookOpen, CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Clock3, ExternalLink, Phone, Plus, Tag, Video } from "lucide-react";
+import { CopilotOrb } from "@/components/brand/copilot-orb";
+import { ACTIVITY_PERIODS, type HomeView } from "./dashboard-data";
 import {
   PLATFORM_LABELS,
+  capitalize,
   formatCountdown,
   formatDayLabel,
-  formatEuros,
   formatLongDate,
   formatMinutes,
-  formatPercent,
-  formatSlot,
   formatTime,
+  meetingIdentity,
   type AgendaItem,
   type CallInput,
-  type Identity,
-  type SetupStep,
-  type SetupStepKey,
+  type CallRow,
   type SetupView,
 } from "./home-rules";
-import { meetingIdentity } from "./home-rules";
 import { Countdown } from "./countdown";
 import { OutcomePicker } from "./outcome-picker";
-import { DismissChecklistButton, ShowChecklistButton } from "./dismiss-checklist";
-import styles from "./accueil.module.css";
+import { AskAssistantRow, PeriodSelect } from "./home-client";
+import styles from "./home.module.css";
 
 /*
- * Accueil : une seule action principale (la carte « focus »), puis le contexte utile.
- * Colonne principale : ce qu'il faut faire maintenant et l'historique.
- * Colonne latérale : configuration, résultats et activité, ordonnés selon la maturité du compte.
+ * Accueil (maquette « Tableau de bord ») : barre du haut, salutation, carte principale (prochain rendez-vous,
+ * résultat à renseigner ou planification) à côté de « Ton copilote », puis activité, derniers appels et accès rapides.
+ * Toutes les valeurs viennent des données réelles de l'espace ; rien n'est inventé.
  */
 export function HomeDashboard({ view }: { view: HomeView }) {
   const now = new Date(view.now);
   const { focus } = view;
   const agenda = view.agenda.state === "ok" ? view.agenda.items : [];
-  const focusKey = focus.kind === "imminent" || focus.kind === "next" ? focus.item.key : null;
-  const upcoming = agenda.filter((i) => i.key !== focusKey);
-  const setupInSide = view.setup && focus.kind !== "setup";
-  const experienced = view.maturity === "experienced";
-
-  const side = [
-    // Sans rendez-vous à mettre en avant, l'agenda vide se place dans la colonne latérale.
-    focus.kind === "setup" && <AgendaEmpty key="agenda" />,
-    experienced && <SalesCard key="sales" view={view} />,
-    setupInSide && <SetupCard key="setup" setup={view.setup!} mode="side" />,
-    !experienced && <SalesCard key="sales" view={view} />,
-    <ActivityCard key="activity" view={view} />,
-    view.progress && <ProgressCard key="progress" progress={view.progress} />,
-  ].filter(Boolean);
+  const shownKey = focus.kind === "imminent" || focus.kind === "next" ? focus.item.key : null;
+  const othersUpcoming = agenda.filter((i) => i.key !== shownKey).length;
 
   return (
     <main id="contenu" className={styles.page}>
-      <div className={styles.inner}>
-        <header className={styles.head}>
-          <div>
-            <h1>{view.greeting}</h1>
-            <p>{view.sentence}</p>
-          </div>
-          <p className={styles.today}>
-            <CalendarDays size={15} aria-hidden="true" />
-            <time dateTime={view.now}>{formatLongDate(now)}</time>
-          </p>
-        </header>
+      <header className={styles.topbar}>
+        <p className={styles.crumb}>Accueil</p>
+        <div className={styles.topActions}>
+          <ExtensionStatus connected={view.extension} />
+          <Link href="/notifications" className={styles.bell} aria-label={view.unreadNotifications > 0 ? `Notifications, ${view.unreadNotifications} non lues` : "Notifications"}>
+            <Bell size={18} aria-hidden="true" />
+            {view.unreadNotifications > 0 && <span className={styles.bellDot} aria-hidden="true" />}
+          </Link>
+        </div>
+      </header>
 
-        <div className={styles.work} data-single={side.length === 0 || undefined}>
-          <div className={styles.stack}>
-            {focus.kind === "setup" && view.setup ? (
-              <SetupCard setup={view.setup} mode="focus" />
-            ) : focus.kind === "outcome" ? (
-              <OutcomeFocus call={focus.call} now={now} />
-            ) : focus.kind === "imminent" || focus.kind === "next" ? (
-              <MeetingFocus item={focus.item} imminent={focus.kind === "imminent"} now={now} />
-            ) : (
-              <PlanFocus />
-            )}
-            {view.agenda.state === "error" ? (
-              <Panel title="À venir">
-                <Notice icon={<CalendarDays size={17} aria-hidden="true" />} title="Agenda indisponible" text="Tes rendez-vous planifiés n'ont pas pu être chargés. Recharge la page dans un instant." />
-              </Panel>
-            ) : (
-              upcoming.length > 0 && <UpcomingList items={upcoming.slice(0, 4)} total={upcoming.length} now={now} />
-            )}
-            <RecentCalls view={view} now={now} />
+      <div className={styles.inner}>
+        <div className={styles.hello}>
+          <div>
+            <p className={styles.date}>
+              <time dateTime={view.now}>{formatLongDate(now)}</time>
+            </p>
+            <h1>
+              {view.greeting.replace(/\.$/, "")}
+              <span className={styles.dot}>.</span>
+            </h1>
+            <p className={styles.sentence}>{view.sentence}</p>
           </div>
-          {side.length > 0 && <aside className={styles.stack} aria-label="Ton copilote et tes résultats">{side}</aside>}
+          <Link href="/preparation/nouvelle" className={styles.primary}>
+            <Plus size={18} aria-hidden="true" /> Nouveau rendez-vous
+          </Link>
+        </div>
+
+        <div className={styles.row} data-split="wide">
+          {focus.kind === "outcome" ? (
+            <OutcomeCard call={focus.call} now={now} />
+          ) : focus.kind === "imminent" || focus.kind === "next" ? (
+            <MeetingCard item={focus.item} imminent={focus.kind === "imminent"} now={now} others={othersUpcoming} />
+          ) : (
+            <PlanCard agendaError={view.agenda.state === "error"} />
+          )}
+          <CopilotCard setup={view.setup} />
+        </div>
+
+        <section aria-labelledby="activite-titre" className={styles.block}>
+          <div className={styles.blockHead}>
+            <h2 id="activite-titre">Ton activité</h2>
+            <PeriodSelect value={view.activityDays} periods={ACTIVITY_PERIODS} />
+          </div>
+          <Activity view={view} />
+        </section>
+
+        <div className={styles.row} data-split="wide">
+          <RecentCalls view={view} now={now} />
+          <section className={styles.card} aria-labelledby="acces-titre">
+            <h2 id="acces-titre" className={styles.cardTitle}>
+              Accès rapides
+            </h2>
+            <ul className={styles.rows}>
+              <li>
+                <QuickLink href="/offres/nouvelle" icon={<Tag size={19} aria-hidden="true" />} title="Ajouter une offre" text="Ce que tu proposes à tes clients" />
+              </li>
+              <li>
+                <QuickLink href="/connaissances" icon={<BookOpen size={19} aria-hidden="true" />} title="Enrichir mes connaissances" text="Scripts, arguments, documents" />
+              </li>
+              <li>
+                <AskAssistantRow />
+              </li>
+            </ul>
+          </section>
         </div>
       </div>
     </main>
   );
 }
 
-/* ---------- Éléments communs ---------- */
+/* ---------- Barre du haut ---------- */
 
-function Panel({ title, sub, link, children, labelId }: { title: string; sub?: string; link?: React.ReactNode; children: React.ReactNode; labelId?: string }) {
-  const id = labelId ?? `titre-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+function ExtensionStatus({ connected }: { connected: boolean | null }) {
+  if (connected === null) return null;
+  if (connected)
+    return (
+      <p className={styles.extension} data-on="true">
+        <span aria-hidden="true" /> Extension connectée
+      </p>
+    );
   return (
-    <section className={styles.panel} aria-labelledby={id}>
-      <div className={styles.sectionHead}>
-        <div>
-          <h2 id={id}>{title}</h2>
-          {sub && <p>{sub}</p>}
-        </div>
-        {link}
-      </div>
-      {children}
-    </section>
+    <Link href="/extension" className={styles.extension}>
+      <span aria-hidden="true" /> Connecter l&apos;extension
+    </Link>
   );
 }
 
-function Notice({ icon, title, text, children }: { icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
-  return (
-    <div className={styles.notice}>
-      <span className={styles.noticeIcon}>{icon}</span>
-      <div>
-        <p className={styles.noticeTitle}>{title}</p>
-        <p>{text}</p>
-        {children && <div className={styles.noticeActions}>{children}</div>}
-      </div>
-    </div>
-  );
-}
+/* ---------- Carte principale ---------- */
 
-const TINTS = ["green", "violet", "sand", "blue"] as const;
-function tintOf(name: string) {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return TINTS[h % TINTS.length];
-}
+const tileFmt = {
+  weekday: new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "Europe/Paris" }),
+  day: new Intl.DateTimeFormat("fr-FR", { day: "numeric", timeZone: "Europe/Paris" }),
+  month: new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "Europe/Paris" }),
+};
 
-/** Initiales du prospect quand il est connu, sinon un avatar neutre (aucune photo n'est disponible aujourd'hui). */
-function Avatar({ identity, size = "md" }: { identity: Identity; size?: "md" | "lg" }) {
+function DateTile({ iso }: { iso: string }) {
+  const d = new Date(iso);
   return (
-    <span className={styles.avatar} data-size={size} data-tint={identity.initials ? tintOf(identity.name) : "neutral"} aria-hidden="true">
-      {identity.initials ?? (identity.identified ? <PhoneCall size={size === "lg" ? 21 : 16} /> : <UserRound size={size === "lg" ? 22 : 17} />)}
+    <span className={styles.dateTile} aria-hidden="true">
+      <span>{tileFmt.weekday.format(d).replace(/\.$/, "")}.</span>
+      <strong>{tileFmt.day.format(d)}</strong>
+      <span>{tileFmt.month.format(d).replace(/\.$/, "")}.</span>
     </span>
-  );
-}
-
-function PlatformTag({ platform }: { platform: AgendaItem["platform"] }) {
-  if (!platform) return null;
-  return (
-    <li>
-      {platform === "google_meet" ? (
-        <Image src="/landing/logos/google-meet.png" alt="" width={16} height={16} className={styles.platformLogo} />
-      ) : (
-        <Video size={15} aria-hidden="true" />
-      )}
-      {PLATFORM_LABELS[platform]}
-    </li>
-  );
-}
-
-const PREP_LABELS = { none: "Préparation à faire", started: "Préparation commencée", ready: "Rendez-vous préparé" } as const;
-
-function PrepTag({ state }: { state: AgendaItem["prep"] }) {
-  return (
-    <li data-prep={state}>
-      {state === "ready" ? <Check size={15} aria-hidden="true" /> : state === "started" ? <CircleDashed size={15} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
-      {PREP_LABELS[state]}
-    </li>
   );
 }
 
@@ -191,586 +146,343 @@ function PrepTag({ state }: { state: AgendaItem["prep"] }) {
 const prepHref = (item: AgendaItem) =>
   item.preparationId ? `/preparation/${item.preparationId}` : item.eventId ? `/preparation/nouvelle?evenement=${item.eventId}` : "/preparation/nouvelle";
 
-/* ---------- Focus : rendez-vous ---------- */
+const PREP_STATUS = { none: "À préparer", started: "Préparation commencée", ready: "Préparé" } as const;
 
-function MeetingFocus({ item, imminent, now }: { item: AgendaItem; imminent: boolean; now: Date }) {
-  const who = item.prospectFirstName;
-  const countdown = formatCountdown(item.startsAt, item.endsAt, now);
-  const live = countdown === "En cours";
-
-  let title: string;
-  let text: string;
-  let cta: React.ReactNode;
-  let secondary: React.ReactNode = null;
-  if (imminent) {
-    title = live ? "Ton rendez-vous a commencé" : "Ton rendez-vous commence bientôt";
-    text = "Une fois dans la visio, lance SwayCall depuis l'extension et sélectionne ta préparation.";
-    cta = item.meetingUrl ? (
-      <a href={item.meetingUrl} target="_blank" rel="noopener noreferrer" className={styles.primary}>
-        Rejoindre le rendez-vous <ExternalLink size={15} aria-hidden="true" />
-      </a>
-    ) : (
-      <Link href={prepHref(item)} className={styles.primary}>
-        Ouvrir ma préparation <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-    );
-    if (item.meetingUrl)
-      secondary = (
-        <Link href={prepHref(item)} className={styles.secondary}>
-          {item.prep === "none" ? "Préparer en 2 minutes" : "Revoir ma préparation"}
-        </Link>
-      );
-  } else if (item.prep === "ready") {
-    title = "Ton rendez-vous est préparé";
-    text = "Ton objectif et ton contexte sont prêts : le copilote s'en servira pendant l'appel.";
-    cta = (
-      <Link href={prepHref(item)} className={styles.secondary}>
-        Revoir ma préparation
-      </Link>
-    );
-  } else if (item.prep === "started") {
-    title = "Ta préparation est commencée";
-    text = "Ajoute ton objectif et ce que tu sais du prospect pour des suggestions plus justes.";
-    cta = (
-      <Link href={prepHref(item)} className={styles.primary}>
-        Reprendre ma préparation <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-    );
-  } else {
-    title = who ? `Prêt à convaincre ${who} ?` : "Prêt pour ce rendez-vous ?";
-    text = "Fixe ton objectif et les objections à anticiper : le copilote s'appuiera dessus pendant l'appel.";
-    cta = (
-      <Link href={prepHref(item)} className={styles.primary}>
-        {who ? `Préparer mon rendez-vous avec ${who}` : "Préparer ce rendez-vous"} <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-    );
-  }
-
+function MeetingCard({ item, imminent, now, others }: { item: AgendaItem; imminent: boolean; now: Date; others: number }) {
+  const live = formatCountdown(item.startsAt, item.endsAt, now) === "En cours";
+  const join = imminent && item.meetingUrl;
   return (
-    <section className={`${styles.card} ${styles.focus}`} aria-labelledby="focus-titre">
-      <div className={styles.focusTop}>
-        <p className={styles.eyebrow}>{live ? "Rendez-vous en cours" : "Prochain rendez-vous"}</p>
-        <span className={styles.pill} data-tone={imminent ? "strong" : "soft"}>
-          <Countdown start={item.startsAt} end={item.endsAt} initial={countdown} />
-        </span>
-      </div>
-      <div className={styles.person}>
-        <Avatar identity={item.identity} size="lg" />
-        <div>
-          <h2 id="focus-titre">{item.identity.name}</h2>
-          {item.identity.subtitle && <p>{item.identity.subtitle}</p>}
+    <section className={styles.hero} aria-labelledby="focus-titre">
+      <Arcs />
+      <div className={styles.heroBody}>
+        <p className={styles.heroLabel}>
+          <CalendarDays size={19} aria-hidden="true" /> {live ? "Rendez-vous en cours" : "Prochain rendez-vous"}
+        </p>
+        <p className={styles.heroWhen}>
+          {imminent ? (
+            <Countdown start={item.startsAt} end={item.endsAt} initial={formatCountdown(item.startsAt, item.endsAt, now)} />
+          ) : (
+            <>
+              {capitalize(formatDayLabel(item.startsAt, now))} · <time dateTime={item.startsAt}>{formatTime(item.startsAt)}</time>
+            </>
+          )}
+        </p>
+        <h2 id="focus-titre" className={styles.heroTitle}>
+          {item.identity.name}
+        </h2>
+        <ul className={styles.heroFacts}>
+          {item.identity.subtitle && <li>{item.identity.subtitle}</li>}
+          {item.platform && (
+            <li>
+              <Video size={17} aria-hidden="true" /> {PLATFORM_LABELS[item.platform]}
+            </li>
+          )}
+          {item.durationMinutes && (
+            <li>
+              <Clock3 size={16} aria-hidden="true" /> {item.durationMinutes} min
+            </li>
+          )}
+        </ul>
+        <div className={styles.heroActions}>
+          {join ? (
+            <a href={item.meetingUrl!} target="_blank" rel="noopener noreferrer" className={styles.primary}>
+              Rejoindre le rendez-vous <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          ) : (
+            <Link href={prepHref(item)} className={styles.primary}>
+              {item.prep === "ready" ? "Revoir la préparation" : item.prep === "started" ? "Reprendre la préparation" : "Préparer le rendez-vous"} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
+          {join ? (
+            <Link href={prepHref(item)} className={styles.heroLink}>
+              {item.prep === "none" ? "Préparer en 2 minutes" : "Revoir ma préparation"}
+            </Link>
+          ) : (
+            <span className={styles.status} data-prep={item.prep}>
+              <span aria-hidden="true" /> {PREP_STATUS[item.prep]}
+            </span>
+          )}
         </div>
+        {others > 0 && (
+          <Link href="/preparation" className={styles.heroMore}>
+            {others} autre{others > 1 ? "s" : ""} rendez-vous à venir <ChevronRight size={14} aria-hidden="true" />
+          </Link>
+        )}
       </div>
-      <ul className={styles.facts}>
-        <li>
-          <Clock3 size={15} aria-hidden="true" />
-          <time dateTime={item.startsAt}>{formatSlot(item, now)}</time>
-        </li>
-        <PlatformTag platform={item.platform} />
-        <PrepTag state={item.prep} />
-      </ul>
-      <div className={styles.focusAction}>
-        <div>
-          <p className={styles.actionTitle}>{title}</p>
-          <p>{text}</p>
-        </div>
-        <div className={styles.actions}>
-          {cta}
-          {secondary}
-        </div>
-      </div>
+      <DateTile iso={item.startsAt} />
     </section>
   );
 }
 
-/* ---------- Focus : résultat d'un rendez-vous terminé ---------- */
-
-function OutcomeFocus({ call, now }: { call: CallInput; now: Date }) {
+function OutcomeCard({ call, now }: { call: CallInput; now: Date }) {
   const identity = meetingIdentity({ prospectName: call.prospect_name, company: call.prospect_company, title: call.title, meetingType: call.meeting_type });
   const first = call.prospect_name?.trim().split(/\s+/)[0];
   return (
-    <section className={`${styles.card} ${styles.focus}`} aria-labelledby="focus-titre">
-      <div className={styles.focusTop}>
-        <p className={styles.eyebrow}>Rendez-vous terminé</p>
-        <span className={styles.pill} data-tone="soft">
-          {formatDayLabel(call.started_at, now)} · {formatTime(call.started_at)}
-        </span>
-      </div>
-      <div className={styles.person}>
-        <Avatar identity={identity} size="lg" />
-        <div>
-          <h2 id="focus-titre">{identity.name}</h2>
-          {(identity.subtitle || call.duration_seconds) && (
-            <p>{[identity.subtitle, call.duration_seconds ? formatMinutes(call.duration_seconds) : null].filter(Boolean).join(" · ")}</p>
-          )}
+    <section className={styles.hero} aria-labelledby="focus-titre">
+      <Arcs />
+      <div className={styles.heroBody}>
+        <p className={styles.heroLabel}>
+          <CircleCheck size={19} aria-hidden="true" /> Rendez-vous terminé
+        </p>
+        <p className={styles.heroWhen}>
+          {capitalize(formatDayLabel(call.started_at, now))} · {formatTime(call.started_at)}
+          {call.duration_seconds ? ` · ${formatMinutes(call.duration_seconds)}` : ""}
+        </p>
+        <h2 id="focus-titre" className={styles.heroTitle}>
+          {identity.name}
+        </h2>
+        <p className={styles.heroText}>{first ? `Comment s'est terminé ton rendez-vous avec ${first} ?` : "Comment s'est terminé ce rendez-vous ?"} Le résultat alimente ton suivi commercial.</p>
+        <div className={styles.outcomeWrap}>
+          <OutcomePicker callId={call.id} initial={call.outcome} initialAmount={call.outcome_amount} />
         </div>
-      </div>
-      <div className={styles.focusAction} data-stacked="true">
-        <div>
-          <p className={styles.actionTitle}>{first ? `Quel a été le résultat de ton rendez-vous avec ${first} ?` : "Quel a été le résultat de ce rendez-vous ?"}</p>
-          <p>Il alimente ton taux de closing et ton chiffre d&apos;affaires signé.</p>
-        </div>
-        <OutcomePicker callId={call.id} initial={call.outcome} initialAmount={call.outcome_amount} />
-        <Link href={`/appels/${call.id}`} className={styles.link}>
-          Revoir la transcription et les suggestions <ArrowRight size={13} aria-hidden="true" />
+        <Link href={`/appels/${call.id}`} className={styles.heroLink}>
+          Revoir la transcription et les suggestions <ArrowRight size={14} aria-hidden="true" />
         </Link>
+      </div>
+      <DateTile iso={call.started_at} />
+    </section>
+  );
+}
+
+function PlanCard({ agendaError }: { agendaError: boolean }) {
+  return (
+    <section className={styles.hero} aria-labelledby="focus-titre">
+      <Arcs />
+      <div className={styles.heroBody}>
+        <p className={styles.heroLabel}>
+          <CalendarPlus size={19} aria-hidden="true" /> Prochain rendez-vous
+        </p>
+        <h2 id="focus-titre" className={styles.heroTitle} data-size="sm">
+          {agendaError ? "Ton agenda n'a pas pu être chargé." : "Aucun rendez-vous planifié."}
+        </h2>
+        <p className={styles.heroText}>
+          {agendaError
+            ? "Recharge la page dans un instant."
+            : "Planifie ton prochain rendez-vous pour le préparer : le copilote retrouvera ton objectif et ton contexte dans Google Meet."}
+        </p>
+        <div className={styles.heroActions}>
+          <Link href="/preparation/nouvelle" className={styles.primary}>
+            Planifier un rendez-vous <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+          <span className={styles.soon}>Synchronisation Google Agenda · Bientôt disponible</span>
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------- Focus : aucun rendez-vous planifié ---------- */
-
-function PlanFocus() {
+/** Arcs décoratifs du fond de la carte principale. */
+function Arcs() {
   return (
-    <section className={`${styles.card} ${styles.focus}`} aria-labelledby="focus-titre">
-      <p className={styles.eyebrow}>Prochains rendez-vous</p>
-      <div className={styles.emptyFocus}>
-        <span className={styles.emptyIcon}>
-          <CalendarPlus size={20} aria-hidden="true" />
-        </span>
-        <div>
-          <h2 id="focus-titre">Tes prochains rendez-vous apparaîtront ici.</h2>
-          <p>Planifie ton prochain rendez-vous pour le préparer : le copilote retrouvera ton objectif et ton contexte dans Google Meet.</p>
-        </div>
-      </div>
-      <div className={styles.actions}>
-        <Link href="/preparation/nouvelle" className={styles.primary}>
-          Planifier un rendez-vous <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-        <CalendarSoon />
-      </div>
-    </section>
+    <svg className={styles.arcs} viewBox="0 0 400 260" aria-hidden="true" focusable="false">
+      {[90, 130, 170, 210, 250].map((r) => (
+        <circle key={r} cx="330" cy="300" r={r} />
+      ))}
+    </svg>
   );
 }
 
-function CalendarSoon() {
-  return (
-    <p className={styles.soon}>
-      Synchronisation Google Agenda et Calendly <span>Bientôt disponible</span>
-    </p>
-  );
-}
+/* ---------- Ton copilote ---------- */
 
-function AgendaEmpty() {
-  return (
-    <Panel title="Prochains rendez-vous">
-      <Notice icon={<CalendarPlus size={17} aria-hidden="true" />} title="Tes prochains rendez-vous apparaîtront ici." text="Planifie un rendez-vous pour le préparer à l'avance.">
-        <Link href="/preparation/nouvelle" className={styles.link}>
-          Planifier un rendez-vous <ArrowRight size={13} aria-hidden="true" />
-        </Link>
-      </Notice>
-      <div className={styles.panelFoot}>
-        <CalendarSoon />
-      </div>
-    </Panel>
-  );
-}
-
-/* ---------- À venir ---------- */
-
-function UpcomingList({ items, total, now }: { items: AgendaItem[]; total: number; now: Date }) {
-  return (
-    <Panel
-      title="À venir"
-      sub={total > items.length ? `${total} rendez-vous planifiés` : undefined}
-      link={
-        <Link href="/preparation/nouvelle" className={styles.headingLink}>
-          Planifier <ArrowUpRight size={13} aria-hidden="true" />
-        </Link>
-      }
-    >
-      <ul className={styles.list}>
-        {items.map((i) => (
-          <li key={i.key}>
-            <Link href={prepHref(i)} className={styles.agendaRow}>
-              <span className={styles.when}>
-                <strong>{formatDayLabel(i.startsAt, now)}</strong>
-                <span>{formatTime(i.startsAt)}</span>
-              </span>
-              <Avatar identity={i.identity} />
-              <span className={styles.rowBody}>
-                <strong>{i.identity.name}</strong>
-                <span>{[i.identity.subtitle, i.durationMinutes ? `${i.durationMinutes} min` : null].filter(Boolean).join(" · ") || "Rendez-vous"}</span>
-              </span>
-              <span className={styles.chip} data-tone={i.prep === "ready" ? "won" : i.prep === "started" ? "open" : "todo"}>
-                {i.prep === "ready" ? "Préparé" : i.prep === "started" ? "Commencé" : "À préparer"}
-              </span>
-              <ChevronRight size={15} className={styles.rowChevron} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  );
-}
-
-/* ---------- Derniers rendez-vous ---------- */
-
-function RecentCalls({ view, now }: { view: HomeView; now: Date }) {
-  const calls = view.calls;
-  if (calls.state === "error") {
+function CopilotCard({ setup }: { setup: (SetupView & { hidden: boolean }) | null }) {
+  if (!setup || !setup.determinate) {
     return (
-      <Panel title="Derniers rendez-vous">
-        <Notice icon={<PhoneCall size={17} aria-hidden="true" />} title="Historique indisponible" text="Ton historique n'a pas pu être chargé. Recharge la page dans un instant.">
-          <Link href="/appels" className={styles.link}>
-            Mes appels <ArrowRight size={13} aria-hidden="true" />
-          </Link>
-        </Notice>
-      </Panel>
-    );
-  }
-  if (calls.rows.length === 0) {
-    return (
-      <Panel title="Derniers rendez-vous">
-        <Notice
-          icon={<CirclePlay size={17} aria-hidden="true" />}
-          title="Retrouve ici chacun de tes rendez-vous."
-          text="Transcription, suggestions reçues et résultat commercial : tout est rangé après l'appel. Teste le copilote en simulation pour voir à quoi ça ressemble."
-        >
-          <Link href="/extension" className={styles.link}>
-            {view.extension === true ? "Lancer une simulation" : "Installer l'extension et tester"} <ArrowRight size={13} aria-hidden="true" />
-          </Link>
-        </Notice>
-      </Panel>
-    );
-  }
-  return (
-    <Panel
-      title="Derniers rendez-vous"
-      link={
-        <Link href="/appels" className={styles.headingLink}>
-          Tous les appels <ArrowUpRight size={13} aria-hidden="true" />
-        </Link>
-      }
-    >
-      <ul className={styles.list}>
-        {calls.rows.map((c) => (
-          <li key={c.id}>
-            <Link href={c.href} className={styles.callRow}>
-              <Avatar identity={c.identity} />
-              <span className={styles.rowBody}>
-                <strong>{c.identity.name}</strong>
-                {c.identity.subtitle && <span>{c.identity.subtitle}</span>}
-                <span className={styles.callMeta}>
-                  <span>
-                    <time dateTime={c.startedAt}>{formatDayLabel(c.startedAt, now)}</time>
-                    {c.duration && ` · ${c.duration}`}
-                  </span>
-                  {c.chip && (
-                    <span className={styles.chip} data-tone={c.chip.tone}>
-                      {c.chip.label}
-                    </span>
-                  )}
-                  {!c.identity.identified && (
-                    <span className={styles.rename}>
-                      Renommer
-                    </span>
-                  )}
-                </span>
-              </span>
-              <ChevronRight size={15} className={styles.rowChevron} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  );
-}
-
-/* ---------- Configuration du copilote ---------- */
-
-const STEP_ICONS: Record<SetupStepKey, typeof Building2> = {
-  activite: Building2,
-  clients: Users,
-  offre: Package,
-  arguments: MessageSquareQuote,
-  extension: Puzzle,
-  tarifs: Tag,
-  objections: ShieldQuestion,
-  connaissances: BookOpen,
-  essai: CirclePlay,
-};
-
-function SetupCard({ setup, mode }: { setup: NonNullable<HomeView["setup"]>; mode: "focus" | "side" }) {
-  // Une fois l'essentiel terminé, la configuration devient une ligne discrète (et peut être masquée).
-  if (setup.essentialsComplete) {
-    if (setup.hidden) {
-      return (
-        <section className={styles.panel} aria-labelledby="configuration-titre">
-          <div className={styles.compact}>
-            <p>
-              <strong id="configuration-titre">Enrichir mon copilote</strong> · {setup.optionalLeft} étape{setup.optionalLeft > 1 ? "s" : ""} facultative
-              {setup.optionalLeft > 1 ? "s" : ""}
-            </p>
-            <ShowChecklistButton />
+      <section className={styles.card} aria-labelledby="copilote-titre">
+        <div className={styles.copilotHead}>
+          <CopilotOrb size={62} state="idle" />
+          <div className={styles.copilotText}>
+            <h2 id="copilote-titre">Ton copilote</h2>
+            <p>Avancement indisponible pour le moment.</p>
           </div>
-        </section>
-      );
-    }
-    return (
-      <section className={styles.panel} aria-labelledby="configuration-titre">
-        <div className={styles.compact}>
-          <span className={styles.compactCheck}>
-            <Check size={15} aria-hidden="true" />
-          </span>
-          <div>
-            <p>
-              <strong id="configuration-titre">Copilote configuré</strong>
-            </p>
-            <p>
-              {setup.optionalLeft} étape{setup.optionalLeft > 1 ? "s" : ""} facultative{setup.optionalLeft > 1 ? "s" : ""} pour l&apos;enrichir.
-            </p>
-          </div>
-          <DismissChecklistButton />
         </div>
-        {setup.next && <NextStep step={setup.next} />}
-        <StepsDetails setup={setup} />
+        <Link href="/copilote/activite" className={styles.textLink}>
+          Voir la configuration <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
     );
   }
-
-  const focus = mode === "focus";
+  const { essentialsDone: done, essentialsTotal: total, essentialsComplete } = setup;
+  const pct = Math.round((done / total) * 100);
+  const next = setup.next;
   return (
-    <section className={`${styles.card} ${styles.setup}`} data-mode={mode} aria-labelledby="configuration-titre">
-      <div className={styles.setupHead}>
-        <div>
-          <p className={styles.eyebrow}>{setup.fresh ? "Personnalise ton copilote" : "Configuration du copilote"}</p>
-          <h2 id="configuration-titre">{focus ? "Apprends à SwayCall comment tu vends." : "Personnalise ton copilote"}</h2>
-          {focus && <p>Plus il connaît ton activité, tes offres et tes arguments, plus ses suggestions sont adaptées à tes rendez-vous.</p>}
+    <section className={styles.card} aria-labelledby="copilote-titre">
+      <div className={styles.copilotHead}>
+        <CopilotOrb size={62} state="ready" />
+        <div className={styles.copilotText}>
+          <h2 id="copilote-titre">Ton copilote</h2>
+          <p>{essentialsComplete ? "Configuré" : "Configuration en cours"}</p>
         </div>
+        <p className={styles.pct}>{pct} %</p>
       </div>
-      {setup.determinate ? (
-        <div className={styles.progressBlock}>
-          <p id="configuration-avancement">
-            <strong>{setup.essentialsDone}</strong> sur {setup.essentialsTotal} étapes essentielles
-          </p>
-          <div
-            className={styles.segments}
-            role="progressbar"
-            aria-labelledby="configuration-avancement"
-            aria-valuemin={0}
-            aria-valuemax={setup.essentialsTotal}
-            aria-valuenow={setup.essentialsDone}
-          >
-            {setup.steps
-              .filter((s) => s.essential)
-              .map((s) => (
-                <span key={s.key} data-done={s.done === true || undefined} />
-              ))}
-          </div>
-        </div>
-      ) : (
-        <p className={styles.setupNote}>Avancement indisponible pour le moment : certaines informations n&apos;ont pas pu être chargées.</p>
-      )}
-      {setup.next && (
-        <div className={styles.nextBox}>
-          <StepIcon stepKey={setup.next.key} />
-          <div>
-            <p className={styles.nextLabel}>Prochaine étape</p>
-            <p className={styles.nextTitle}>{setup.next.label}</p>
-            <p className={styles.nextBenefit}>{setup.next.benefit}</p>
-          </div>
-        </div>
-      )}
-      <div className={styles.actions}>
-        <Link href={setup.next?.href ?? "/copilote/activite"} className={focus ? styles.primary : styles.secondary}>
-          {setup.fresh ? "Personnaliser mon copilote" : "Continuer ma configuration"} <ArrowRight size={16} aria-hidden="true" />
+      <div className={styles.segments} role="progressbar" aria-label="Configuration du copilote" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+        {setup.steps
+          .filter((s) => s.essential)
+          .map((s) => (
+            <span key={s.key} data-done={s.done === true || undefined} />
+          ))}
+      </div>
+      <p className={styles.stepCount}>
+        <strong>
+          {done} étape{done > 1 ? "s" : ""} sur {total}
+        </strong>{" "}
+        terminée{done > 1 ? "s" : ""}
+      </p>
+      {next && (
+        <Link href={next.href} className={styles.nextStep}>
+          <span className={styles.nextIcon}>
+            <span aria-hidden="true" />
+          </span>
+          <span>
+            <strong>{next.label}</strong>
+            <span>{next.benefit}</span>
+          </span>
         </Link>
-      </div>
-      <StepsDetails setup={setup} />
+      )}
+      <Link href={next?.href ?? "/copilote/activite"} className={styles.textLink}>
+        {essentialsComplete ? (next ? "Enrichir mon copilote" : "Voir ma configuration") : "Continuer la configuration"} <ArrowRight size={16} aria-hidden="true" />
+      </Link>
     </section>
   );
 }
 
-function StepIcon({ stepKey }: { stepKey: SetupStepKey }) {
-  const Icon = STEP_ICONS[stepKey];
-  return (
-    <span className={styles.stepIcon}>
-      <Icon size={17} aria-hidden="true" />
-    </span>
-  );
+/* ---------- Ton activité ---------- */
+
+function hoursMinutes(seconds: number) {
+  const m = Math.round(seconds / 60);
+  if (m < 60) return { main: String(m), unit: "min" };
+  return { main: `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`, unit: "min" };
 }
 
-function NextStep({ step }: { step: SetupStep }) {
-  return (
-    <Link href={step.href} className={styles.nextStep}>
-      <StepIcon stepKey={step.key} />
-      <span>
-        <span className="sr-only">Prochaine étape : </span>
-        <strong>{step.label}</strong>
-        <span>{step.benefit}</span>
-      </span>
-      <ChevronRight size={15} aria-hidden="true" />
-    </Link>
-  );
-}
-
-function StepsDetails({ setup }: { setup: SetupView }) {
-  const group = (essential: boolean) => setup.steps.filter((s) => s.essential === essential);
-  return (
-    <details className={styles.details}>
-      <summary>
-        Voir toutes les étapes
-        <ChevronDown size={14} aria-hidden="true" />
-      </summary>
-      <p className={styles.groupLabel}>Essentielles</p>
-      <StepList steps={group(true)} />
-      <p className={styles.groupLabel}>Pour aller plus loin</p>
-      <StepList steps={group(false)} />
-      <p className={styles.groupLabel}>Bientôt disponible</p>
-      <ul className={styles.stepList}>
-        <li data-soon="true">
-          <CalendarDays size={14} aria-hidden="true" />
-          <span>Connecter Google Agenda ou Calendly</span>
-        </li>
-        <li data-soon="true">
-          <Globe size={14} aria-hidden="true" />
-          <span>Pré-remplir ta configuration depuis ton site internet</span>
-        </li>
-      </ul>
-    </details>
-  );
-}
-
-function StepList({ steps }: { steps: SetupStep[] }) {
-  return (
-    <ul className={styles.stepList}>
-      {steps.map((s) => (
-        <li key={s.key} data-done={s.done === true || undefined}>
-          {s.done === true ? <Check size={14} aria-hidden="true" /> : <Circle size={13} aria-hidden="true" />}
-          {s.done === true ? (
-            <span>
-              {s.label}
-              <span className="sr-only"> (terminée)</span>
-            </span>
-          ) : (
-            <Link href={s.href}>
-              {s.label}
-              <span className="sr-only">{s.done === null ? " (état inconnu)" : " (à faire)"}</span>
-            </Link>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* ---------- Résultats commerciaux ---------- */
-
-function SalesCard({ view }: { view: HomeView }) {
-  const sales = view.sales;
-  if (!sales) return null;
-  const link = (
-    <Link href="/performances" className={styles.headingLink}>
-      Performances <ArrowUpRight size={13} aria-hidden="true" />
-    </Link>
-  );
-  if (sales.state === "error") {
-    return (
-      <Panel title="Résultats commerciaux" link={link}>
-        <Notice icon={<Tag size={17} aria-hidden="true" />} title="Résultats indisponibles" text="Ils n'ont pas pu être chargés. Recharge la page dans un instant." />
-      </Panel>
-    );
-  }
-  const { stats, pending } = sales;
-  const pendingLink = pending.firstId && (
-    <Link href={`/appels/${pending.firstId}`} className={styles.link}>
-      Renseigner {pending.count > 1 ? `${pending.count} résultats` : "le résultat"} <ArrowRight size={13} aria-hidden="true" />
-    </Link>
-  );
-  // Sur l'accueil, les indicateurs n'apparaissent qu'à partir d'une première opportunité conclue (signée ou perdue).
-  if (stats.won + stats.lost === 0) {
-    const open = stats.open > 0 ? ` Tu as déjà ${stats.open} opportunité${stats.open > 1 ? "s" : ""} en cours.` : "";
-    return (
-      <Panel title="Résultats commerciaux" link={link}>
-        <Notice
-          icon={<Tag size={17} aria-hidden="true" />}
-          title="Suis tes performances commerciales"
-          text={`Renseigne le résultat de tes rendez-vous : chiffre d'affaires signé, contrats et taux de closing se calculeront automatiquement.${open}`}
-        >
-          {pendingLink}
-        </Notice>
-      </Panel>
-    );
-  }
-  const decided = stats.won + stats.lost;
-  const notes: string[] = [];
-  if (stats.closingRate !== null) notes.push(`Closing calculé sur ${decided} opportunité${decided > 1 ? "s" : ""} conclue${decided > 1 ? "s" : ""}.`);
-  if (stats.open > 0) notes.push(`${stats.open} en cours, non comptée${stats.open > 1 ? "s" : ""}.`);
-  if (stats.wonWithoutAmount > 0) notes.push(`${stats.wonWithoutAmount} contrat${stats.wonWithoutAmount > 1 ? "s" : ""} sans montant.`);
-  return (
-    <Panel title="Résultats commerciaux" sub="90 derniers jours" link={link}>
-      <dl className={styles.metrics}>
-        <div>
-          <dt>CA signé</dt>
-          <dd>{formatEuros(stats.amount)}</dd>
-        </div>
-        <div>
-          <dt>Contrats signés</dt>
-          <dd>{stats.won}</dd>
-        </div>
-        <div>
-          <dt>Taux de closing</dt>
-          <dd>{stats.closingRate === null ? <span className={styles.metricPending}>Aucune opportunité conclue</span> : formatPercent(stats.closingRate)}</dd>
-        </div>
-      </dl>
-      <div className={styles.panelFoot}>
-        {notes.length > 0 && <p className={styles.footNote}>{notes.join(" ")}</p>}
-        {pending.count > 0 && pendingLink}
-      </div>
-    </Panel>
-  );
-}
-
-/* ---------- Activité ---------- */
-
-function ActivityCard({ view }: { view: HomeView }) {
+function Activity({ view }: { view: HomeView }) {
   const a = view.activity;
-  if (!a) return null;
   if (a.state === "error") {
-    return (
-      <Panel title="Ton activité">
-        <Notice icon={<PhoneCall size={17} aria-hidden="true" />} title="Activité indisponible" text="Elle n'a pas pu être chargée. Recharge la page dans un instant." />
-      </Panel>
-    );
+    return <p className={`${styles.card} ${styles.notice}`}>Ton activité n&apos;a pas pu être chargée. Recharge la page dans un instant.</p>;
   }
-  const value = (n: number | null, render: (n: number) => string) => (n === null ? <span className={styles.metricPending}>Non chargé</span> : render(n));
+  const time = hoursMinutes(a.seconds);
   return (
-    <Panel title="Ton activité" sub="30 derniers jours · appels réels">
-      <dl className={styles.metrics} data-cols="2">
-        <div>
-          <dt>Rendez-vous accompagnés</dt>
-          <dd>{a.calls}</dd>
-        </div>
-        <div>
-          <dt>Temps en rendez-vous</dt>
-          <dd>{a.seconds > 0 ? formatMinutes(a.seconds) : "0 min"}</dd>
-        </div>
-        <div>
-          <dt>Suggestions reçues</dt>
-          <dd>{value(a.suggestions, String)}</dd>
-        </div>
-        <div>
-          <dt>Préparations</dt>
-          <dd>{value(a.preparations, String)}</dd>
-        </div>
-      </dl>
-    </Panel>
+    <dl className={styles.stats}>
+      <Stat icon={<Phone size={21} aria-hidden="true" />} label="Appels réalisés" value={<>{a.calls}</>} />
+      <Stat
+        icon={<Clock3 size={21} aria-hidden="true" />}
+        label="Temps en rendez-vous"
+        value={
+          <>
+            {time.main} <small>{time.unit}</small>
+          </>
+        }
+      />
+      <Stat
+        icon={<CircleCheck size={21} aria-hidden="true" />}
+        label="Contrats signés"
+        value={a.won === null ? <small>Non chargé</small> : <>{a.won}</>}
+      />
+    </dl>
   );
 }
 
-/* ---------- Progression ---------- */
-
-function ProgressCard({ progress }: { progress: NonNullable<HomeView["progress"]> }) {
+function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
-    <Panel title="Progression" sub="Suggestions évaluées · 30 derniers jours">
-      <p className={styles.progressValue}>
-        <strong>
-          {progress.useful} sur {progress.rated}
-        </strong>{" "}
-        jugées utiles
-      </p>
-    </Panel>
+    <div className={styles.stat}>
+      <span className={styles.statIcon}>{icon}</span>
+      <div>
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Derniers appels ---------- */
+
+const TINTS = ["green", "sand", "blue", "violet"] as const;
+function tintOf(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TINTS[h % TINTS.length];
+}
+
+function RecentCalls({ view, now }: { view: HomeView; now: Date }) {
+  const calls = view.calls;
+  const head = (
+    <div className={styles.cardHead}>
+      <h2 id="appels-titre" className={styles.cardTitle}>
+        Derniers appels
+      </h2>
+      {calls.state === "ok" && calls.rows.length > 0 && (
+        <Link href="/appels" className={styles.seeAll}>
+          Tout voir <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      )}
+    </div>
+  );
+  return (
+    <section className={styles.card} aria-labelledby="appels-titre">
+      {head}
+      {calls.state === "error" ? (
+        <p className={styles.empty}>Ton historique n&apos;a pas pu être chargé. Recharge la page dans un instant.</p>
+      ) : calls.rows.length === 0 ? (
+        <div className={styles.empty}>
+          <p>
+            <strong>Tes appels apparaîtront ici.</strong> Transcription, suggestions reçues et résultat : tout est rangé après chaque rendez-vous.
+          </p>
+          <Link href="/extension" className={styles.textLink}>
+            {view.extension === true ? "Lancer une simulation" : "Installer l'extension et tester"} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        <ul className={styles.rows}>
+          {calls.rows.slice(0, 3).map((c) => (
+            <li key={c.id}>
+              <CallLine call={c} now={now} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function CallLine({ call: c, now }: { call: CallRow; now: Date }) {
+  const letter = c.identity.identified ? c.identity.name.charAt(0).toLocaleUpperCase("fr-FR") : "?";
+  return (
+    <Link href={c.href} className={styles.callRow}>
+      <span className={styles.letter} data-tint={c.identity.identified ? tintOf(c.identity.name) : "neutral"} aria-hidden="true">
+        {letter}
+      </span>
+      <span className={styles.callText}>
+        <strong>{c.identity.name}</strong>
+        <span>
+          {[c.identity.subtitle, formatDayLabel(c.startedAt, now)].filter(Boolean).join(" · ")}
+          {!c.identity.identified && " · À renommer"}
+        </span>
+        {c.chip && (
+          <span className={`${styles.chip} ${styles.chipInline}`} data-tone={c.chip.tone}>
+            {c.chip.label}
+          </span>
+        )}
+      </span>
+      {c.duration && <span className={styles.duration}>{c.duration}</span>}
+      {c.chip && (
+        <span className={styles.chip} data-tone={c.chip.tone}>
+          {c.chip.label}
+        </span>
+      )}
+      <ChevronRight size={16} className={styles.chevron} aria-hidden="true" />
+    </Link>
+  );
+}
+
+/* ---------- Accès rapides ---------- */
+
+function QuickLink({ href, icon, title, text }: { href: string; icon: React.ReactNode; title: string; text: string }) {
+  return (
+    <Link href={href} className={styles.quickRow}>
+      <span className={styles.quickIcon}>{icon}</span>
+      <span className={styles.quickText}>
+        <strong>{title}</strong>
+        <span>{text}</span>
+      </span>
+      <ChevronRight size={16} className={styles.chevron} aria-hidden="true" />
+    </Link>
   );
 }
