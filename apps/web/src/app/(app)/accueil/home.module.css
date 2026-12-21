@@ -180,7 +180,9 @@ a.extension:hover { color: var(--ink) }
   pointer-events: none;
 }
 .arcs circle { fill: none; stroke: #b9dcc8; stroke-width: 1.1; opacity: .7 }
-.heroBody { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start }
+.heroBody { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start }
+.heroBottom { margin-top: auto; padding-top: 28px }
+.heroBottom > .heroTitle { margin-top: 0 }
 .heroLabel {
   display: inline-flex;
   align-items: center;
@@ -198,7 +200,7 @@ a.extension:hover { color: var(--ink) }
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.heroTitle[data-size="sm"] { margin-top: 24px; font-size: clamp(22px, 2.2cqi, 26px) }
+.heroTitle[data-size="sm"] { font-size: clamp(22px, 2.2cqi, 26px) }
 .heroFacts {
   display: flex;
   flex-wrap: wrap;
