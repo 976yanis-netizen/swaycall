@@ -73,7 +73,7 @@ export function ConnectExtension({
           <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
             L&apos;extension SwayCall pourra accéder à ton espace <strong className="text-foreground">{account.email}</strong> pour t&apos;assister pendant tes appels.
           </p>
-          <ul className="mt-6 grid gap-2.5 text-left text-[13.5px]">
+          <ul className="mt-6 grid gap-2.5 text-left text-[14px]">
             {[
               { icon: Sparkles, text: "Lire tes profils de copilote" },
               { icon: Package, text: "Lire tes offres" },
@@ -85,7 +85,7 @@ export function ConnectExtension({
               </li>
             ))}
           </ul>
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-[12.5px] text-muted-foreground">
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] text-muted-foreground">
             <Lock className="size-3.5" /> Révocable à tout moment depuis tes paramètres.
           </p>
           <div className="mt-6 grid gap-2">

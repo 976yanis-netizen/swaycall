@@ -17,7 +17,7 @@ export function CheckList({
   empty: React.ReactNode;
   label: string;
 }) {
-  if (items.length === 0) return <p className="text-[13.5px] text-muted-foreground">{empty}</p>;
+  if (items.length === 0) return <p className="text-[14px] text-muted-foreground">{empty}</p>;
   return (
     <ul className="grid gap-2 sm:grid-cols-2" aria-label={label}>
       {items.map((item) => {
@@ -38,7 +38,7 @@ export function CheckList({
                 {checked && <Check className="size-3" strokeWidth={3} />}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[13.5px] font-semibold">{item.label}</span>
+                <span className="block truncate text-[14px] font-semibold">{item.label}</span>
                 {item.hint && <span className="block truncate text-[12px] text-muted-foreground">{item.hint}</span>}
               </span>
             </button>

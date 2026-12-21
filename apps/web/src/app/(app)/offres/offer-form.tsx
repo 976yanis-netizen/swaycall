@@ -152,7 +152,7 @@ export function OfferForm({ id, initial }: { id?: string; initial: OfferValues }
             <button
               type="button"
               onClick={() => set("objections", [{ objection: "", response: "" }])}
-              className="w-full rounded-xl border border-dashed px-4 py-6 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+              className="w-full rounded-xl border border-dashed px-4 py-6 text-[14px] font-semibold text-muted-foreground transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
             >
               Ajouter une première objection
             </button>

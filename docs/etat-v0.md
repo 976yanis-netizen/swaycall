@@ -37,7 +37,7 @@ Mis à jour le 17 décembre 2026.
 - Paramètres : profil, entreprise, e-mail et mot de passe, copilote par défaut, préférences de notifications, durée de conservation des transcriptions, sessions de l'extension (révocation), déconnexion, suppression du compte.
 - Aide et feedback (enregistré en base).
 - **Assistant intégré** (panneau à droite, bouton « Assistant » de la barre latérale ou ⌘J / Ctrl+J) : conversations enregistrées (« Récents »), agrandir, fermer, propositions de départ selon la page. Il lit tes offres, copilotes, préparations et connaissances, et **propose** des actions (créer une préparation, un brouillon d'offre, une source de connaissances, ajouter une instruction au copilote, ouvrir une page) que tu confirmes d'un clic ; rien n'est modifié sans confirmation. Moteur OpenAI dès que `OPENAI_API_KEY` est renseignée, sinon mode démonstration affiché comme tel (mots-clés + tes données, sans IA). Limites : 20 messages / 5 min, 200 / jour (`ASSISTANT_MAX_DAILY`).
-- Performances : résultats commerciaux réels (90 jours) à partir des résultats saisis sur les appels, activité, analyses futures marquées « Bientôt disponible ». Coaching : page « Bientôt disponible » avec aperçus explicitement marqués comme illustratifs.
+- Performances : résultats commerciaux réels (90 jours) à partir des résultats saisis sur les appels, activité sur la même période hors démonstrations, analyses futures regroupées sous une seule mention « Bientôt disponible ». Coaching : page « Bientôt disponible » avec un seul exemple, explicitement marqué comme illustratif.
 - Résultat commercial d'un appel (Contrat signé + montant facultatif, Opportunité en cours, Relance prévue, Opportunité perdue) : saisie sur l'accueil et sur la page de l'appel.
 
 **Extension Chrome**

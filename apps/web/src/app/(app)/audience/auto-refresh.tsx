@@ -19,5 +19,5 @@ export function AutoRefresh({ updatedAt }: { updatedAt: string }) {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [router]);
-  return <span className="text-[12.5px] whitespace-nowrap text-muted-foreground tabular-nums">Mis à jour à {updatedAt}</span>;
+  return <span className="text-[13px] whitespace-nowrap text-muted-foreground tabular-nums">Mis à jour à {updatedAt}</span>;
 }

@@ -128,7 +128,7 @@ export function CopilotForm({
           <ul className="grid gap-x-8 gap-y-3.5 @lg:grid-cols-2">
             {COPILOT_BEHAVIORS.map((b) => (
               <li key={b.key} className="flex items-center justify-between gap-4">
-                <Label htmlFor={`b-${b.key}`} className="text-[13.5px] font-semibold">
+                <Label htmlFor={`b-${b.key}`} className="text-[14px] font-semibold">
                   {b.label}
                 </Label>
                 <Switch
@@ -145,8 +145,8 @@ export function CopilotForm({
           {values.instructions.length > 0 && (
             <ul className="mb-4 grid gap-2">
               {values.instructions.map((ins, i) => (
-                <li key={i} className="flex items-start gap-3 rounded-xl border bg-secondary/30 px-3.5 py-2.5 text-[13.5px] font-medium">
-                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-100 text-[11px] font-bold text-brand-700">{i + 1}</span>
+                <li key={i} className="flex items-start gap-3 rounded-xl border bg-secondary/30 px-3.5 py-2.5 text-[14px] font-medium">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-100 text-[12px] font-bold text-brand-700">{i + 1}</span>
                   <span className="flex-1">{ins}</span>
                   <button
                     type="button"
@@ -233,7 +233,7 @@ export function CopilotForm({
               ))}
             </SelectContent>
           </Select>
-          <p className="mt-2 text-[12.5px] text-muted-foreground">Enregistré dès maintenant, exploité par les prochaines versions du moteur de suggestions.</p>
+          <p className="mt-2 text-[13px] text-muted-foreground">Enregistré dès maintenant, exploité par les prochaines versions du moteur de suggestions.</p>
         </Section>
       </div>
     </div>

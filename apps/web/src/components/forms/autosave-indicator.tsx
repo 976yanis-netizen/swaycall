@@ -5,7 +5,7 @@ import type { AutosaveStatus } from "./use-autosave";
 
 export function AutosaveIndicator({ status }: { status: AutosaveStatus }) {
   return (
-    <span aria-live="polite" className="inline-flex h-8 items-center gap-1.5 text-[12.5px] font-semibold text-muted-foreground">
+    <span aria-live="polite" className="inline-flex h-8 items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
       {status === "saving" || status === "dirty" ? (
         <>
           <Loader2 className="size-3.5 animate-spin" /> Enregistrement…

@@ -75,7 +75,7 @@ export default async function PreparationPage({ params }: PageProps<"/preparatio
           <ul className="mt-2 divide-y">
             {history.map((c) => (
               <li key={c.id}>
-                <Link href={`/appels/${c.id}`} className="flex items-center justify-between gap-3 rounded-lg px-1 py-2 text-[13.5px] hover:bg-muted/60">
+                <Link href={`/appels/${c.id}`} className="flex items-center justify-between gap-3 rounded-lg px-1 py-2 text-[14px] hover:bg-muted/60">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{c.title}</span>
                     <span className="text-muted-foreground">

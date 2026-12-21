@@ -20,7 +20,7 @@ export function NewCopilotDialog({ label = "Nouveau profil" }: { label?: string 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button size="page">
           <Plus /> {label}
         </Button>
       </DialogTrigger>

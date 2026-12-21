@@ -46,7 +46,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/paramet
                   href={`/parametres?section=${s.key}`}
                   aria-current={section === s.key ? "page" : undefined}
                   className={cn(
-                    "block rounded-lg px-3 py-2 text-[13.5px] font-semibold whitespace-nowrap transition-colors",
+                    "block rounded-lg px-3 py-2 text-[14px] font-semibold whitespace-nowrap transition-colors",
                     section === s.key ? "bg-card text-foreground shadow-xs ring-1 ring-border" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                   )}
                 >
@@ -58,7 +58,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/paramet
               <li>
                 <Link
                   href="/audience"
-                  className="block rounded-lg px-3 py-2 text-[13.5px] font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="block rounded-lg px-3 py-2 text-[14px] font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
                   Audience du site
                 </Link>

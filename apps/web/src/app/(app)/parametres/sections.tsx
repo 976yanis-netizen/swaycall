@@ -242,7 +242,7 @@ export function PreferencesSection({
     <>
       <Section title="Profil de copilote par défaut" description="Utilisé automatiquement quand tu démarres un appel sans préparation.">
         {copilots.length === 0 ? (
-          <p className="text-[13.5px] text-muted-foreground">Tu n&apos;as pas encore de profil de copilote.</p>
+          <p className="text-[14px] text-muted-foreground">Tu n&apos;as pas encore de profil de copilote.</p>
         ) : (
           <Select
             value={defaultId}
@@ -322,7 +322,7 @@ export function DataSection({ retention }: { retention: number | null }) {
         </Select>
       </Section>
       <Section title="Ce que SwayCall conserve">
-        <ul className="grid gap-2.5 text-[13.5px] leading-relaxed text-muted-foreground">
+        <ul className="grid gap-2.5 text-[14px] leading-relaxed text-muted-foreground">
           <li>
             <strong className="text-foreground">Aucun enregistrement audio.</strong> Le son est transcrit en direct puis immédiatement oublié.
           </li>
@@ -349,7 +349,7 @@ export function ExtensionSessionsSection({
   return (
     <Section title="Extensions associées" description="Chaque association donne à l'extension un accès limité à ton espace. Tu peux la révoquer à tout moment.">
       {active.length === 0 ? (
-        <p className="text-[13.5px] text-muted-foreground">Aucune extension n&apos;est associée à ton compte.</p>
+        <p className="text-[14px] text-muted-foreground">Aucune extension n&apos;est associée à ton compte.</p>
       ) : (
         <ul className="grid gap-2">
           {active.map((s) => (
@@ -357,7 +357,7 @@ export function ExtensionSessionsSection({
               <Puzzle className="size-4 text-muted-foreground" />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-semibold">{s.label}</p>
-                <p className="text-[12.5px] text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   Associée le {formatDateTime(s.created_at)}
                   {s.last_used_at && ` · utilisée ${relativeTime(s.last_used_at)}`}
                 </p>

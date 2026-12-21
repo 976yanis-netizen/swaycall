@@ -46,7 +46,7 @@ export default function HelpPage() {
                     +
                   </span>
                 </summary>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{f.a}</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{f.a}</p>
               </details>
             ))}
           </div>

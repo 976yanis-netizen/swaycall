@@ -47,7 +47,7 @@ export function CallTabs({ segments, suggestions, live }: { segments: Segment[];
               return (
                 <li key={s.id} className={cn("grid grid-cols-[52px_92px_minmax(0,1fr)] gap-3 rounded-lg px-3 py-2 text-[14px] leading-relaxed hover:bg-secondary/40", !sameAsPrev && i > 0 && "mt-2")}>
                   <span className="pt-0.5 text-[12px] font-medium text-muted-foreground tabular-nums">{formatOffset(s.offset_ms)}</span>
-                  <span className={cn("pt-0.5 text-[12.5px] font-bold", s.source === "user" ? "text-brand-700" : "text-foreground", sameAsPrev && "invisible")}>
+                  <span className={cn("pt-0.5 text-[13px] font-bold", s.source === "user" ? "text-brand-700" : "text-foreground", sameAsPrev && "invisible")}>
                     {AUDIO_SOURCE_LABELS[s.source]}
                   </span>
                   <p>{s.text}</p>
@@ -87,13 +87,13 @@ function SuggestionItem({ s }: { s: Suggestion }) {
   };
   return (
     <li className="rounded-2xl border bg-card p-4 shadow-xs" style={{ borderLeft: `3px solid ${color}` }}>
-      <div className="flex items-center gap-2 text-[11.5px] font-bold tracking-wide uppercase" style={{ color }}>
+      <div className="flex items-center gap-2 text-[12px] font-bold tracking-wide uppercase" style={{ color }}>
         <Icon className="size-3.5" /> {SUGGESTION_KINDS[s.kind].label}
         <span className="ml-auto font-medium tracking-normal text-muted-foreground normal-case tabular-nums">
           {formatOffset(s.offset_ms)} · {s.engine === "demo" ? "simulée" : "IA expérimentale"}
         </span>
       </div>
-      <p className="mt-1.5 text-[14.5px] font-bold">{s.title}</p>
+      <p className="mt-1.5 text-[15px] font-bold">{s.title}</p>
       <p className="mt-0.5 text-[14px] leading-relaxed text-foreground/85">
         {emphasisParts(s.body).map((part, i) => (part.bold ? <strong key={i} className="font-bold text-foreground">{part.text}</strong> : part.text))}
       </p>

@@ -7,11 +7,36 @@ import { EmptyState, PageContainer, PageHeader } from "@/components/app/page";
 import { Button } from "@/components/ui/button";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { callChip, type CallInput, type CallRow } from "../accueil/home-rules";
 import { CallFilters } from "./filters";
 
 export const metadata: Metadata = { title: "Mes appels" };
 
 const STATUSES = ["live", "completed", "interrupted", "failed"] as const;
+
+// Mêmes teintes que « Derniers appels » sur l'accueil.
+const CHIP_TONES: Record<NonNullable<CallRow["chip"]>["tone"], string> = {
+  won: "bg-[#e4f4ea] text-brand-700",
+  open: "bg-[#e8f0fb] text-[#3a5c9c]",
+  todo: "bg-[#fcefe3] text-[#8a4b12]",
+  lost: "bg-[#fbeae6] text-[#a1361f]",
+  muted: "bg-secondary text-muted-foreground",
+};
+
+function CallResult({ call }: { call: Pick<CallInput, "outcome" | "status" | "transcription_mode"> }) {
+  const chip = callChip(call) ?? { label: CALL_STATUS_LABELS[call.status], tone: "muted" as const };
+  // Un essai peut porter un résultat : il reste signalé comme démonstration.
+  const chips = call.outcome && call.transcription_mode === "demo" ? [{ label: "Démo", tone: "muted" as const }, chip] : [chip];
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+      {chips.map((c) => (
+        <span key={c.label} className={cn("rounded-md px-2 py-1 text-[13px] font-semibold whitespace-nowrap", CHIP_TONES[c.tone])}>
+          {c.label}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export default async function CallsPage({ searchParams }: PageProps<"/appels">) {
   const sp = await searchParams;
@@ -23,7 +48,7 @@ export default async function CallsPage({ searchParams }: PageProps<"/appels">) 
   const { supabase } = await requireAppContext();
   let query = supabase
     .from("calls")
-    .select("id, title, prospect_name, prospect_company, started_at, duration_seconds, status, meeting_type, transcription_mode, offers(name), copilot_profiles(name)")
+    .select("id, title, prospect_name, prospect_company, started_at, duration_seconds, status, meeting_type, transcription_mode, outcome, offers(name), copilot_profiles(name)")
     .order("started_at", { ascending: false })
     .limit(200);
   if (q) {
@@ -66,14 +91,14 @@ export default async function CallsPage({ searchParams }: PageProps<"/appels">) 
             </div>
           ) : (
             <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
-              <table className="w-full text-left text-[13.5px]">
+              <table className="w-full text-left text-[14px]">
                 <thead className="border-b bg-secondary/40 text-[12px] font-bold tracking-wide text-muted-foreground uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3">Rendez-vous</th>
                     <th scope="col" className="hidden px-4 py-3 lg:table-cell">Offre · Copilote</th>
                     <th scope="col" className="px-4 py-3">Date</th>
                     <th scope="col" className="hidden px-4 py-3 sm:table-cell">Durée</th>
-                    <th scope="col" className="px-5 py-3 text-right">Statut</th>
+                    <th scope="col" className="px-5 py-3 text-right">Résultat</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -83,7 +108,7 @@ export default async function CallsPage({ searchParams }: PageProps<"/appels">) 
                         <Link href={`/appels/${c.id}`} className="font-semibold outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset">
                           {c.title}
                         </Link>
-                        <p className="text-[12.5px] text-muted-foreground">
+                        <p className="text-[13px] text-muted-foreground">
                           {[c.prospect_name, c.prospect_company].filter(Boolean).join(" · ") || "Prospect non renseigné"}
                           {c.meeting_type && ` · ${MEETING_TYPES.find((m) => m.value === c.meeting_type)?.label ?? c.meeting_type}`}
                         </p>
@@ -92,21 +117,9 @@ export default async function CallsPage({ searchParams }: PageProps<"/appels">) 
                         {[c.offers?.name, c.copilot_profiles?.name].filter(Boolean).join(" · ") || "—"}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap text-muted-foreground">{formatDateTime(c.started_at)}</td>
-                      <td className="hidden px-4 py-3.5 text-muted-foreground tabular-nums sm:table-cell">{formatDuration(c.duration_seconds)}</td>
+                      <td className="hidden px-4 py-3.5 whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">{formatDuration(c.duration_seconds)}</td>
                       <td className="px-5 py-3.5 text-right">
-                        <span className="inline-flex items-center gap-1.5">
-                          {c.transcription_mode === "demo" && <span className="rounded-md bg-warning/10 px-1.5 py-0.5 text-[11px] font-bold text-warning">Démo</span>}
-                          <span
-                            className={cn(
-                              "rounded-full px-2 py-0.5 text-[12px] font-bold",
-                              c.status === "completed" && "bg-success/10 text-success",
-                              c.status === "live" && "bg-brand-50 text-brand-700",
-                              (c.status === "interrupted" || c.status === "failed") && "bg-secondary text-muted-foreground",
-                            )}
-                          >
-                            {CALL_STATUS_LABELS[c.status]}
-                          </span>
-                        </span>
+                        <CallResult call={{ ...c, outcome: c.outcome as CallInput["outcome"] }} />
                       </td>
                     </tr>
                   ))}

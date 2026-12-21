@@ -15,7 +15,7 @@
   --mint: var(--brand-50);
   min-height: 100%;
   color: var(--ink);
-  background: #f8faf8;
+  background: var(--canvas);
 }
 .page :where(h1, h2, p, dl, dd, dt) { margin: 0 }
 .page :where(ul) { margin: 0; padding: 0; list-style: none }
@@ -23,62 +23,6 @@
   outline: 2px solid var(--brand-600);
   outline-offset: 3px;
   border-radius: 8px;
-}
-
-/* ---------- Barre du haut ---------- */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 62px;
-  padding: 8px clamp(16px, 3.4cqi, 34px);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-.crumb { font-size: 15px; font-weight: 650; color: #2b332e }
-.topActions { display: flex; align-items: center; gap: 16px }
-.extension {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 620;
-  color: var(--muted);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.extension > span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #b9c2bc;
-}
-.extension[data-on] { color: var(--accent) }
-.extension[data-on] > span { background: var(--brand-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 18%, transparent) }
-a.extension:hover { color: var(--ink) }
-.bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  color: #3b443f;
-  background: var(--surface);
-  transition: background .15s;
-}
-.bell:hover { background: var(--soft) }
-.bellDot {
-  position: absolute;
-  top: 9px;
-  right: 10px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brand-500);
-  box-shadow: 0 0 0 2px var(--surface);
 }
 
 /* ---------- Contenu ---------- */
@@ -122,9 +66,13 @@ a.extension:hover { color: var(--ink) }
   text-decoration: none;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgb(8 46 34 / 20%), 0 6px 16px -8px rgb(8 46 34 / 45%);
-  transition: background .15s;
+  transition: background .15s, transform .15s ease-out;
 }
 .primary:hover { background: var(--action-hover) }
+.primary:active { transform: scale(.97) }
+@media (prefers-reduced-motion: reduce) {
+  .primary:active { transform: none }
+}
 
 .row {
   display: grid;
@@ -427,6 +375,4 @@ a.extension:hover { color: var(--ink) }
   .pct { font-size: 21px }
   .nextStep { padding: 12px 14px; gap: 12px }
   .card, .hero { padding: 20px }
-  .extension { font-size: 0; gap: 0 }
-  .extension > span { width: 10px; height: 10px }
 }

@@ -24,7 +24,7 @@ export function DailyChart({ data }: { data: { day: string; visitors: number }[]
   return (
     <div>
       <div className="flex gap-3">
-        <div aria-hidden="true" className="flex h-44 w-7 shrink-0 flex-col justify-between text-right text-[11.5px] leading-none text-muted-foreground tabular-nums">
+        <div aria-hidden="true" className="flex h-44 w-7 shrink-0 flex-col justify-between text-right text-[12px] leading-none text-muted-foreground tabular-nums">
           <span>{top}</span>
           <span>{top / 2}</span>
           <span>0</span>
@@ -56,7 +56,7 @@ export function DailyChart({ data }: { data: { day: string; visitors: number }[]
           {current && active !== null && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2 z-10 -translate-y-full rounded-lg border bg-card px-3 py-2 text-[12.5px] whitespace-nowrap shadow-md"
+              className="pointer-events-none absolute -top-2 z-10 -translate-y-full rounded-lg border bg-card px-3 py-2 text-[13px] whitespace-nowrap shadow-md"
               style={{
                 left: `${((active + 0.5) / data.length) * 100}%`,
                 transform: `translate(${active < data.length / 4 ? "0" : active > (data.length * 3) / 4 ? "-100%" : "-50%"}, -100%)`,
@@ -68,7 +68,7 @@ export function DailyChart({ data }: { data: { day: string; visitors: number }[]
           )}
         </div>
       </div>
-      <div aria-hidden="true" className="mt-2 ml-10 flex text-[11.5px] text-muted-foreground">
+      <div aria-hidden="true" className="mt-2 ml-10 flex text-[12px] text-muted-foreground">
         {data.map((d, i) => (
           <span key={d.day} className="relative h-4 min-w-0 flex-1">
             {/* Repères comptés depuis aujourd'hui, pour que la dernière barre soit toujours datée. */}
