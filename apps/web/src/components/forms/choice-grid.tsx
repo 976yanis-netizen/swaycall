@@ -51,8 +51,8 @@ export function ChoiceGrid({
                 "group relative flex rounded-2xl border bg-card text-left outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 variant === "tile" ? "h-[118px] flex-col justify-between p-4" : "min-h-[68px] items-center gap-3.5 px-4 py-3 pr-11",
                 checked
-                  ? "border-brand-900 bg-brand-900 text-white shadow-[0_14px_30px_-12px_rgb(12_58_43/0.55)]"
-                  : "hover:-translate-y-px hover:border-brand-300 hover:shadow-[0_10px_24px_-14px_rgb(12_58_43/0.35)]",
+                  ? "border-brand-900 bg-brand-900 text-white shadow-xs"
+                  : "hover:-translate-y-px hover:border-brand-300 hover:shadow-xs",
               )}
             >
               <span
