@@ -18,7 +18,7 @@ export const QUESTION_TEXTAREA = "resize-none rounded-xl px-4 py-3 text-[15px]";
 
 export interface Question<V> {
   key: string;
-  /** Nom court, dans la progression et sur la fiche. */
+  /** Nom court, au-dessus de la question et sur la fiche. */
   label: string;
   icon: LucideIcon;
   title: string;
@@ -49,7 +49,6 @@ interface Props<V> {
   listLabel: string;
   heading: (values: V) => string;
   finishLabel: string;
-  sheet: { eyebrow: string; pending: string; done: string; note: string };
   /** Actions de la fiche (supprimer, dupliquer…). */
   actions?: React.ReactNode;
   /** Contenu au-dessus des réponses, sur la fiche. */
@@ -61,7 +60,7 @@ interface Props<V> {
  * Une fiche existante s'ouvre sur ses réponses ; chacune se modifie seule, et les questions restantes s'enchaînent.
  */
 export function QuestionEditor<V extends object>(props: Props<V>) {
-  const { initial, listHref, listLabel, heading, finishLabel, sheet } = props;
+  const { initial, listHref, listLabel, heading, finishLabel } = props;
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -248,145 +247,100 @@ export function QuestionEditor<V extends object>(props: Props<V>) {
   const last = run.at === count - 1;
   const empty = question.answers.length === 0;
   const QuestionIcon = question.icon;
-  const answeredCount = questions.filter((q) => q.answers.length > 0).length;
 
   return (
     <main
       id="contenu"
-      className="grid min-h-[calc(100svh-78px)] w-full grid-cols-[minmax(0,1fr)] gap-2 p-2 @4xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)]"
+      className="flex min-h-[calc(100svh-78px)] w-full flex-col px-[clamp(16px,3.4cqi,34px)] py-6"
     >
-      <div className="flex flex-col px-4 pt-4 pb-4 @2xl:px-10">
-        <div className="flex min-h-9 items-center justify-between gap-4">
-          {listLink}
-          {creating && run.at > 0 && (
-            <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => submit(true)} disabled={pending}>
-              Terminer plus tard
-            </Button>
-          )}
-        </div>
-        <div className="mx-auto flex w-full max-w-[600px] flex-1 flex-col pt-8 @4xl:pt-10">
-          {count > 1 && (
-            <div className="mb-3 flex gap-1.5" role="progressbar" aria-valuenow={run.at + 1} aria-valuemin={1} aria-valuemax={count} aria-label="Progression des questions">
-              {run.keys.map((key, i) => (
-                <span key={key} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
-                  <span
-                    className={cn(
-                      "block h-full rounded-full transition-[width,background-color] duration-500 ease-out",
-                      i < run.at ? "w-full bg-brand-900" : i === run.at ? "w-full bg-brand-400" : "w-0",
-                    )}
-                  />
-                </span>
-              ))}
-            </div>
-          )}
-          <p className="flex items-center gap-2 text-[12.5px] font-semibold text-muted-foreground tabular-nums">
-            {count > 1 && (
-              <>
-                <span className="whitespace-nowrap text-foreground">
-                  {run.at + 1} sur {count}
-                </span>
-                <span aria-hidden="true">·</span>
-              </>
-            )}
-            <span className="inline-flex items-center gap-1.5">
-              <QuestionIcon className="size-3.5" /> {question.label}
-            </span>
-            {!question.required && <span className="font-medium text-muted-foreground/70">(facultatif)</span>}
-          </p>
-
-          <form
-            key={question.key}
-            className={cn("flex flex-1 flex-col duration-300 animate-in fade-in", direction === 1 ? "slide-in-from-right-4" : "slide-in-from-left-4")}
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit(false);
-            }}
-          >
-            <div ref={fieldsRef} className="flex-1">
-              <h1 className="mt-7 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance @2xl:text-[36px]">{question.title}</h1>
-              <p className="mt-3 mb-8 max-w-[480px] text-[15px] leading-relaxed text-pretty text-muted-foreground">{question.subtitle}</p>
-              {formError && (
-                <div className="mb-6">
-                  <FormAlert>{formError}</FormAlert>
-                </div>
-              )}
-              {question.content}
-            </div>
-
-            <div className="mt-10 flex items-center gap-3 border-t pt-6">
-              {(run.at > 0 || !creating) && (
-                <Button type="button" variant="outline" size="lg" className="h-11 rounded-full px-5" onClick={back} disabled={pending}>
-                  {run.at > 0 ? (
-                    <>
-                      <ArrowLeft /> <span className="sr-only @md:not-sr-only">Retour</span>
-                    </>
-                  ) : (
-                    "Annuler"
-                  )}
-                </Button>
-              )}
-              <div className="flex-1" />
-              <Button
-                type="submit"
-                size="lg"
-                // Sans réponse, le bouton dit ce qu'il fait vraiment : passer la question.
-                variant={empty && !last && !question.required ? "outline" : "default"}
-                className="h-11 rounded-full px-5 font-semibold @md:min-w-40 @md:px-6"
-                disabled={pending}
-              >
-                {pending && <Loader2 className="animate-spin" />}
-                {last ? (creating ? finishLabel : "Enregistrer") : empty && !question.required ? "Passer" : "Continuer"}
-                {!pending && (last ? <Check /> : <ArrowRight />)}
-              </Button>
-            </div>
-          </form>
-        </div>
+      <div className="flex min-h-9 items-center justify-between gap-4">
+        {listLink}
+        {creating && run.at > 0 && (
+          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => submit(true)} disabled={pending}>
+            Terminer plus tard
+          </Button>
+        )}
       </div>
-
-      <aside className="relative hidden overflow-hidden rounded-[10px] bg-[#0d1512] text-white @4xl:block" aria-label={sheet.eyebrow}>
-        {/* Même lueur et même trame que l'onboarding */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_60%_at_80%_0%,rgb(31_174_122/0.34),transparent_65%),radial-gradient(70%_50%_at_0%_100%,rgb(95_227_201/0.10),transparent_70%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.035)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_60%_30%,black_10%,transparent_70%)] bg-[size:44px_44px]" />
-        <div className="relative mx-auto flex h-full w-full max-w-[420px] flex-col justify-center px-6 py-8">
-          <p className="text-center text-[11px] font-bold tracking-[0.14em] text-brand-300/80 uppercase">{sheet.eyebrow}</p>
-          <div className="mt-5 overflow-hidden rounded-[20px] bg-white/[0.05] shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_30px_60px_rgb(0_0_0/0.4)] ring-1 ring-white/10">
-            <div className="flex items-center gap-3.5 border-b border-white/[0.08] px-5 py-4">
-              <CopilotOrb size={40} state={answeredCount === questions.length ? "live" : "ready"} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-bold tracking-[-0.01em]">{heading(values)}</p>
-                <p className="text-[12px] text-white/50">{answeredCount === questions.length ? sheet.done : sheet.pending}</p>
-              </div>
-              <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-bold text-white/60 tabular-nums">
-                {answeredCount}/{questions.length}
+      <div className="mx-auto flex w-full max-w-[640px] flex-col pt-8 @4xl:pt-[7svh]">
+        {count > 1 && (
+          <div className="mb-3 flex gap-1.5" role="progressbar" aria-valuenow={run.at + 1} aria-valuemin={1} aria-valuemax={count} aria-label="Progression des questions">
+            {run.keys.map((key, i) => (
+              <span key={key} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+                <span
+                  className={cn(
+                    "block h-full rounded-full transition-[width,background-color] duration-500 ease-out",
+                    i < run.at ? "w-full bg-brand-900" : i === run.at ? "w-full bg-brand-400" : "w-0",
+                  )}
+                />
               </span>
-            </div>
-            <ul className="divide-y divide-white/[0.06]">
-              {questions.map((q) => {
-                const active = q.key === question.key;
-                const answered = q.answers.length > 0;
-                return (
-                  <li key={q.key} className={cn("relative flex gap-3 px-5 py-2.5 transition-colors duration-300", active && "bg-brand-400/[0.07]")}>
-                    {active && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand-400" />}
-                    <span
-                      className={cn(
-                        "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full transition-colors duration-300",
-                        answered ? "bg-brand-400 text-[#0d1512]" : "ring-1 ring-white/20",
-                      )}
-                    >
-                      {answered && <Check className="size-3" strokeWidth={3} />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block text-[12.5px] font-semibold", active ? "text-white/80" : "text-white/45")}>{q.label}</span>
-                      {answered && <span className="mt-0.5 block truncate text-[13.5px] font-semibold text-white/90">{q.answers.map((a) => a.text).join(" · ")}</span>}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            ))}
           </div>
-          <p className="mt-5 text-center text-[13px] leading-relaxed text-balance text-white/50">{sheet.note}</p>
-        </div>
-      </aside>
+        )}
+        <p className="flex items-center gap-2 text-[12.5px] font-semibold text-muted-foreground tabular-nums">
+          {count > 1 && (
+            <>
+              <span className="whitespace-nowrap text-foreground">
+                {run.at + 1} sur {count}
+              </span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <QuestionIcon className="size-3.5" /> {question.label}
+          </span>
+          {!question.required && <span className="font-medium text-muted-foreground/70">(facultatif)</span>}
+        </p>
+
+        <form
+          key={question.key}
+          className={cn("flex flex-1 flex-col duration-300 animate-in fade-in", direction === 1 ? "slide-in-from-right-4" : "slide-in-from-left-4")}
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(false);
+          }}
+        >
+          <div ref={fieldsRef} className="flex-1">
+            <h1 className="mt-7 text-[30px] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance @2xl:text-[36px]">{question.title}</h1>
+            <p className="mt-3 mb-8 max-w-[480px] text-[15px] leading-relaxed text-pretty text-muted-foreground">{question.subtitle}</p>
+            {formError && (
+              <div className="mb-6">
+                <FormAlert>{formError}</FormAlert>
+              </div>
+            )}
+            {question.content}
+          </div>
+
+          <div className="mt-10 flex items-center gap-3 border-t pt-6">
+            {(run.at > 0 || !creating) && (
+              <Button type="button" variant="outline" size="lg" className="h-11 rounded-full px-5" onClick={back} disabled={pending}>
+                {run.at > 0 ? (
+                  <>
+                    <ArrowLeft /> <span className="sr-only @md:not-sr-only">Retour</span>
+                  </>
+                ) : (
+                  "Annuler"
+                )}
+              </Button>
+            )}
+            <div className="flex-1" />
+            <Button
+              type="submit"
+              size="lg"
+              // Sans réponse, le bouton dit ce qu'il fait vraiment : passer la question.
+              variant={empty && !last && !question.required ? "outline" : "default"}
+              className="h-11 rounded-full px-5 font-semibold @md:min-w-40 @md:px-6"
+              disabled={pending}
+            >
+              {pending && <Loader2 className="animate-spin" />}
+              {last ? (creating ? finishLabel : "Enregistrer") : empty && !question.required ? "Passer" : "Continuer"}
+              {!pending && (last ? <Check /> : <ArrowRight />)}
+            </Button>
+          </div>
+          {creating && run.at === 0 && (
+            <p className="mt-5 text-[13px] text-muted-foreground">Chaque réponse est enregistrée quand tu continues. Tu pourras tout modifier ensuite.</p>
+          )}
+        </form>
+      </div>
     </main>
   );
 }

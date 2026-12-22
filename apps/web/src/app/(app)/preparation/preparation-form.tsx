@@ -365,12 +365,6 @@ export function PreparationForm({
       listLabel="Mes préparations"
       heading={(v) => v.title.trim() || [v.prospect_name.trim(), v.prospect_company.trim()].filter(Boolean).join(" · ") || "Ton rendez-vous"}
       finishLabel="Terminer ma préparation"
-      sheet={{
-        eyebrow: "Ta fiche de rendez-vous",
-        pending: "Se remplit avec tes réponses",
-        done: "Prête pour ton rendez-vous",
-        note: "Tu peux passer une question et y revenir plus tard : chaque réponse est enregistrée quand tu continues.",
-      }}
       actions={id ? <DeletePreparation id={id} /> : null}
     >
       <div className="mb-6 flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50/70 p-4">

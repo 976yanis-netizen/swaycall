@@ -238,12 +238,6 @@ export function OfferForm({ id, initial }: { id?: string; initial: OfferValues }
       listLabel="Mes offres"
       heading={(v) => v.name.trim() || "Ta nouvelle offre"}
       finishLabel="Terminer mon offre"
-      sheet={{
-        eyebrow: "La fiche de ton offre",
-        pending: "Se remplit avec tes réponses",
-        done: "Ton copilote a tout ce qu'il faut",
-        note: "Tu peux passer une question et y revenir plus tard : chaque réponse est enregistrée quand tu continues.",
-      }}
       actions={id ? <OfferCardMenu id={id} name={initial.name} redirectAfterDelete="/offres" /> : null}
     />
   );
