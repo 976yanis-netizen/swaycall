@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { ArrowRight, Gift, ListChecks, UserPlus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { REWARDS_REFERRAL_COOKIE, referralCodeSchema } from "@swaycall/shared/rewards";
 import { getRewardsMember, getRewardsSettings, missionPoints } from "@/lib/server/rewards/core";
 import { listItems, listMissions, type ShopItem } from "@/lib/server/rewards/queries";
 import { logError } from "@/lib/server/log";
 import { RewardsShell } from "@/components/rewards/shell";
 import { JoinForm } from "@/components/rewards/forms";
-import { BenefitCard, NoBenefits } from "@/components/rewards/simple-ui";
-import { MissionGlyph } from "@/components/rewards/icons";
+import { BenefitCard, NoBenefits, StepPanels } from "@/components/rewards/simple-ui";
 import { splitActions, splitBenefits } from "@/components/rewards/overview-rules";
 import { FAQ } from "@/components/marketing/blocks";
 import { pts } from "@/components/rewards/labels";
@@ -45,58 +44,53 @@ export default async function RewardsPage(props: PageProps<"/rewards">) {
   const referralMission = missions.find((m) => m.auto_rule === "referral");
   const { primary: actions } = splitActions(missions);
   const { primary: benefits } = splitBenefits(items);
-  const shownBenefits = benefits.length ? benefits : items.filter((item) => item.state === "available" || item.state === "upcoming").slice(0, 4);
+  const shownBenefits = (benefits.length ? benefits : items.filter((item) => item.state === "available" || item.state === "upcoming")).slice(0, 3);
+  const firstAction = actions[0];
+  const cheapest = [...shownBenefits].sort((a, b) => a.cost - b.cost)[0];
 
   return (
     <RewardsShell
       measure
+      heroClassName="mk-hero-tall rx-hero"
       crumbs={[{ href: "/", label: "Accueil" }, { href: "/rewards", label: "Rewards" }]}
       hero={
         <div className="rw-hero-body">
           <h1>Invite ton réseau.<br />Gagne des avantages.</h1>
-          <p>Avec SwayCall Rewards, tes invitations et tes contributions te rapportent des points à échanger contre des avantages. Gratuit, sans abonnement.</p>
+          <p>Gratuit, sans abonnement. Ton adresse e-mail suffit.</p>
           {member ? (
-            <Link href="/rewards/espace" className="rw-hero-cta">Ouvrir mon espace Rewards<ArrowRight className="size-4" /></Link>
+            <Link href="/rewards/espace" className="rw-hero-cta">Ouvrir mon espace<ArrowRight className="size-4" /></Link>
           ) : (
             <>
-              {referral && (settings?.referee_bonus ?? 0) > 0 && <p className="rw-invited">Tu as été invité par un membre : un bonus de bienvenue de {pts(settings!.referee_bonus)} t’attend sous réserve de vérification.</p>}
+              {referral && (settings?.referee_bonus ?? 0) > 0 && <p className="rw-invited">Un membre t’a invité : {pts(settings!.referee_bonus)} de bienvenue t’attendent, sous réserve de vérification.</p>}
               <JoinForm referral={referral} id="rejoindre" />
-              <p className="rw-hero-note">{signupMission ? `+${pts(points[signupMission.id] ?? signupMission.points)} en confirmant ton e-mail. ` : ""}<Link href="/rewards/connexion" className="underline underline-offset-4">Déjà membre ? Connecte-toi.</Link></p>
+              <p className="rw-hero-note">{signupMission ? `+${pts(points[signupMission.id] ?? signupMission.points)} dès que tu confirmes ton e-mail. ` : ""}<Link href="/rewards/connexion" className="underline underline-offset-4">Déjà membre ?</Link></p>
             </>
           )}
         </div>
       }
     >
-      <div className="rw-simple rw-public-simple">
-        <section className="rw-simple-card rw-public-steps" aria-label="Comment ça marche">
-          {[
-            { icon: UserPlus, title: "Invite une personne", text: referralMission ? `Partage ton lien et gagne ${pts(points[referralMission.id] ?? referralMission.points)} par parrainage validé.` : "Rejoins Rewards et partage ton lien avec ton réseau." },
-            { icon: ListChecks, title: "Contribue à SwayCall", text: "Réponds aux questions et partage tes retours pour nous aider à améliorer le produit." },
-            { icon: Gift, title: "Utilise tes points", text: "Échange tes points contre les avantages disponibles dans ton espace." },
-          ].map((step) => <div key={step.title}><span className="rw-simple-icon"><step.icon size={21} aria-hidden="true" /></span><h2>{step.title}</h2><p>{step.text}</p></div>)}
+      <div className="rx">
+        <div className="rx-frame">
+          <StepPanels steps={[
+            { title: "Invite", portrait: "consultant", tone: "mint", label: "Par ami inscrit", value: referralMission ? `+${pts(points[referralMission.id] ?? referralMission.points)}` : "Ton lien perso" },
+            { title: "Contribue", portrait: "trainer", tone: "deep", label: firstAction ? firstAction.title : "Tes retours", value: firstAction ? `+${pts(points[firstAction.id] ?? firstAction.points)}` : "Des points en plus" },
+            { title: "Profite", portrait: "provider", tone: "sand", label: cheapest ? cheapest.title : "Tes avantages", value: cheapest ? pts(cheapest.cost) : "Bientôt" },
+          ]} />
+        </div>
+
+        <section className="rx-section" aria-labelledby="rx-benefits">
+          <div className="rx-head"><h2 id="rx-benefits">Ce que tu peux débloquer.</h2><p>Les avantages liés à l’abonnement s’utilisent au lancement officiel de SwayCall.</p></div>
+          {shownBenefits.length ? <div className="rx-benefits">{shownBenefits.map((item) => <BenefitCard key={item.id} item={item} />)}</div> : catalogLoaded ? <NoBenefits /> : <p className="rx-subtle">Les avantages ne peuvent pas être affichés pour le moment.</p>}
+          <Link href={member ? "/rewards/espace" : "#rejoindre"} className="rx-cta">{member ? "Voir mes points" : "Rejoindre Rewards"}<ArrowRight size={17} aria-hidden="true" /></Link>
         </section>
 
-        <section className="rw-simple-section" aria-labelledby="rw-public-benefits">
-          <div className="rw-simple-section-head"><h2 id="rw-public-benefits">Des avantages concrets</h2><p>Les avantages liés à ton abonnement sont utilisables au lancement officiel de SwayCall.</p></div>
-          {shownBenefits.length ? <div className="rw-benefit-grid">{shownBenefits.map((item) => <BenefitCard key={item.id} item={item} />)}</div> : catalogLoaded ? <NoBenefits /> : <p className="rw-subtle">Les avantages ne peuvent pas être affichés pour le moment.</p>}
-        </section>
-
-        {actions.length > 0 && <section className="rw-simple-section" aria-labelledby="rw-public-actions">
-          <div className="rw-simple-section-head"><h2 id="rw-public-actions">D’autres façons de gagner des points</h2></div>
-          <div className="rw-action-list">{actions.map((mission) => <div className="rw-action-row" key={mission.id}><span className="rw-simple-icon"><MissionGlyph name={mission.icon} className="size-5" /></span><span className="rw-action-copy"><strong>{mission.title}</strong><span>{mission.description}</span></span><strong className="rw-simple-points">+{pts(points[mission.id] ?? mission.points)}</strong></div>)}</div>
-        </section>}
-        <section className="rw-public-cta rw-simple-card">
-          <div><h2>{member ? "Tes points t’attendent." : "Prêt à commencer ?"}</h2><p>{member ? "Retrouve tes invitations et tes avantages au même endroit." : "Ton adresse e-mail suffit pour rejoindre Rewards. Aucun mot de passe ni abonnement nécessaire."}</p></div>
-          <Link href={member ? "/rewards/espace" : "#rejoindre"} className="mk-button !mt-0">{member ? "Mon espace Rewards" : "Rejoindre Rewards"}<ArrowRight size={17} /></Link>
-        </section>
         <FAQ items={[
-          ["Faut-il un abonnement SwayCall ?", "Non. Le programme est gratuit. Ton adresse e-mail suffit pour commencer."],
-          ["Je suis déjà sur la liste d’attente.", "Tu peux activer ton compte Rewards avec la même adresse e-mail en demandant un lien de connexion."],
-          ["Quand mon parrainage est-il validé ?", `Lorsque ton invité a confirmé son adresse et que la période de vérification${settings ? ` de ${settings.referral_hold_hours} h` : ""} est passée, dans la limite des règles du programme.`],
-          ["Quand pourrai-je utiliser mes avantages ?", "Les avantages liés à l’abonnement sont réservés sur ton compte et utilisables au lancement officiel, une fois tes deux comptes associés. Aucune date n’est garantie."],
-          ["Les points ont-ils une valeur monétaire ?", "Non. Ils servent exclusivement à échanger les avantages disponibles dans Rewards."]
+          ["Faut-il un abonnement SwayCall ?", "Non. Le programme est gratuit et ton adresse e-mail suffit."],
+          ["Je suis déjà sur la liste d’attente.", "Ton compte Rewards existe déjà : demande un lien de connexion avec la même adresse."],
+          ["Quand mon parrainage est-il validé ?", `Quand ton invité a confirmé son adresse et que la période de vérification${settings ? ` de ${settings.referral_hold_hours} h` : ""} est passée.`],
+          ["Quand utiliser mes avantages ?", "Les avantages liés à l’abonnement s’utilisent au lancement officiel, une fois tes comptes associés. Aucune date n’est garantie. Les points n’ont aucune valeur monétaire."],
         ]} />
-        <p className="rw-rules-link"><Link href="/rewards/reglement">Lire le règlement du programme</Link></p>
+        <p className="rx-rules"><Link href="/rewards/reglement">Règlement du programme</Link></p>
       </div>
     </RewardsShell>
   );

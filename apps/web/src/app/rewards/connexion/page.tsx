@@ -20,12 +20,12 @@ export default async function RewardsLoginPage(props: PageProps<"/rewards/connex
       ]}
       hero={
         <>
-          <h1>Ouvre ton espace Rewards.</h1>
-          <p>Pas de mot de passe : on t&apos;envoie un lien de connexion, valable 15 minutes.</p>
+          <h1>Retrouve tes points.</h1>
+          <p>Pas de mot de passe : on t&apos;envoie un lien par e-mail.</p>
         </>
       }
     >
-      <div className="mk-panel mx-auto max-w-[520px]">
+      <div className="rx-login"><div>
         {lien === "expire" && (
           <div className="mb-4">
             <FormAlert>Ce lien a expiré ou a déjà servi. Demande un nouveau lien ci-dessous.</FormAlert>
@@ -38,7 +38,7 @@ export default async function RewardsLoginPage(props: PageProps<"/rewards/connex
             Rejoins le programme
           </Link>
         </p>
-      </div>
+      </div></div>
     </RewardsShell>
   );
 }
