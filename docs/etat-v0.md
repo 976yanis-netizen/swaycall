@@ -1,6 +1,6 @@
 # État de la V0
 
-Mis à jour le 17 décembre 2026.
+Mis à jour le 22 décembre 2026.
 
 ## Fonctionnalités livrées
 
@@ -36,6 +36,7 @@ Mis à jour le 17 décembre 2026.
 - Notifications en base (bienvenue, extension connectée, appel terminé, document importé…), lecture et « tout marquer comme lu ».
 - Paramètres : profil, entreprise, e-mail et mot de passe, copilote par défaut, préférences de notifications, durée de conservation des transcriptions, sessions de l'extension (révocation), déconnexion, suppression du compte.
 - Aide et feedback (enregistré en base).
+- Visite guidée (22/12, `components/product-tour/`) : fenêtre animée en quatre écrans (bienvenue, avant, pendant, après l'appel), ouverte une seule fois à la première arrivée sur l'accueil après l'onboarding, facultative, relançable depuis « Aide et feedback ». Scènes en composants React et CSS, données d'exemple locales, aucune capture ni requête IA. État par compte dans `user_preferences.product_tour_seen_at` (migration `20261222010000_product_tour.sql`, **à appliquer sur le projet hébergé** : sans elle, la visite ne s'ouvre pas d'elle-même mais reste relançable). Les comptes déjà configurés sont marqués « vue » par la migration. Testé en local dans Chromium : onboarding réel, navigation, clavier, passage, reconnexion, relance, mouvement réduit, 7 tailles d'écran. **À vérifier** : Safari, lecteur d'écran.
 - **Assistant intégré** (panneau à droite, bouton « Assistant » de la barre latérale ou ⌘J / Ctrl+J) : conversations enregistrées (« Récents »), agrandir, fermer, propositions de départ selon la page. Il lit tes offres, copilotes, préparations et connaissances, et **propose** des actions (créer une préparation, un brouillon d'offre, une source de connaissances, ajouter une instruction au copilote, ouvrir une page) que tu confirmes d'un clic ; rien n'est modifié sans confirmation. Moteur OpenAI dès que `OPENAI_API_KEY` est renseignée, sinon mode démonstration affiché comme tel (mots-clés + tes données, sans IA). Limites : 20 messages / 5 min, 200 / jour (`ASSISTANT_MAX_DAILY`).
 - Performances : résultats commerciaux réels (90 jours) à partir des résultats saisis sur les appels, activité sur la même période hors démonstrations, analyses futures regroupées sous une seule mention « Bientôt disponible ». Coaching : page « Bientôt disponible » avec un seul exemple, explicitement marqué comme illustratif.
 - Résultat commercial d'un appel (Contrat signé + montant facultatif, Opportunité en cours, Relance prévue, Opportunité perdue) : saisie sur l'accueil et sur la page de l'appel.
