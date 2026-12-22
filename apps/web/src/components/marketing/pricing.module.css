@@ -39,11 +39,26 @@
 .sectionHeading { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.62fr); gap: var(--mk-split); align-items: end; margin-bottom: 28px; }
 .sectionHeading h2 { font-size: var(--mk-h2); letter-spacing: -.042em; line-height: 1.13; font-weight: 760; }
 .sectionHeading p { color: var(--mk-muted); line-height: 1.65; font-size: 15px; max-width: 48ch; }
-.workflow { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 28px var(--mk-gap); }
-.workflow li { padding-top: 18px; border-top: 2px solid var(--mk-ink); }
-.workflow h3 { font-size: 18px; font-weight: 720; letter-spacing: -.02em; }
-.workflow p { margin-top: 6px; font-size: 15px; line-height: 1.55; color: var(--mk-muted); max-width: 30ch; }
-.valueCta { display: flex; align-items: center; gap: 7px; width: fit-content; margin-top: 30px; color: var(--mk-accent); font-size: 15px; font-weight: 700; }
+.value > h2 { max-width: 22ch; margin: 0 auto 36px; text-align: center; font-size: var(--mk-h2); letter-spacing: -.042em; line-height: 1.13; font-weight: 760; }
+.workflow { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.workflow li { position: relative; isolation: isolate; overflow: hidden; height: 460px; padding: 24px; border-radius: 22px; background: var(--tone); }
+.mint { --tone: #c9ebdc; }
+.deep { --tone: var(--brand-900); color: #fff; }
+.sand { --tone: #ece6d8; }
+.green { --tone: var(--brand-400); }
+.workflow h3 { font-size: clamp(24px,2.3vw,31px); font-weight: 720; letter-spacing: -.04em; line-height: 1.1; }
+/* Le personnage dépasse sous la carte : seul le buste reste visible. */
+.workflow img { position: absolute; z-index: -1; top: 66px; left: 50%; width: 270px; max-width: none; height: auto; transform: translateX(-50%); }
+.visual { position: absolute; inset: auto 12px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 96px; padding: 14px 16px; border-radius: 14px; background: #fff; color: var(--mk-ink); }
+.visual small { font-size: 13px; font-weight: 600; color: var(--mk-muted); }
+.visual b { font-size: 16px; line-height: 1.3; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+.visual time { font-weight: 600; color: var(--brand-600); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
+.bars i { flex: 1; border-radius: 4px; background: var(--brand-200); }
+.bars i:last-child { background: var(--brand-600); }
+.valueFoot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin-top: 24px; }
+.valueFoot small { font-size: 13px; color: var(--mk-muted); }
+.valueCta { display: flex; align-items: center; gap: 7px; color: var(--mk-accent); font-size: 15px; font-weight: 700; }
 
 .tableScroll { overflow-x: auto; }
 .table { width: 100%; min-width: 600px; border-spacing: 0; font-size: 15px; line-height: 1.4; }
@@ -67,14 +82,15 @@
   /* Cartes empilées : l'onglet rentre dans la carte pour ne pas chevaucher la précédente. */
   .recommended { bottom: auto; top: 26px; left: auto; right: 26px; transform: none; border-radius: 999px; padding: 5px 12px; }
   .sectionHeading { grid-template-columns: minmax(0,1fr); gap: 12px; }
-  .workflow { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  /* Rangée à faire glisser, jusqu'aux bords de l'écran. */
+  .workflow { grid-template-columns: repeat(4,264px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--mk-gutter)); padding-inline: var(--mk-gutter); scroll-padding-inline: var(--mk-gutter); }
+  .workflow li { scroll-snap-align: start; height: 430px; }
 }
 @media (max-width: 450px) {
   .period > span { font-size: 13px; gap: 4px; padding: 11px 10px; }
   .period small { font-size: 11px; }
   .cards { margin-inline: -8px; padding: 8px 8px 0; }
   .plan { padding: 24px 22px; }
-  .workflow { grid-template-columns: minmax(0,1fr); gap: 22px; }
   .table th, .table td { padding: 13px 12px; }
   .table th:first-child { position: sticky; left: 0; background: #fff; width: 34%; }
   .table .group th { position: static; }

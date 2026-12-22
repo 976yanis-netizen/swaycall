@@ -1,18 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Check } from "lucide-react";
+import { PORTRAITS } from "../landing/scene-bits";
 import type { Primary } from "./config";
 import { billingPeriods, euros, includedFeatures, priceFor, pricingPlans, type BillingPeriod } from "./pricing-data";
 import styles from "./pricing.module.css";
 
+/** Une étape = un personnage, un mot et un seul élément du produit. Les échanges sont fictifs. */
 const workflow = [
-  { title: "Prépare", text: "Tes offres, tes arguments et le contexte du prospect." },
-  { title: "Échange", text: "Les bonnes questions et des réponses en direct." },
-  { title: "Retrouve", text: "La transcription et les suggestions de tes appels." },
-  { title: "Progresse", text: "Le suivi de tes ventes et de tes performances." },
-];
+  { title: "Prépare", portrait: "consultant", tone: styles.mint, visual: <><small>Objection à anticiper</small><b>« C’est trop cher. »</b></> },
+  { title: "Échange", portrait: "trainer", tone: styles.deep, visual: <><small>À dire</small><b>« Trop cher par rapport à quoi ? »</b></> },
+  { title: "Retrouve", portrait: "provider", tone: styles.sand, visual: <><small>Transcription</small><b><time>04:24</time> « Je compare deux devis. »</b></> },
+  {
+    title: "Progresse",
+    portrait: "founder",
+    tone: styles.green,
+    visual: <><small>Tes rendez-vous</small><span className={styles.bars} aria-hidden="true">{[34, 48, 42, 63, 78, 100].map((height) => <i key={height} style={{ height: `${height}%` }} />)}</span></>,
+  },
+] as const;
 
 export function Pricing({ primary }: { primary: Primary }) {
   const [period, setPeriod] = useState<BillingPeriod>(billingPeriods[0]);
@@ -59,14 +67,20 @@ export function Pricing({ primary }: { primary: Primary }) {
       </section>
 
       <section className={styles.value} aria-labelledby="pricing-value-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="pricing-value-title">Un seul espace, du premier mot à la prochaine vente.</h2>
-          <p>Retrouve les étapes de ton rendez-vous dans SwayCall, plutôt que de jongler entre plusieurs outils.</p>
-        </div>
-        <ol className={styles.workflow}>
-          {workflow.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
+        <h2 id="pricing-value-title">Un seul espace, du premier mot à la prochaine vente.</h2>
+        <ol className={styles.workflow} tabIndex={0} aria-label="Les étapes de ton rendez-vous">
+          {workflow.map(({ title, portrait, tone, visual }) => (
+            <li key={title} className={tone}>
+              <h3>{title}</h3>
+              <Image src={`${PORTRAITS[portrait]}.webp`} alt="" width={480} height={780} sizes="300px" />
+              <div className={styles.visual}>{visual}</div>
+            </li>
+          ))}
         </ol>
-        <Link href="/demo" className={styles.valueCta}>Essayer la démo gratuitement <ArrowRight size={17} aria-hidden="true" /></Link>
+        <div className={styles.valueFoot}>
+          <Link href="/demo" className={styles.valueCta}>Essayer la démo gratuitement <ArrowRight size={17} aria-hidden="true" /></Link>
+          <small>Aperçus illustratifs</small>
+        </div>
       </section>
 
       <section id="comparatif" className={styles.comparison} aria-labelledby="pricing-comparison-title">
