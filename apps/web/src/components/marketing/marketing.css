@@ -251,6 +251,10 @@ body:has(.mk-mobile[open]) {
   position: relative;
   margin-top: -48px;
 }
+/* Tarifs : le hero descend derrière le haut des cartes. */
+.mk-hero.mk-hero-tall { padding-bottom: 440px; }
+.mk-hero.mk-hero-tall > div[aria-hidden] { opacity: .8; }
+.mk-hero-tall + .mk-container > .mk-overlap { margin-top: -404px; }
 .mk-hero h1, .mk-hero p, .mk-crumbs { max-inline-size: min(100%, var(--mk-width)); }
 .mk-hero h1 { max-width: 24ch; }
 .mk-hero p { max-width: 60ch; }

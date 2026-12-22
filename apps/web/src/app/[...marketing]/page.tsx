@@ -65,7 +65,7 @@ export default async function MarketingPage(props: Props) {
         {!signedIn && <SiteMeasure path={path} />}
         <SheetMain>
           <SiteHeader page="home" primary={primary} signedIn={signedIn} />
-          <div className="mk-hero overflow-hidden">
+          <div className={"mk-hero overflow-hidden" + (path === "/tarifs" ? " mk-hero-tall" : "")}>
             <HeroBackdrop />
             <nav className="mk-crumbs" aria-label="Fil d’Ariane">
               {trail.slice(0, -1).map((item) => (
