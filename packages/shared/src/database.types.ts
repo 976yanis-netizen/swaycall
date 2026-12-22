@@ -809,14 +809,14 @@ isOneToOne: false
                   ]
                 },"user_preferences": {
                   Row: {
-                    "created_at": string,"hide_getting_started": boolean,"keep_raw_audio": boolean,"notify_call_completed": boolean,"notify_knowledge_processed": boolean,"notify_product_updates": boolean,"notify_transcript_ready": boolean,"transcript_retention_days": number | null,"updated_at": string,"user_id": string
+                    "created_at": string,"hide_getting_started": boolean,"keep_raw_audio": boolean,"notify_call_completed": boolean,"notify_knowledge_processed": boolean,"notify_product_updates": boolean,"notify_transcript_ready": boolean,"product_tour_seen_at": string | null,"transcript_retention_days": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"hide_getting_started"?: boolean,"keep_raw_audio"?: boolean,"notify_call_completed"?: boolean,"notify_knowledge_processed"?: boolean,"notify_product_updates"?: boolean,"notify_transcript_ready"?: boolean,"transcript_retention_days"?: number | null,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"hide_getting_started"?: boolean,"keep_raw_audio"?: boolean,"notify_call_completed"?: boolean,"notify_knowledge_processed"?: boolean,"notify_product_updates"?: boolean,"notify_transcript_ready"?: boolean,"product_tour_seen_at"?: string | null,"transcript_retention_days"?: number | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"hide_getting_started"?: boolean,"keep_raw_audio"?: boolean,"notify_call_completed"?: boolean,"notify_knowledge_processed"?: boolean,"notify_product_updates"?: boolean,"notify_transcript_ready"?: boolean,"transcript_retention_days"?: number | null,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"hide_getting_started"?: boolean,"keep_raw_audio"?: boolean,"notify_call_completed"?: boolean,"notify_knowledge_processed"?: boolean,"notify_product_updates"?: boolean,"notify_transcript_ready"?: boolean,"product_tour_seen_at"?: string | null,"transcript_retention_days"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

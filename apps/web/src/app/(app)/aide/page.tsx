@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageContainer, PageHeader, Section } from "@/components/app/page";
+import { TourLaunchButton } from "@/components/product-tour/tour-launch-button";
 import { FeedbackForm } from "./feedback-form";
 
 export const metadata: Metadata = { title: "Aide et feedback" };
@@ -34,7 +35,11 @@ const FAQ = [
 export default function HelpPage() {
   return (
     <PageContainer>
-      <PageHeader title="Aide et feedback" description="Une question, une idée, un problème ? Tes retours façonnent SwayCall pendant la bêta." />
+      <PageHeader
+        title="Aide et feedback"
+        description="Une question, une idée, un problème ? Tes retours façonnent SwayCall pendant la bêta."
+        actions={<TourLaunchButton />}
+      />
       <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_400px]">
         <Section title="Questions fréquentes">
           <div className="divide-y">

@@ -205,6 +205,11 @@ try {
   check("B ne peut pas modifier le résultat d'un appel de A", (steal.data ?? []).length === 0);
 
   // Colonnes protégées
+  // Visite guidée : chacun ne lit et ne modifie que son propre état.
+  const tourB = await b.from("user_preferences").update({ product_tour_seen_at: new Date().toISOString() }).eq("user_id", userA).select("user_id");
+  check("B ne peut pas modifier l'état de la visite guidée de A", (tourB.data ?? []).length === 0);
+  const tourA = await a.from("user_preferences").update({ product_tour_seen_at: new Date().toISOString() }).eq("user_id", userA).select("product_tour_seen_at");
+  check("A peut enregistrer sa visite guidée", Boolean(tourA.data?.[0]?.product_tour_seen_at));
   const prefs = await a.from("user_preferences").update({ keep_raw_audio: true }).eq("user_id", userA).select("keep_raw_audio");
   check("l'audio brut ne peut pas être activé", Boolean(prefs.error) || prefs.data?.[0]?.keep_raw_audio === false);
 } catch (e) {
