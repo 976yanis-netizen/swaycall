@@ -5,7 +5,6 @@ import { ChevronRight, History } from "lucide-react";
 import { CALL_OUTCOMES, DEFAULT_TIME_ZONE, isoToZonedLocal } from "@swaycall/shared";
 import { requireAppContext } from "@/lib/server/session";
 import { logError } from "@/lib/server/log";
-import { PageContainer, PageHeader } from "@/components/app/page";
 import { PreparationForm, type PreparationValues } from "../preparation-form";
 
 export const metadata: Metadata = { title: "Préparation" };
@@ -44,7 +43,6 @@ export default async function PreparationPage({ params }: PageProps<"/preparatio
     meeting_url: text(prep.meeting_url),
     calendar_event_id: text(prep.calendar_event_id),
   };
-  const heading = prep.title || [prep.prospect_name, prep.prospect_company].filter(Boolean).join(" · ") || "Préparation";
 
   // Historique avec ce prospect : uniquement les appels portant exactement le même nom (et la même entreprise si elle est connue).
   let history: { id: string; title: string; started_at: string; outcome: string | null }[] = [];
@@ -65,8 +63,7 @@ export default async function PreparationPage({ params }: PageProps<"/preparatio
   }
 
   return (
-    <PageContainer width="narrow">
-      <PageHeader title={heading} description="Les modifications sont enregistrées automatiquement." />
+    <PreparationForm id={prep.id} initial={initial} offers={offers ?? []} copilots={copilots ?? []}>
       {history.length > 0 && (
         <section className="mb-6 rounded-2xl border bg-card p-4 shadow-xs" aria-labelledby="historique-titre">
           <h2 id="historique-titre" className="flex items-center gap-2 text-[14px] font-bold">
@@ -90,7 +87,6 @@ export default async function PreparationPage({ params }: PageProps<"/preparatio
           </ul>
         </section>
       )}
-      <PreparationForm id={prep.id} initial={initial} offers={offers ?? []} copilots={copilots ?? []} />
-    </PageContainer>
+    </PreparationForm>
   );
 }

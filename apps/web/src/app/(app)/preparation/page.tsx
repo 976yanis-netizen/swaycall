@@ -20,7 +20,7 @@ export default async function PreparationsPage() {
     <PageContainer>
       <PageHeader
         title="Préparation d'appel"
-        description="Prépare ton rendez-vous en quelques champs : ton copilote les retrouvera dans l'extension, au moment de démarrer."
+        description="Prépare ton rendez-vous en quelques questions : ton copilote les retrouvera dans l'extension, au moment de démarrer."
         actions={
           preps && preps.length > 0 ? (
             <Button asChild size="page">
@@ -35,7 +35,7 @@ export default async function PreparationsPage() {
         <EmptyState
           icon={ClipboardList}
           title="Aucune préparation"
-          description="Renseigne le prospect, le contexte et l'objectif de ton prochain rendez-vous. Aucun champ n'est obligatoire."
+          description="Quelques questions sur ton prochain rendez-vous, une à la fois. Tu peux passer celles que tu veux."
           action={
             <Button asChild>
               <Link href="/preparation/nouvelle">

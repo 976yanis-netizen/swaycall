@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAppContext } from "@/lib/server/session";
-import { PageContainer, PageHeader } from "@/components/app/page";
 import { OfferForm, type OfferValues } from "../offer-form";
 
 export const metadata: Metadata = { title: "Offre" };
@@ -27,10 +26,5 @@ export default async function OfferPage({ params }: PageProps<"/offres/[id]">) {
     notes: offer.notes ?? "",
   };
 
-  return (
-    <PageContainer width="narrow">
-      <PageHeader title={offer.name} description="Les modifications sont enregistrées automatiquement." />
-      <OfferForm id={offer.id} initial={initial} />
-    </PageContainer>
-  );
+  return <OfferForm id={offer.id} initial={initial} />;
 }
