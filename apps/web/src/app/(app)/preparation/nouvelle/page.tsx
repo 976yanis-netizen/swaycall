@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { DEFAULT_TIME_ZONE, isoToZonedLocal } from "@swaycall/shared";
 import { requireAppContext } from "@/lib/server/session";
-import { PageContainer, PageHeader } from "@/components/app/page";
 import { EMPTY_PREPARATION, PreparationForm, type PreparationValues } from "../preparation-form";
 
 export const metadata: Metadata = { title: "Préparer un rendez-vous" };
@@ -39,13 +38,5 @@ export default async function NewPreparationPage({ searchParams }: PageProps<"/p
     };
   }
 
-  return (
-    <PageContainer width="narrow">
-      <PageHeader
-        title="Préparer un rendez-vous"
-        description={ev ? "Les informations de ton agenda sont déjà renseignées. Complète le reste : aucun champ n'est obligatoire." : "Aucun champ n'est obligatoire : renseigne ce que tu sais."}
-      />
-      <PreparationForm initial={initial} offers={offers ?? []} copilots={copilots ?? []} />
-    </PageContainer>
-  );
+  return <PreparationForm initial={initial} offers={offers ?? []} copilots={copilots ?? []} />;
 }
