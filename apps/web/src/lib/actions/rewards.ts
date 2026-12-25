@@ -64,7 +64,7 @@ export async function requestRewardsLink(_: ActionResult | null, formData: FormD
       .select("id, email, verified_at, status")
       .eq("email", parsed.data.email)
       .maybeSingle();
-    if (member?.status === "active") await sendLoginLink(member, false);
+    if (member?.status === "active") await sendLoginLink(member, "login");
   } catch (e) {
     logError("rewards-login", e);
   }

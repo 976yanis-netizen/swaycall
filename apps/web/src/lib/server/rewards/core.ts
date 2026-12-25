@@ -16,7 +16,7 @@ import { publicEnv } from "@/lib/env";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
 import { logError } from "@/lib/server/log";
 import { hashSignal, randomToken, referralCode, sha256 } from "./crypto";
-import { sendLoginEmail } from "./email";
+import { sendLoginEmail, type LoginEmailKind } from "./email";
 
 type Tables = Database["public"]["Tables"];
 export type RewardsMember = Tables["rewards_members"]["Row"];
@@ -25,6 +25,8 @@ export type RewardsItem = Tables["rewards_items"]["Row"];
 export type RewardsSettings = Omit<Tables["rewards_settings"]["Row"], "tiers"> & { tiers: RewardsTier[] };
 
 const LOGIN_TTL_MS = 15 * 60 * 1000;
+// Premier lien (adresse pas encore confirmée) : beaucoup ouvrent leur boîte plus tard dans la journée.
+const ACTIVATION_TTL_MS = 24 * 3600 * 1000;
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 const secure = () => publicEnv.appUrl.startsWith("https://");
 
@@ -126,27 +128,27 @@ export async function enrollMember(email: string, opts: { referral?: string | nu
     await admin.from("waitlist_entries").upsert({ email: member.email }, { onConflict: "email", ignoreDuplicates: true });
     await admin.from("waitlist_entries").update({ rewards_member_id: member.id }).eq("email", member.email).is("rewards_member_id", null);
     if (member.status !== "active") return "suspended";
-    return (await sendLoginLink(member, opts.source === "waitlist" || !member.verified_at)) ? "sent" : "email_failed";
+    return (await sendLoginLink(member, member.verified_at ? "login" : opts.source)) ? "sent" : "email_failed";
   } catch (e) {
     logError("rewards-enroll", e);
     return "error";
   }
 }
 
-/** Crée un lien de connexion à usage unique (15 min) et l'envoie. Limité par adresse. */
-export async function sendLoginLink(member: Pick<RewardsMember, "id" | "email" | "verified_at">, welcome: boolean): Promise<boolean> {
+/** Crée un lien à usage unique (15 min, 24 h pour confirmer une inscription) et l'envoie. Limité par adresse. */
+export async function sendLoginLink(member: Pick<RewardsMember, "id" | "email">, kind: LoginEmailKind): Promise<boolean> {
   if (!(await rateLimit(`rewards-link:${member.id}`, 5, 3600))) return false;
   const token = randomToken();
   const { error } = await createAdminClient()
     .from("rewards_login_tokens")
-    .insert({ token_hash: await sha256(token), member_id: member.id, expires_at: new Date(Date.now() + LOGIN_TTL_MS).toISOString() });
+    .insert({ token_hash: await sha256(token), member_id: member.id, expires_at: new Date(Date.now() + (kind === "login" ? LOGIN_TTL_MS : ACTIVATION_TTL_MS)).toISOString() });
   if (error) {
     logError("rewards-link", error);
     return false;
   }
   const url = new URL("/rewards/connexion/verifier", publicEnv.appUrl);
   url.searchParams.set("t", token);
-  return sendLoginEmail(member.email, url.toString(), welcome && !member.verified_at);
+  return sendLoginEmail(member.email, url.toString(), kind);
 }
 
 /**
