@@ -90,13 +90,13 @@ Flux de type OAuth « authorization code + PKCE » :
 - Reconnexion avec délai croissant et nouvel accès à chaque tentative. Détection de tours par le serveur (`server_vad`) ou, pour les modèles qui l'exigent, VAD locale par énergie (`lib/vad.ts`).
 - Garde-fous configurables : minutes max par appel, minutes max par jour, débit de requêtes (`check_rate_limit` en Postgres), consommation tracée dans `ai_usage`.
 - **Mode démonstration** : si OpenAI n'est pas configuré (ou forcé), aucune capture n'a lieu, une conversation scénarisée est jouée et l'interface l'indique en permanence.
-- Segments finalisés envoyés par lots toutes les 4 s, idempotents (`client_id`), consultables ensuite dans « Mes appels ».
+- Segments finalisés envoyés par lots toutes les 15 s, idempotents (`client_id`), consultables ensuite dans « Mes appels ».
 
 ### Suggestions
 
 - Interface `SuggestionEngine.suggest(context, latestSegment)`. Le `SuggestionContext` prévoit déjà transcription récente, résumé, profil commercial, offre, copilote, préparation, extraits de connaissances, suggestions précédentes.
 - **Moteur de démo** (`DemoSuggestionEngine`) : règles sur le texte normalisé (objection prix, hésitation, signal d'intérêt, objectif, douleur…). Six types de cartes : réponse, objection, question, information importante, signal d'achat, opportunité.
-- **Moteur expérimental OpenAI** (`SUGGESTIONS_ENGINE=openai`) : côté serveur (`/suggest`), API Responses avec sortie JSON structurée, contexte métier chargé depuis la base. La transcription et les documents y sont explicitement traités comme **données non fiables** (délimités, jamais interprétés comme instructions), avec interdiction des promesses non autorisées et des techniques trompeuses. Tout échec retombe sur le moteur de démo sans perturber la capture.
+- **Moteur expérimental OpenAI** (`SUGGESTIONS_ENGINE=openai`) : côté serveur (`/suggest`), API Responses avec sortie JSON structurée, contexte métier chargé depuis la base. La transcription et les documents y sont explicitement traités comme **données non fiables** (délimités, jamais interprétés comme instructions), avec interdiction des promesses non autorisées et des techniques trompeuses. Une liste vide est un silence voulu ; seul un échec retombe sur le moteur de démo, sans perturber la capture.
 - Retour « utile / pas utile » enregistré par suggestion.
 
 ## Assistant de l'espace client

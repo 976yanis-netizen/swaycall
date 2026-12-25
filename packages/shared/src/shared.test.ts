@@ -96,6 +96,14 @@ describe("detectCue", () => {
     expect(detectCue("Franchement c'est un peu cher pour")?.id).toBe("price");
     expect(detectCue("Il faut que j'en parle à mon associé")?.id).toBe("decision-maker");
   });
+  it("ne confond pas « cherche », « moins cher » ou « pas de problème » avec une objection", () => {
+    for (const t of ["Je cherche une agence", "On a cherché longtemps", "C'est 50 % moins cher que chez les loueurs", "C'est pas cher du tout", "Pas de problème", "N'hésite pas à me dire"]) expect(detectCue(t), t).toBeNull();
+  });
+  it("garde les vraies objections de prix", () => {
+    for (const t of ["C'est trop cher", "Votre offre est chère", "Vos prestations sont très chères", "Quel est le prix ?", "On n'a pas le budget"]) expect(detectCue(t)?.id, t).toBe("price");
+    expect(detectCue("J'hésite encore")?.id).toBe("think");
+    expect(detectCue("On a un vrai problème de suivi")?.id).toBe("pain");
+  });
   it("ne renvoie rien sans mot-clé", () => {
     expect(detectCue("Bonjour, ravi de te rencontrer")).toBeNull();
   });
