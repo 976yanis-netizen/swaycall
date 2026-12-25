@@ -83,7 +83,7 @@ Mis à jour le 25 décembre 2026.
   - aucune suggestion sur un mot de remplissage (« Hop. », « Ouais. ») ni réplique équivalente à une récente ; si le prospect enchaîne pendant la réponse, seule la dernière phrase compte (`lib/thread-rules.ts`) ;
   - silence de l'IA respecté : le moteur à mots-clés ne sert plus que si l'IA est injoignable (`failed`).
   - Règles et parcours testés avec une fausse API (`lib/background.test.ts`). **À vérifier** sur un vrai appel : la qualité des répliques avec le vrai modèle.
-- **Clôture d'appel (25/12)** : l'extension réessaie jusqu'à confirmation du serveur, y compris au redémarrage de Chrome ; en secours, la base clôt après 1 h sans activité avec la durée réelle (`20261225200000_close_stale_calls.sql`, testée en local, **pas encore appliquée** sur le projet hébergé).
+- **Clôture d'appel (25/12)** : l'extension réessaie jusqu'à confirmation du serveur, y compris au redémarrage de Chrome ; en secours, la base clôt après 1 h sans activité avec la durée réelle (`20261225194343_close_stale_calls.sql`, appliquée sur le projet hébergé le 25/12).
 - **Transcription réelle** : ElevenLabs validé sur le vrai appel du 22/12 ; repli OpenAI Realtime pas encore validé.
 
 ## Limites connues
