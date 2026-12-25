@@ -58,6 +58,8 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
         method: init.method ?? (init.body ? "POST" : "GET"),
         headers: { authorization: `Bearer ${token}`, ...(init.body ? { "content-type": "application/json" } : {}) },
         body: init.body ? JSON.stringify(init.body) : undefined,
+        // Une requête sans réponse ne doit pas bloquer les suggestions suivantes.
+        signal: AbortSignal.timeout(20_000),
       });
     } catch {
       throw new ApiError(0, "network", "Impossible de joindre SwayCall. Vérifie ta connexion.");

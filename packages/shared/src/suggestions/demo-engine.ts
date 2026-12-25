@@ -28,7 +28,8 @@ const RULES: Rule[] = [
   {
     id: "price",
     kind: "objection",
-    pattern: /\b(trop cher|cher|prix|budget|tarif|couteu|cout\b|investissement)/,
+    // « cherche » n'est pas « cher » ; « moins cher » ou « pas cher » n'est pas une objection.
+    pattern: /(?<!\b(?:moins|pas|pas (?:tres|si|trop|extremement|specialement)) )\bchere?s?\b|\b(prix|budget|tarif|couteu|cout\b|investissement)/,
     title: "Objection tarifaire",
     body: () => "Le prospect remet en question le prix.",
     followUp: {
@@ -42,7 +43,7 @@ const RULES: Rule[] = [
   {
     id: "think",
     kind: "objection",
-    pattern: /\b(reflechi|y penser|pas pret|pas sur|hesit|prendre le temps)/,
+    pattern: /\b(reflechi|y penser|pas pret|pas sur|hesit(?!e[sz]? (?:surtout )?pas)|prendre le temps)/,
     title: "Hésitation",
     body: () => "Le prospect veut repousser sa décision.",
     followUp: {
@@ -92,7 +93,7 @@ const RULES: Rule[] = [
   {
     id: "pain",
     kind: "opportunity",
-    pattern: /\b(probleme|galere|difficile|on perd|frustr|ca ne marche pas)/,
+    pattern: /\b((?<!\b(?:pas de|pas|sans|aucun) )probleme|galere|difficile|on perd|frustr|ca ne marche pas)/,
     title: "Douleur exprimée",
     say: "Ça te coûte combien aujourd'hui, en **temps** ou en **clients perdus** ?",
     body: () => "Fais-lui chiffrer l'impact : **temps**, **argent**, **opportunités perdues**.",

@@ -16,6 +16,7 @@ import type { GrantResponse, RuntimeMessage, UiCommand, UiEvent } from "@/lib/me
 import { challengeFor, randomString } from "@/lib/pkce";
 import { platformFor } from "@/lib/platforms";
 import { clearTokens, readRefresh } from "@/lib/secure-store";
+import { closeEnough, isFiller, sameLine, wasSaid, words } from "@/lib/thread-rules";
 import { initialState, type AppState, type CallState, type OverlayView, type StartOptions, type UiSegment } from "@/lib/state";
 
 /**
@@ -33,11 +34,17 @@ export default defineBackground(() => {
   const demoEngine = { current: new DemoSuggestionEngine() };
   /** Dernier affichage visible de l'overlay, rétabli par le raccourci afficher / masquer. */
   let lastVisibleView: Exclude<OverlayView, "hidden"> = "open";
-  const pendingSegments: { clientId: string; source: "user" | "prospect"; text: string; offsetMs: number }[] = [];
-  const pendingSuggestions: Suggestion[] = [];
+  // Chaque envoi garde l'identifiant de son appel : un reste ne part jamais dans l'appel suivant.
+  const pendingSegments: { callId: string; clientId: string; source: "user" | "prospect"; text: string; offsetMs: number }[] = [];
+  const pendingSuggestions: (Suggestion & { callId: string })[] = [];
   let uploadTimer: ReturnType<typeof setInterval> | null = null;
   let demoTimers: ReturnType<typeof setTimeout>[] = [];
   let openaiSuggestBusy = false;
+  /** Dernière phrase du prospect arrivée pendant qu'une demande était en cours : traitée juste après. */
+  let queuedLatest: TranscriptSegment | null = null;
+  /** Échecs consécutifs du moteur : on suspend les demandes facultatives le temps qu'il se rétablisse. */
+  let engineFailures = 0;
+  let engineCoolUntil = 0;
   // Suggestion « Aide » préparée à l'avance pendant les pauses, pour l'afficher sans attente.
   let helpCache: { suggestion: Suggestion; at: number } | null = null;
   let helpPrefetchTimer: ReturnType<typeof setTimeout> | null = null;
@@ -50,7 +57,7 @@ export default defineBackground(() => {
   let memoryBusy = false;
   let lastMemoryAt = 0;
   // Suggestion préparée pendant que le prospect parle encore (anticipation).
-  let speculation: { itemId: string; text: string; at: number; promise: Promise<Suggestion[]> } | null = null;
+  let speculation: { itemId: string; text: string; at: number; promise: Promise<Suggestion[] | null> } | null = null;
   let speculationBusy = false;
 
   // ---------------------------------------------------------------------------------------
@@ -70,7 +77,7 @@ export default defineBackground(() => {
     persistTimer ??= setTimeout(() => {
       persistTimer = null;
       void chrome.storage.session.set({
-        snapshot: { call: state.call, segments: state.segments.slice(-80), suggestions: state.suggestions.filter((x, i, all) => x.pinned || i >= all.length - 30), ui: state.ui },
+        snapshot: { call: state.call, segments: state.segments.slice(-80), suggestions: state.suggestions.filter((x, i, all) => x.pinned || i >= all.length - 30), ui: state.ui, memory: callMemory },
       });
     }, 500);
   }
@@ -317,16 +324,12 @@ export default defineBackground(() => {
       /* pas de document hors écran (mode démo) */
     }
     await closeOffscreen();
-    await flushUploads(true);
     stopUploader();
     if (call.id) {
-      try {
-        await api(`/api/extension/calls/${call.id}/end`, {
-          body: { status, durationSeconds: Math.max(0, Math.round((Date.now() - call.startedAt) / 1000)) },
-        });
-      } catch {
-        /* le serveur clôture les appels orphelins automatiquement */
-      }
+      const end: OpenCall = { id: call.id, startedAt: call.startedAt, lastAt: Date.now(), status };
+      await saveOpenCall(end);
+      // Première tentative tout de suite ; les suivantes se font en arrière-plan, sans retenir l'interface.
+      if (!(await tryClose(end))) void retryClose(end);
     }
     patchCall({
       phase: "ended",
@@ -334,6 +337,56 @@ export default defineBackground(() => {
       capture: { mic: "off", tab: "off" },
       transcriptionStatus: { user: "stopped", prospect: "stopped" },
     });
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // Clôture fiable : l'appel ouvert est noté sur l'appareil jusqu'à confirmation du serveur
+  // ---------------------------------------------------------------------------------------
+  interface OpenCall {
+    id: string;
+    startedAt: number;
+    /** Dernier signe de vie : sert de fin si Chrome a été fermé pendant l'appel. */
+    lastAt: number;
+    status: "live" | "completed" | "interrupted" | "failed";
+  }
+  const OPEN_CALLS_KEY = "openCalls";
+  let openCallsLock: Promise<unknown> = Promise.resolve();
+  const readOpenCalls = async () => ((await chrome.storage.local.get(OPEN_CALLS_KEY)) as { openCalls?: Record<string, OpenCall> }).openCalls ?? {};
+  /** Lecture puis écriture en file : deux mises à jour simultanées ne s'écrasent pas. */
+  function updateOpenCalls(change: (all: Record<string, OpenCall>) => void): Promise<void> {
+    const next = openCallsLock.then(async () => {
+      const all = await readOpenCalls();
+      change(all);
+      await chrome.storage.local.set({ [OPEN_CALLS_KEY]: all });
+    });
+    openCallsLock = next.catch(() => undefined);
+    return next.catch(() => undefined);
+  }
+  const saveOpenCall = (c: OpenCall) => updateOpenCalls((all) => void (all[c.id] = c));
+  const forgetOpenCall = (id: string) => updateOpenCalls((all) => void delete all[id]);
+
+  /** Envoie ce qui reste puis clôt l'appel. false si le serveur n'a pas confirmé. */
+  async function tryClose(c: OpenCall, last = false): Promise<boolean> {
+    const flushed = await flushUploads(true);
+    if (!flushed && !last) return false;
+    try {
+      await api(`/api/extension/calls/${c.id}/end`, {
+        body: { status: c.status === "live" ? "interrupted" : c.status, durationSeconds: Math.max(0, Math.round((c.lastAt - c.startedAt) / 1000)) },
+      });
+    } catch (e) {
+      // Appel supprimé ou refusé : réessayer ne servirait à rien.
+      if (!(e instanceof ApiError && isRejected(e))) return false;
+    }
+    await forgetOpenCall(c.id);
+    return true;
+  }
+  async function retryClose(c: OpenCall) {
+    const delays = [2_000, 5_000, 10_000, 20_000];
+    for (const [i, ms] of delays.entries()) {
+      await new Promise((r) => setTimeout(r, ms));
+      if (await tryClose(c, i === delays.length - 1)) return;
+    }
+    // Toujours rien : la clôture reprendra au prochain démarrage de l'extension.
   }
 
   // ---------------------------------------------------------------------------------------
@@ -355,7 +408,7 @@ export default defineBackground(() => {
       if (seg.source === "prospect") maybeSpeculate(seg, false);
       return;
     }
-    pendingSegments.push({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs });
+    pendingSegments.push({ callId: call.id, clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs });
     finalLog.push({ source: seg.source, text });
     void runSuggestions({ clientId: seg.id, source: seg.source, text, offsetMs: seg.offsetMs, final: true });
     scheduleHelpPrefetch();
@@ -369,18 +422,49 @@ export default defineBackground(() => {
     lastMemoryAt = Date.now();
     speculation = null;
     helpCache = null;
+    queuedLatest = null;
+    engineFailures = 0;
+    engineCoolUntil = 0;
     setState({ cue: null });
   }
 
   /** Corps commun des demandes de suggestion : derniers échanges + mémoire de tout l'appel. */
   function suggestBody(recent: { source: "user" | "prospect"; text: string; offsetMs: number }[], extra: { manual?: boolean; partial?: boolean } = {}) {
     return {
-      recent: recent.slice(-12).map(({ source, text, offsetMs }) => ({ source, text: text.slice(0, 4000), offsetMs })),
+      // On garde la FIN des longues phrases : c'est ce qui vient d'être dit.
+      recent: recent.slice(-RECENT).map(({ source, text, offsetMs }) => ({ source, text: text.slice(-4000), offsetMs })),
       previousTitles: state.suggestions.slice(-10).map((s) => s.title.slice(0, 200)),
+      previous: state.suggestions.slice(-6).map((s) => ({ title: s.title.slice(0, 200), say: (s.say ?? "").slice(0, 300), said: Boolean(s.say && wasSaid(s.say, userTextsAfter(s.offsetMs))) })),
       memory: callMemory,
       ...extra,
     };
   }
+  /** Ce que le vendeur a dit après une suggestion (les 4 phrases suivantes). */
+  const userTextsAfter = (offsetMs: number) =>
+    state.segments
+      .filter((s) => s.source === "user" && s.final && s.offsetMs >= offsetMs)
+      .slice(0, 4)
+      .map((s) => s.text);
+  const lastUserText = () => state.segments.findLast((s) => s.source === "user" && s.final)?.text;
+
+  /**
+   * Demande au moteur IA. `null` = échec (réseau, serveur saturé) ; liste vide = l'IA préfère se taire.
+   * La distinction compte : on ne comble jamais un silence voulu par une phrase toute faite.
+   */
+  async function askEngine(callId: string, body: ReturnType<typeof suggestBody>): Promise<Suggestion[] | null> {
+    try {
+      const r = await api<{ suggestions: Suggestion[]; failed?: boolean }>(`/api/extension/calls/${callId}/suggest`, { body });
+      if (!r.failed) {
+        engineFailures = 0;
+        return r.suggestions;
+      }
+    } catch {
+      /* compté comme un échec */
+    }
+    if (++engineFailures >= 2) engineCoolUntil = Date.now() + 15_000;
+    return null;
+  }
+  const engineCooling = () => Date.now() < engineCoolUntil;
 
   // ---------------------------------------------------------------------------------------
   // Repère instantané : un mot-clé reconnu s'affiche dès qu'il est prononcé
@@ -396,47 +480,25 @@ export default defineBackground(() => {
   // ---------------------------------------------------------------------------------------
   // Anticipation : la suggestion est préparée pendant que le prospect parle
   // ---------------------------------------------------------------------------------------
-  const words = (text: string) =>
-    text
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9' ]+/g, " ")
-      .split(/\s+/)
-      .filter(Boolean);
-
-  /** La phrase finale est-elle assez proche de celle anticipée pour réutiliser la suggestion ? */
-  function closeEnough(anticipated: string, final: string) {
-    const a = words(anticipated);
-    const f = words(final);
-    if (a.length === 0 || f.length - a.length > 4 || a.length - f.length > 2) return false;
-    let common = 0;
-    while (common < a.length && common < f.length && a[common] === f[common]) common++;
-    return common >= Math.floor(a.length * 0.7);
-  }
-
   /**
    * Lance une suggestion sur la phrase en cours du prospect : toutes les ~1,5 s s'il a ajouté
-   * au moins 3 mots (ou 6 mots d'un coup), et tout de suite quand la transcription prévoit la fin de sa phrase.
+   * au moins 3 mots (toutes les 5 s pendant une longue explication), et tout de suite quand la transcription prévoit la fin de sa phrase.
    */
   function maybeSpeculate(seg: UiSegment, endOfTurn: boolean) {
     const call = state.call;
-    if (!call || call.phase !== "live" || call.paused || call.suggestions !== "openai" || speculationBusy) return;
+    if (!call || call.phase !== "live" || call.paused || call.suggestions !== "openai" || speculationBusy || engineCooling()) return;
     const n = words(seg.text).length;
-    if (n < 4) return;
+    if (n < 4 || isFiller(seg.text, lastUserText())) return;
     const prev = speculation?.itemId === seg.id ? speculation : null;
     if (prev) {
       const added = n - words(prev.text).length;
-      if (endOfTurn ? added < 1 : added < 3 || (added < 6 && Date.now() - prev.at < 1500)) return;
+      if (endOfTurn ? added < 1 : added < 3 || Date.now() - prev.at < (n > 30 ? 5000 : 1500)) return;
     }
     speculationBusy = true;
     const recent = [...recentFinalSegments(), { source: seg.source, text: seg.text, offsetMs: seg.offsetMs }];
-    const promise = api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, { body: suggestBody(recent, { partial: true }) })
-      .then((r) => r.suggestions)
-      .catch(() => [] as Suggestion[])
-      .finally(() => {
-        speculationBusy = false;
-      });
+    const promise = askEngine(call.id, suggestBody(recent, { partial: true })).finally(() => {
+      speculationBusy = false;
+    });
     speculation = { itemId: seg.id, text: seg.text, at: Date.now(), promise };
   }
 
@@ -447,18 +509,18 @@ export default defineBackground(() => {
   }
 
   // ---------------------------------------------------------------------------------------
-  // Mémoire de l'appel : mise à jour en arrière-plan toutes les ~8 phrases ou ~90 s
+  // Mémoire de l'appel : mise à jour en arrière-plan toutes les ~8 phrases ou ~90 s (dès 4 phrases au début)
   // ---------------------------------------------------------------------------------------
   function maybeUpdateMemory() {
     const call = state.call;
-    if (!call || call.phase !== "live" || call.suggestions !== "openai" || memoryBusy) return;
+    if (!call || call.phase !== "live" || call.suggestions !== "openai" || memoryBusy || engineCooling()) return;
     const fresh = finalLog.length - memoryCursor;
-    if (fresh < 2 || (fresh < 8 && Date.now() - lastMemoryAt < 90_000)) return;
+    if (fresh < 2 || (fresh < (callMemory ? 8 : 4) && Date.now() - lastMemoryAt < 90_000)) return;
     const end = finalLog.length;
     memoryBusy = true;
     lastMemoryAt = Date.now();
     void api<{ memory: string }>(`/api/extension/calls/${call.id}/memory`, {
-      body: { memory: callMemory, segments: finalLog.slice(memoryCursor, end).slice(-60).map((x) => ({ source: x.source, text: x.text.slice(0, 4000) })) },
+      body: { memory: callMemory, segments: finalLog.slice(memoryCursor, end).slice(-60).map((x) => ({ source: x.source, text: x.text.slice(-4000) })) },
     })
       .then((r) => {
         if (state.call?.id !== call.id) return;
@@ -473,20 +535,22 @@ export default defineBackground(() => {
       });
   }
 
+  /** Assez large pour garder la question du vendeur même après une série de « ouais ». */
+  const RECENT = 20;
   function recentFinalSegments(): TranscriptSegment[] {
     return state.segments
       .filter((s) => s.final)
-      .slice(-12)
+      .slice(-RECENT)
       .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
   }
 
-  /** Après chaque phrase terminée, prépare la prochaine réponse au bouton « Aide » (au plus une fois toutes les 15 s). */
+  /** Après chaque phrase terminée, prépare la prochaine réponse au bouton « Aide » (au plus une fois toutes les 25 s). */
   function scheduleHelpPrefetch(delayMs = 1500) {
     if (state.call?.suggestions !== "openai") return;
     if (helpPrefetchTimer) clearTimeout(helpPrefetchTimer);
     helpPrefetchTimer = setTimeout(() => {
       helpPrefetchTimer = null;
-      const wait = lastHelpPrefetchAt + 15_000 - Date.now();
+      const wait = lastHelpPrefetchAt + 25_000 - Date.now();
       if (wait > 0) return scheduleHelpPrefetch(wait);
       void prefetchHelp();
     }, delayMs);
@@ -494,19 +558,14 @@ export default defineBackground(() => {
 
   async function prefetchHelp() {
     const call = state.call;
-    if (!call || call.phase !== "live" || call.paused || call.suggestions !== "openai" || helpPrefetchBusy) return;
+    if (!call || call.phase !== "live" || call.paused || call.suggestions !== "openai" || helpPrefetchBusy || engineCooling()) return;
     const recent = recentFinalSegments();
     if (recent.length === 0) return;
     helpPrefetchBusy = true;
     lastHelpPrefetchAt = Date.now();
     try {
-      const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
-        body: suggestBody(recent, { manual: true }),
-      });
-      const s = r.suggestions[0];
+      const s = (await askEngine(call.id, suggestBody(recent, { manual: true })))?.[0];
       if (s && state.call?.id === call.id) helpCache = { suggestion: s, at: Date.now() };
-    } catch {
-      /* l'Aide refera la demande au clic */
     } finally {
       helpPrefetchBusy = false;
     }
@@ -515,44 +574,55 @@ export default defineBackground(() => {
   async function runSuggestions(latest: TranscriptSegment) {
     const call = state.call;
     if (!call) return;
-    const recent: TranscriptSegment[] = state.segments
-      .filter((s) => s.final)
-      .slice(-12)
-      .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
-    let produced: Suggestion[] = [];
-    if (call.suggestions === "openai") {
-      if (latest.source !== "prospect") return;
-      // Suggestion déjà préparée pendant qu'il parlait, sur presque la même phrase : affichage immédiat.
-      const spec = speculation;
-      if (spec && spec.itemId === latest.clientId && Date.now() - spec.at < 20_000 && closeEnough(spec.text, latest.text)) {
-        speculation = null;
-        produced = (await spec.promise).map((x) => ({ ...x, triggerText: latest.text.slice(0, 500), offsetMs: latest.offsetMs }));
-        if (produced.length === 0) produced = await demoEngine.current.suggest(contextFor(recent), latest);
-        if (produced.length > 0 && state.call?.phase === "live" && !state.suggestions.some((x) => x.title === produced[0]!.title)) addSuggestions(produced);
-        return;
-      }
-      if (openaiSuggestBusy) return;
-      openaiSuggestBusy = true;
-      try {
-        const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, { body: suggestBody(recent) });
-        produced = r.suggestions;
-      } catch {
-        produced = [];
-      } finally {
-        openaiSuggestBusy = false;
-      }
-      // Repli sur le moteur de démonstration si le moteur expérimental ne répond rien.
-      if (produced.length === 0) produced = await demoEngine.current.suggest(contextFor(recent), latest);
-    } else {
-      produced = await demoEngine.current.suggest(contextFor(recent), latest);
+    if (call.suggestions !== "openai") {
+      const produced = await demoEngine.current.suggest(contextFor(recentFinalSegments()), latest);
+      if (produced.length > 0 && state.call?.phase === "live") addSuggestions(produced);
+      return;
     }
-    if (produced.length === 0 || state.call?.phase !== "live") return;
-    addSuggestions(produced);
+    // « Hop. », « Ouais. » : rien de neuf, la suggestion affichée reste la bonne.
+    if (latest.source !== "prospect" || isFiller(latest.text, lastUserText())) return;
+    if (openaiSuggestBusy) {
+      queuedLatest = latest;
+      return;
+    }
+    openaiSuggestBusy = true;
+    try {
+      const produced = await suggestionsFor(call.id, latest);
+      // Le prospect a déjà enchaîné : une réplique sur la phrase d'avant casserait le fil.
+      if (queuedLatest || state.call?.id !== call.id || state.call.phase !== "live" || state.call.paused) return;
+      const fresh = produced.filter((p) => !alreadyShown(p));
+      if (fresh.length > 0) addSuggestions(fresh);
+    } finally {
+      openaiSuggestBusy = false;
+      const next = queuedLatest;
+      queuedLatest = null;
+      if (next && state.call?.id === call.id) void runSuggestions(next);
+    }
+  }
+
+  async function suggestionsFor(callId: string, latest: TranscriptSegment): Promise<Suggestion[]> {
+    // Suggestion déjà préparée pendant qu'il parlait, sur presque la même phrase : affichage immédiat.
+    const spec = speculation;
+    let produced: Suggestion[] | null = null;
+    if (spec && spec.itemId === latest.clientId && Date.now() - spec.at < 20_000 && closeEnough(spec.text, latest.text)) {
+      speculation = null;
+      produced = (await spec.promise)?.map((x) => ({ ...x, triggerText: latest.text.slice(0, 500), offsetMs: latest.offsetMs })) ?? null;
+    }
+    produced ??= await askEngine(callId, suggestBody(recentFinalSegments()));
+    // Moteur de secours (mots-clés) seulement si l'IA est injoignable, jamais quand elle choisit de se taire.
+    return produced ?? demoEngine.current.suggest(contextFor(recentFinalSegments()), latest);
+  }
+
+  /** Même titre ou même réplique qu'une suggestion récente : l'afficher de nouveau ferait tourner en rond. */
+  function alreadyShown(p: Suggestion) {
+    return state.suggestions.slice(-8).some((x) => x.title === p.title || Boolean(x.say && p.say && sameLine(x.say, p.say)));
   }
 
   /** Garde les 40 dernières suggestions, plus toutes celles épinglées. */
   function addSuggestions(produced: Suggestion[]) {
-    pendingSuggestions.push(...produced);
+    const callId = state.call?.id;
+    if (!callId) return;
+    pendingSuggestions.push(...produced.map((p) => ({ ...p, callId })));
     setState((s) => {
       const all: AppState["suggestions"] = [...s.suggestions, ...produced];
       const keep = new Set(all.slice(-40).map((x) => x.clientId));
@@ -565,10 +635,7 @@ export default defineBackground(() => {
     const call = state.call;
     if (!call || call.phase !== "live" || call.paused || state.helpPending) return;
     setState({ helpPending: true });
-    const recent: TranscriptSegment[] = state.segments
-      .filter((s) => s.final)
-      .slice(-12)
-      .map((s) => ({ clientId: s.id, source: s.source, text: s.text, offsetMs: s.offsetMs, final: true }));
+    const recent = recentFinalSegments();
     let produced: Suggestion[] = [];
     // Suggestion préparée il y a moins de 45 s et pas encore affichée : on la montre tout de suite.
     const cached = helpCache;
@@ -581,10 +648,7 @@ export default defineBackground(() => {
     }
     try {
       if (call.suggestions === "openai" && recent.length > 0) {
-        const r = await api<{ suggestions: Suggestion[] }>(`/api/extension/calls/${call.id}/suggest`, {
-          body: suggestBody(recent, { manual: true }),
-        }).catch(() => ({ suggestions: [] as Suggestion[] }));
-        produced = r.suggestions.slice(0, 1);
+        produced = (await askEngine(call.id, suggestBody(recent, { manual: true })))?.slice(0, 1) ?? [];
       }
       if (produced.length === 0) produced = [demoEngine.current.help(contextFor(recent))];
       if (state.call?.phase === "live") addSuggestions(produced);
@@ -602,34 +666,61 @@ export default defineBackground(() => {
 
   function startUploader() {
     stopUploader();
-    uploadTimer = setInterval(() => void flushUploads(false), UPLOAD_INTERVAL_MS);
+    uploadTimer = setInterval(() => {
+      void flushUploads(false);
+      noteAlive();
+    }, UPLOAD_INTERVAL_MS);
+    noteAlive();
   }
   function stopUploader() {
     if (uploadTimer) clearInterval(uploadTimer);
     uploadTimer = null;
   }
-  let flushing = false;
-  async function flushUploads(force: boolean) {
-    const callId = state.call?.id;
-    if (!callId || (flushing && !force)) return;
-    flushing = true;
+  /** Note l'appel en cours sur l'appareil : s'il est coupé net, il sera clos au redémarrage avec la bonne durée. */
+  function noteAlive() {
+    const call = state.call;
+    if (call?.id && call.phase === "live") void saveOpenCall({ id: call.id, startedAt: call.startedAt, lastAt: Date.now(), status: "live" });
+  }
+
+  /** Refus définitif du serveur (données refusées, appel supprimé ou clos) : réessayer ne changerait rien. */
+  const isRejected = (e: ApiError) => [400, 403, 404, 409, 410, 413, 422].includes(e.status);
+
+  let flushing: Promise<boolean> | null = null;
+  /** Envoie les lots en attente. Renvoie false s'il en reste (serveur injoignable). */
+  async function flushUploads(force: boolean): Promise<boolean> {
+    if (flushing) {
+      const done = await flushing;
+      if (!force || (done && pendingSegments.length + pendingSuggestions.length === 0)) return done;
+    }
+    flushing = sendPending().finally(() => {
+      flushing = null;
+    });
+    return flushing;
+  }
+
+  async function sendPending(): Promise<boolean> {
+    /** Envoie une file, appel par appel. */
+    async function drain<T extends { callId: string }>(queue: T[], path: string, toBody: (batch: T[]) => unknown) {
+      while (queue.length > 0) {
+        const callId = queue[0]!.callId;
+        const batch = queue.filter((x) => x.callId === callId).slice(0, UPLOAD_BATCH);
+        try {
+          await api(`/api/extension/calls/${callId}/${path}`, { body: toBody(batch) });
+        } catch (e) {
+          if (!(e instanceof ApiError && isRejected(e))) throw e;
+        }
+        for (const x of batch) queue.splice(queue.indexOf(x), 1);
+      }
+    }
     try {
-      while (pendingSegments.length > 0) {
-        const batch = pendingSegments.slice(0, UPLOAD_BATCH);
-        await api(`/api/extension/calls/${callId}/segments`, { body: { segments: batch } });
-        pendingSegments.splice(0, batch.length);
-      }
-      while (pendingSuggestions.length > 0) {
-        const batch = pendingSuggestions.slice(0, UPLOAD_BATCH);
-        await api(`/api/extension/calls/${callId}/suggestions`, {
-          body: { suggestions: batch.map(({ clientId, kind, title, body, say, triggerText, offsetMs, engine }) => ({ clientId, kind, title, body: say ? `${body} À dire : « ${say} »` : body, triggerText, offsetMs, engine })) },
-        });
-        pendingSuggestions.splice(0, batch.length);
-      }
+      await drain(pendingSegments, "segments", (b) => ({ segments: b.map(({ callId: _, ...x }) => x) }));
+      await drain(pendingSuggestions, "suggestions", (b) => ({
+        suggestions: b.map(({ clientId, kind, title, body, say, triggerText, offsetMs, engine }) => ({ clientId, kind, title, body: say ? `${body} À dire : « ${say} »` : body, triggerText, offsetMs, engine })),
+      }));
+      return true;
     } catch {
       // Les envois sont idempotents (identifiants client) : on réessaiera au prochain cycle.
-    } finally {
-      flushing = false;
+      return false;
     }
   }
 
@@ -782,9 +873,11 @@ export default defineBackground(() => {
         // L'utilisateur a quitté la réunion (Meet n'affiche plus les commandes d'appel) :
         // la session est clôturée proprement, transcription et suggestions déjà envoyées comprises.
         const tabId = sender.tab?.id;
-        if (tabId != null && state.call?.tabId === tabId && state.call.phase === "live") {
-          void stopCall("completed").then(() => toast("Rendez-vous terminé : SwayCall s'est désactivé et a enregistré la session."));
-        }
+        void ready.then(() => {
+          if (tabId != null && state.call?.tabId === tabId && state.call.phase === "live") {
+            void stopCall("completed").then(() => toast("Rendez-vous terminé : SwayCall s'est désactivé et a enregistré la session."));
+          }
+        });
         return false;
       }
       case "bridge/presence":
@@ -840,11 +933,15 @@ export default defineBackground(() => {
   });
 
   // Fermeture ou navigation de l'onglet de réunion : on termine proprement l'appel.
-  chrome.tabs.onRemoved.addListener((tabId) => {
+  // `ready` : si l'événement réveille le service worker, l'appel n'est pas encore restauré.
+  chrome.tabs.onRemoved.addListener(async (tabId) => {
+    await ready;
     if (state.call?.tabId === tabId && state.call.phase === "live") void stopCall("interrupted");
   });
-  chrome.tabs.onUpdated.addListener((tabId, info) => {
-    if (state.call?.tabId !== tabId || state.call.phase !== "live" || !info.url) return;
+  chrome.tabs.onUpdated.addListener(async (tabId, info) => {
+    if (!info.url) return;
+    await ready;
+    if (state.call?.tabId !== tabId || state.call.phase !== "live") return;
     if (!platformFor(info.url)?.isInMeeting(info.url)) void stopCall("interrupted");
   });
 
@@ -867,16 +964,31 @@ export default defineBackground(() => {
   // Le panneau latéral n'est proposé que sur Google Meet.
   void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => undefined);
 
+  // Réveille l'extension à l'ouverture de Chrome, pour clore un appel coupé net (voir ci-dessous).
+  chrome.runtime.onStartup.addListener(() => undefined);
+
   // Restauration après redémarrage du service worker.
-  void (async () => {
+  const ready = (async () => {
     const { snapshot } = (await chrome.storage.session.get("snapshot")) as {
-      snapshot?: Pick<AppState, "call" | "segments" | "suggestions" | "ui">;
+      snapshot?: Pick<AppState, "call" | "segments" | "suggestions" | "ui"> & { memory?: string };
     };
     if (snapshot) {
       // Instantané d'une version précédente : les champs d'interface ajoutés depuis prennent leur valeur par défaut.
-      state = { ...state, ...snapshot, ui: { ...initialState.ui, ...snapshot.ui } };
+      const { memory, ...saved } = snapshot;
+      callMemory = memory ?? "";
+      state = { ...state, ...saved, ui: { ...initialState.ui, ...snapshot.ui } };
       if (state.call?.phase === "live") startUploader();
     }
-    await loadAccount();
   })();
+  void ready.then(async () => {
+    await loadAccount();
+    // L'onglet a disparu pendant l'arrêt du service worker.
+    const call = state.call;
+    if (call?.phase === "live" && !(await chrome.tabs.get(call.tabId).catch(() => null))) await stopCall("interrupted");
+    // Appels jamais clos (Chrome fermé, serveur injoignable) : on les termine avec leur vraie durée.
+    if (state.auth.status !== "signed_in") return;
+    for (const c of Object.values(await readOpenCalls())) if (c.id !== state.call?.id || state.call.phase !== "live") await tryClose(c, true);
+    // Service worker arrêté au milieu d'une clôture : l'interface ne reste pas bloquée.
+    if (state.call?.phase === "ending") patchCall({ phase: "ended", endedAt: Date.now() });
+  });
 });

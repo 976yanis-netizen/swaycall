@@ -329,6 +329,8 @@ export const suggestRequestSchema = z.object({
     .min(1)
     .max(30),
   previousTitles: z.array(z.string().max(200)).max(30).default([]),
+  /** Dernières suggestions montrées, dans l'ordre, avec la réplique et si le vendeur l'a reprise : le fil à poursuivre. */
+  previous: z.array(z.object({ title: z.string().max(200), say: z.string().max(300).default(""), said: z.boolean().default(false) })).max(10).default([]),
   /** Demande explicite du vendeur (bouton « Aide ») : une suggestion est attendue même sans déclencheur. */
   manual: z.boolean().default(false),
   /** Mémoire compacte de l'appel depuis le début (besoins, budget, objections…), tenue par l'extension. */

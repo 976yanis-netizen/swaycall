@@ -9,7 +9,8 @@ import { logError } from "@/lib/server/log";
 
 /**
  * Moteur de suggestions EXPÉRIMENTAL (OpenAI), activé par SUGGESTIONS_ENGINE=openai.
- * En cas d'erreur, renvoie une liste vide : l'extension garde son moteur de démonstration.
+ * Une liste vide veut dire « rien d'utile à dire » : l'extension se tait. En cas d'erreur, `failed` la distingue
+ * d'un silence voulu et l'extension utilise son moteur de secours.
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/extension/calls/[id]/suggest">) {
   const auth = await authenticateExtension(request);
@@ -39,6 +40,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/extension/c
     return apiJson({ suggestions });
   } catch (e) {
     logError("ext-suggest", e);
-    return apiJson({ suggestions: [] });
+    return apiJson({ suggestions: [], failed: true });
   }
 }

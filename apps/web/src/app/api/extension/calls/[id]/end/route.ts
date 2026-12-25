@@ -28,9 +28,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/extension/c
     // La durée est bornée par l'horloge serveur pour éviter les valeurs incohérentes.
     const serverElapsed = Math.max(0, Math.round((now.getTime() - new Date(call.started_at).getTime()) / 1000));
     const duration = Math.min(parsed.data.durationSeconds, serverElapsed + 5);
+    // Fin réelle de l'appel : la demande peut arriver bien après, quand l'extension a dû réessayer.
     const { error } = await admin
       .from("calls")
-      .update({ status: parsed.data.status, ended_at: now.toISOString(), duration_seconds: duration })
+      .update({ status: parsed.data.status, ended_at: new Date(new Date(call.started_at).getTime() + duration * 1000).toISOString(), duration_seconds: duration })
       .eq("id", call.id)
       .eq("status", "live");
     if (error) throw error;

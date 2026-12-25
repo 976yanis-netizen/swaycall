@@ -1,6 +1,6 @@
 # État de la V0
 
-Mis à jour le 22 décembre 2026.
+Mis à jour le 25 décembre 2026.
 
 ## Fonctionnalités livrées
 
@@ -77,10 +77,18 @@ Mis à jour le 22 décembre 2026.
 
 - **Moteur de suggestions OpenAI** (`SUGGESTIONS_ENGINE=openai`), désactivé par défaut, signalé « expérimental » dans l'extension.
 - **Moteur temps réel** (décembre 2026) : transcription ElevenLabs Scribe v3 (jeton à usage unique, prédiction de fin de phrase) ; **mémoire de l'appel** depuis le début (résumé structuré mis à jour en fond toutes les ~8 phrases ou 90 s par `/api/extension/calls/:id/memory`, gardé dans l'extension, rien en base) envoyée avec chaque suggestion ; **anticipation** : suggestion préparée pendant que le prospect parle (toutes les ~1,5 s et à la fin de phrase prévue), affichée tout de suite si la phrase finale est presque identique ; **repère instantané** (« Repère : Objection tarifaire »…) par mots-clés, affiché comme simple repère ; contexte commercial mis en cache 5 min et `prompt_cache_key` par appel. Testé contre une API factice : suggestion affichée 31 ms après la fin de phrase quand l'anticipation correspond, ~1,2 s sinon (délai du faux serveur). **À tester** sur un vrai appel : ElevenLabs réel (non joignable depuis mon environnement), qualité des suggestions anticipées.
-- **Transcription réelle** : codée selon la documentation OpenAI Realtime, mais pas encore validée sur un vrai appel (voir tests restants).
+- **Fil logique (25/12)**, après le premier vrai appel (22/12, 39 min transcrites, 82 suggestions) :
+  - l'IA reçoit ses 6 dernières répliques avec la mention « reprise » ou non par le vendeur, 20 phrases récentes au lieu de 12 et la fin des longues phrases (avant : le début) ;
+  - la mémoire de l'appel tient la situation (qui présente quoi à qui), l'étape, le sujet en cours et les points à creuser ;
+  - aucune suggestion sur un mot de remplissage (« Hop. », « Ouais. ») ni réplique équivalente à une récente ; si le prospect enchaîne pendant la réponse, seule la dernière phrase compte (`lib/thread-rules.ts`) ;
+  - silence de l'IA respecté : le moteur à mots-clés ne sert plus que si l'IA est injoignable (`failed`).
+  - Règles et parcours testés avec une fausse API (`lib/background.test.ts`). **À vérifier** sur un vrai appel : la qualité des répliques avec le vrai modèle.
+- **Clôture d'appel (25/12)** : l'extension réessaie jusqu'à confirmation du serveur, y compris au redémarrage de Chrome ; en secours, la base clôt après 1 h sans activité avec la durée réelle (`20261225194343_close_stale_calls.sql`, appliquée sur le projet hébergé le 25/12).
+- **Transcription réelle** : ElevenLabs validé sur le vrai appel du 22/12 ; repli OpenAI Realtime pas encore validé.
 
 ## Limites connues
 
+- **Offre gratuite Cloudflare Workers : 10 ms de calcul par requête**, alors que les routes de l'extension en prennent environ 14. Pendant l'appel du 22/12, Cloudflare a coupé une partie des requêtes (`exceededCpu`), dont des suggestions, la mémoire et la fin d'appel. Les requêtes ont été espacées le 25/12, mais seule une offre payante (ou des routes hors Next.js) supprime la cause.
 - La transcription utilise une connexion WebSocket authentifiée par clé éphémère (sous-protocole `openai-insecure-api-key`), méthode navigateur prévue par OpenAI mais à confirmer lors du premier test réel. Repli possible : WebRTC, même clé éphémère.
 - Démarrage d'une écoute réelle depuis l'overlay : Chrome exige un clic sur l'icône de l'extension (ou Alt+Maj+S) avant de pouvoir capter l'onglet. L'interface le dit clairement si besoin.
 - Le micro doit être autorisé une fois sur une page dédiée de l'extension.
