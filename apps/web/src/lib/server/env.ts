@@ -92,6 +92,10 @@ export const serverEnv = {
   get resendApiKey() {
     return (process.env.RESEND_API_KEY ?? "").trim();
   },
+  /** Boîte réellement lue : les inscrits sont invités à répondre à leur premier e-mail. */
+  get contactEmail() {
+    return process.env.CONTACT_EMAIL ?? "teamswaycall@gmail.com";
+  },
   get rewardsEmailFrom() {
     return process.env.REWARDS_EMAIL_FROM ?? "SwayCall <bonjour@swaycall.fr>";
   },
