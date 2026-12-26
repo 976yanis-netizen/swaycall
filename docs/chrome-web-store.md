@@ -96,3 +96,7 @@ Cocher les trois engagements : pas de vente ni de transfert à des tiers hors us
 1. L'identifiant définitif apparaît dès le premier envoi (avant la validation) : `jecmdhemfjjginobfgdikffjabijakjh`, enregistré sur le Worker le 16/12 avec la copie de test `hiodgmddeakemmoeanfhlpoobodmgecd`. Mets-le dans `EXTENSION_ALLOWED_IDS`, de type **Secret** (une variable Text non déclarée dans `wrangler.jsonc` serait effacée au déploiement suivant) du Worker `swaycall-web` (Cloudflare > Paramètres > Variables et secrets). Ajoute aussi, séparé par une virgule, l'identifiant de ta copie de test si tu veux continuer à l'utiliser : sinon le serveur la refusera.
 2. Une fois l'extension publiée, ajoute `NEXT_PUBLIC_EXTENSION_STORE_URL=https://chromewebstore.google.com/detail/<identifiant>` dans `.env.production` du dossier de déploiement, puis redéploie (`pnpm cf:deploy`). Le bouton « Installer depuis le Chrome Web Store » remplace alors les instructions de chargement manuel dans l'onboarding et la page Extension.
 3. La validation prend en général de quelques jours à deux semaines pour une première publication avec `tabCapture`.
+
+## 6. Installer sur un autre ordinateur sans passer par le Store
+
+`pnpm --filter @swaycall/extension zip:copie` produit `swaycallextension-<version>-copie-manuelle.zip`, dont l'identifiant est le même partout : `gnjcgojmcaodbbjljjiiphefpkkgpnnp`. Il doit figurer dans `EXTENSION_ALLOWED_IDS`, sinon la connexion au compte est refusée. N'envoie pas cette archive au Store.

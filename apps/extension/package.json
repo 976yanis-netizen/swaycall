@@ -1,6 +1,6 @@
 {
   "name": "@swaycall/extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Extension Chrome SwayCall (MV3) : copilote commercial pendant les rendez-vous Google Meet.",
@@ -9,6 +9,7 @@
     "build": "wxt build",
     "zip": "wxt zip",
     "zip:store": "WXT_APP_URL=https://app.swaycall.fr wxt zip",
+    "zip:copie": "WXT_COPIE_MANUELLE=1 WXT_APP_URL=https://app.swaycall.fr wxt zip",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
     "postinstall": "wxt prepare"
